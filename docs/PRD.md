@@ -1,0 +1,242 @@
+# SpeakRight: Product Requirements Document (PRD)
+
+| | |
+|---|---|
+| **Status** | Draft v1.0, 2026-11-26 |
+| **Related** | [IDEA.md](IDEA.md) · [BRD.md](BRD.md) · [TRD.md](TRD.md) |
+
+> **What a PRD answers:** *what* the product does for the user, written as user stories with **acceptance criteria** (testable "done" conditions). *How* it's built is in the TRD.
+
+**Story format:** *As a [user], I want [action] so that [benefit].*
+**Acceptance criteria (AC):** "Given / When / Then" or a plain checklist. A story is done only when every AC passes on my real phone.
+
+---
+
+## 1. v1 summary
+
+**One sentence:** pick a role and level, have a spoken, adaptive mock interview with an AI that talks back, then get a report on what you said and how you said it, and retry your weakest answer.
+
+**In v1:** BYOK only (Groq Whisper for speech-to-text, Gemini for the LLM), device TTS, Android phone, history on the phone.
+
+**Not in v1** (so it fits 3–4 weeks part-time):
+- Pronunciation scoring (Azure), Read and Speak, grammar feedback, CV mode → v2
+- Debate, scenarios, interviewer personalities (v1 uses **one neutral interviewer**), readiness score, Quick Drill, streaks → v3
+- Ads, payments, managed keys, login/cloud sync, Gemini Live, Play Store → v4
+- Live word-by-word captions while speaking (device STT can conflict with recording). v1 shows each answer's transcript right after the turn.
+- Pitch graph vs. a model reading, "tap a word to hear it", sentence-level retry → v2
+- Other providers (OpenAI, Claude, Groq Llama, on-device Whisper) → Phase 4
+- iOS testing (the code stays cross-platform, but only Android is tested)
+
+## 2. User flow (v1)
+
+```
+First launch ──► Privacy notice ──► Key setup (guide + verify) ──► Home
+Home ──► Session setup (role, level, length) ──► Live interview (turn loop)
+Live interview ──► End (time up or "End interview") ──► Analysing… ──► Report
+Report ──► Retry an answer ──► Before/after comparison
+Home ──► History (past reports)       Home ──► Settings
+```
+
+---
+
+## 3. v1 features in detail
+
+### F1. First launch: privacy notice and key setup (BYOK)
+
+**US-1.1** As a new user, I want to know what happens to my voice before I record anything, so that I can decide whether to trust the app.
+- AC1: On first launch, a privacy screen says, in plain words: audio is sent to *my* backend and processed by **Groq** (transcription) and **Google Gemini** (feedback) **under their own policies**; the backend keeps **no audio** and **never stores my key**; recordings stay on my phone and are auto-deleted after 7 days (changeable).
+- AC2: Links to the Groq and Google privacy policies open in the browser.
+- AC3: The user must tap "I understand" before the microphone permission is requested.
+- AC4: The same text is always reachable from Settings → Privacy.
+
+**US-1.2** As a new user, I want a short guide to getting free Groq and Gemini keys, so that I can start without paying.
+- AC1: The guide has numbered steps with a "Open Groq console" / "Open Google AI Studio" button for each provider.
+- AC2: The guide recommends **creating a separate key just for SpeakRight, with a spending cap if the provider offers one**.
+- AC3: The guide is readable in under 2 minutes (≤ 8 short steps in total).
+
+**US-1.3** As a new user, I want to paste my keys and have them checked, so that I find a wrong key now and not mid-interview.
+- AC1: Two fields, "Groq API key" and "Gemini API key", masked by default with a show/hide toggle.
+- AC2: "Verify" sends each key to the backend's verify endpoint; within 5 s the app shows ✅ valid or ❌ with a human-readable reason (invalid key / rate-limited / backend unreachable).
+- AC3: Valid keys are saved in secure storage (`flutter_secure_storage`), **never** in SQLite, files or logs.
+- AC4: The user can't start an interview until both keys are valid.
+- AC5: If the backend is unreachable, the message tells the user to check the backend URL (Settings) and that the laptop is on the same Wi-Fi.
+
+**US-1.4** As a user, I want to delete my keys at any time, so that I stay in control.
+- AC1: Settings → API keys → "Delete my key" for each provider; a confirmation dialog; after confirming, the key is removed from secure storage and the field is empty.
+- AC2: After deletion, starting an interview leads to key setup.
+
+### F2. Session setup
+
+**US-2.1** As a candidate, I want to pick a role, level and length, so that the interview matches the job I'm applying for.
+- AC1: Role: Frontend, Backend, AI/ML, HR/Behavioural, Product (one choice).
+- AC2: Level: Intern, Junior, Mid, Senior.
+- AC3: Length: 5, 15 or 30 minutes.
+- AC4: The last-used choices are preselected.
+- AC5: "Start" asks for microphone permission if it hasn't been granted; if it's denied, the app explains why it's needed and links to system settings.
+- AC6: If the backend is unreachable, show an error with "Retry" before the interview starts (never fail on the first turn).
+
+### F3. Live interview (turn-based) — **the core**
+
+**US-3.1** As a candidate, I want the interviewer to speak each question out loud, so that it feels like a real interview.
+- AC1: Each interviewer message is spoken by device TTS in the voice chosen in Settings, and shown as text on screen.
+- AC2: The first question is spoken within 3 s of tapping Start (on home Wi-Fi with a warm backend).
+- AC3: The user can tap "Repeat" to hear the last question again.
+- AC4: Nothing the interviewer says is recorded or analysed. The mic stays open for the session, but frames are discarded while TTS speaks, so the user can start answering the instant the question ends.
+
+**US-3.2** As a candidate, I want to just answer out loud and have the app notice when I'm done, so that I don't have to keep touching the screen.
+- AC1: Listening starts automatically the moment TTS finishes, shown by a **pulsing mic** ("Listening… speak now") and an optional **short vibration** (setting, default on). No beep.
+- AC2: End of turn = **≈3 s of silence** (Settings: 1–6 s, recommended default 3 s), detected by Silero VAD.
+- AC3: The silence timer **only starts after ≈1 s of detected speech**, so a thinking pause before I begin doesn't end my turn.
+- AC4: A **"Done" button is always visible** while listening; tapping it ends the turn immediately.
+- AC5: Answers are capped at **3 minutes**; at 2:45 the app shows "15 s left", and at 3:00 the turn ends automatically.
+- AC6: If the user hasn't **started speaking** 20 s after a question (no speech detected at all), the interviewer offers to repeat it or move on (no LLM call needed). This applies **only before the first speech**: once speech is detected the 20 s timer stops for that turn, and from then on only the end-of-turn rule (AC2–AC3), Done and the 3-min cap can end the turn.
+
+**US-3.3** As a candidate, I want the interviewer to respond quickly, so that the conversation doesn't feel broken.
+- AC1: **Turn latency** (from end of turn to the first TTS audio) is **p95 < 2 s** on home Wi-Fi with the laptop backend, measured over ≥ 20 turns.
+- AC2: During the wait, a "thinking…" indicator shows (as a real interviewer pauses).
+- AC3: Each turn's latency is saved locally so I can check it.
+
+**US-3.4** As a candidate, I want follow-up questions that react to my answer, so that I practise thinking on my feet, not memorised answers.
+- AC1: If my answer is **vague** (no specifics, no example), the interviewer asks a targeted follow-up about what's missing ("What was the actual latency before and after?").
+- AC2: If my answer is **strong**, the next main question is harder (difficulty +1, max 5).
+- AC3: If I'm **stuck** ("I don't know", very short answer, long silence), the interviewer moves on politely and difficulty goes down (−1, min 1).
+- AC4: At most **2 follow-ups** per main question; then it always moves to a new topic.
+- AC5: No main topic repeats within a session.
+- AC6: Interviewer messages are ≤ 2 sentences (feels natural and keeps latency low).
+- AC7: When the chosen length is reached, the interviewer finishes the current exchange and closes ("That's all from me, thank you…"); the session ends.
+
+**US-3.5** As a candidate, I want to see what the app heard after each answer, so that I trust the transcript the report is built on.
+- AC1: After each turn, my answer's transcript (from Whisper, including fillers like "umm") appears under the question.
+- AC2: The transcript keeps fillers, verified by the week-1 filler test (TRD §10).
+
+**US-3.6** As a candidate, I want to end early or survive a network problem, so that I don't lose my practice.
+- AC1: "End interview" (with confirmation) ends the session and goes to the report, using the answers so far (minimum 1 answer).
+- AC2: If a turn request fails (network, 5xx, timeout > 10 s), the app keeps my recording and shows "Couldn't reach the interviewer. Retry?". Retry resends the same audio, so I never have to repeat my answer.
+- AC3: If a provider rejects my key mid-session (401/403 or rate limit), the app pauses and says which key failed and why, with "Fix key" (→ Settings) and "Resume". The session state survives.
+- AC4: If the app is killed mid-session, the session appears in History as "Unfinished" with whatever answers were saved; the user can generate a report from them.
+
+### F4. Report
+
+**US-4.1** As a candidate, I want an overall score and a few headline scores, so that I know at a glance how I did.
+- AC1: The report shows **Overall (0–100)** plus three scores: **Answer quality**, **Delivery**, **Confidence**. Formulas are in TRD §7.
+- AC2: Each score has a one-line meaning ("Delivery: pace, pauses, pitch variation, fillers").
+- AC3: The report is ready **≤ 30 s** after a 15-minute session ends (progress indicator while it waits).
+
+**US-4.2** As a candidate, I want the single biggest problem first, with one specific fix, so that I know what to work on next.
+- AC1: Above the per-answer details, a "Fix this first" card names the weakest signal **with evidence and a concrete action**, e.g. *"6 of 8 statements ended with a rising tone. Drop your voice at the end."*
+- AC2: Tips are always specific (numbers, quotes from my answer); generic tips ("improve intonation") count as a bug.
+- AC3: The card has "Retry that answer" when the problem is tied to one answer.
+
+**US-4.3** As a candidate, I want details for each answer, so that I see exactly what was good and bad.
+
+For each answer, the report shows:
+- AC1: **Question** and my **transcript**, with fillers highlighted and hedges ("I think maybe") underlined.
+- AC2: **Answer intelligence:** correctness, relevance, specifics and reasoning (each 1–5 with a one-sentence reason), plus **length** (seconds; flag if < 30 s or > 120 s; ideal 60–90 s).
+- AC3: **Structure:** for behavioural questions, STAR with each part marked present / partial / missing, quoting the words used as evidence; for technical questions, "answer first?", "explained why / trade-offs?" and "gave an example?".
+- AC4: **Speech:** words per minute (target 130–160), fillers (count and per minute), long mid-sentence pauses (count), pitch variation (monotone flag), rising vs. falling statement endings, trailing-off count.
+- AC4a: **Speed-up detection:** for answers ≥ 30 s, the report compares pace in the first and last third of the answer. If it rose by more than 20% *and* ended above 160 wpm, it shows e.g. *"You sped up from 135 to 190 wpm in the second half."*
+- AC4b: **Fastest stretch:** for answers ≥ 20 s, the report shows the fastest 10-second window (wpm, start time and the words spoken), flagged if it's above 180 wpm, e.g. *"Fastest at 0:42–0:52: 205 wpm ('so basically we just added the index and then…')"*.
+- AC4c: **Articulation rate:** syllables per second counted only while actually talking (pauses excluded), shown next to wpm with a one-line meaning. A high articulation rate with few pauses is labelled "rushing"; normal articulation with low wpm is labelled "pausing a lot".
+- AC5: **Confidence** for that answer (0–100) with its top 2 contributing problems.
+- AC6: **Better version:** my answer rewritten using **only my own facts**, better structured. If I didn't give a fact, it shows a placeholder like `[add a number: how much faster?]` instead of inventing one.
+
+**US-4.4** As a candidate, I want my report saved, so that I can read it later without internet.
+- AC1: The report is stored on the phone (SQLite) and opens offline from History.
+- AC2: Deleting a recording (manual or auto-delete) keeps the report and transcript.
+
+### F5. Retry an answer
+
+**US-5.1** As a candidate, I want to redo one answer and compare, so that I can see myself improve right away.
+- AC1: From any answer in the report, "Retry": the question is spoken again, I answer, and the same end-of-turn rules apply.
+- AC2: No follow-ups during a retry; it evaluates just that one answer.
+- AC3: A before/after view shows each per-answer score with ▲/▼ and the change, plus both transcripts.
+- AC4: Retries are saved under the original answer; the session's headline scores **don't** change (the report reflects the real interview).
+- AC5: Up to 3 retries per answer are kept (the newest replaces the oldest).
+
+### F6. History (simple list)
+
+**US-6.1** As a user, I want a list of my past sessions, so that I can reopen reports.
+- AC1: Newest first: date, role, level, length, Overall score, status (Completed / Unfinished).
+- AC2: Tapping a session opens its report.
+- AC3: Swipe or long-press → "Delete session" (with confirmation) removes its rows and recording files.
+- *(Charts and trends over time come in v2.)*
+
+### F7. Settings
+
+**US-7.1** As a user, I want to control the app's behaviour, so that it fits my phone and habits.
+- AC1: **API keys:** status (valid / not set), re-verify, "Delete my key" (US-1.4).
+- AC2: **Interviewer voice:** a list of the device's English TTS voices with a "Preview" button; speech rate slider (0.8×–1.2×).
+- AC3: **End-of-turn silence:** 1.0–6.0 s in 0.5 s steps (recommended default 3.0 s).
+- AC3a: **Vibrate when it's my turn:** on/off (default on).
+- AC4: **Auto-delete recordings after:** 1, 3, 7 (default), 30 days, or Never.
+- AC5: **Delete all recordings now** (with confirmation).
+- AC6: **Backend URL** (default LAN address; editable for Cloudflare Tunnel / ngrok) with "Test connection".
+- AC7: **Privacy** screen (same text as US-1.1).
+- AC8: **Advanced → Upload format:** WAV (default in v1) or Opus (smaller, for mobile data). Recordings saved on the phone stay WAV either way. See TRD §4.3.
+
+### F8. Recordings on the phone
+
+**US-8.1** As a user, I want old recordings removed automatically, so that my voice isn't kept forever.
+- AC1: On every app start (and at most once a day), recordings older than the setting are deleted from the app documents folder; their database path is cleared and `audio_deleted_at` set.
+- AC2: Reports and transcripts stay.
+- AC3: Recordings are in the app-private documents folder (not the shared gallery or downloads).
+
+---
+
+## 4. Non-functional requirements (v1)
+
+| Area | Requirement |
+|---|---|
+| Latency | Turn latency p95 < 2 s (home Wi-Fi, warm laptop backend); report ≤ 30 s for a 15-min session |
+| Reliability | No lost answers: the audio stays on the phone until the turn succeeds; retries resend it |
+| Privacy/Security | Keys only in secure storage and request headers; backend never stores, logs or returns keys; no audio kept on the server |
+| Device | Android 8.0+ (minSdk 26 or higher if a package needs it); tested on my own phone |
+| Offline | History and reports open offline; interviews need a network |
+| Cost | $0 hosting in phases 1–3; providers on the user's free-tier keys |
+| Accessibility | Text for every spoken message; buttons ≥ 48 dp; works with system font scaling up to 1.3× |
+| Explainability | Every score has a formula (TRD §7) and evidence in the report |
+
+## 5. v1 "definition of done"
+1. Every AC in F1–F8 passes on my phone.
+2. 20-turn latency test: p95 < 2 s.
+3. Filler test (TRD §10): Whisper keeps ≥ 80% of the fillers in my 10 test clips.
+4. Key-leak test passes (TRD §10).
+5. README with setup steps, an architecture diagram and screenshots.
+
+## 6. v1 build plan (~35–40 h, 1–2 h/day)
+
+| Week | Goal | Risky item tested first |
+|---|---|---|
+| 1 | Skeleton: Flutter shell + Riverpod + sqflite tables; backend `/health` and `/v1/keys/verify`; recording + **Silero VAD spike on my phone**; Groq STT with filler prompt | **VAD on device** (stop and report if it fails); **filler retention** |
+| 2 | Interview engine + `/v1/interview/start` and `/turn`; TTS; full turn loop; latency logging | **Latency < 2 s** |
+| 3 | Acoustic analysis (pitch/volume), metrics, scoring, `/v1/report`; report UI | Pitch analysis speed on the 2-core laptop |
+| 4 | Retry, history, settings, auto-delete, error states, tests, README | — |
+
+**Cut list if behind (in this order):** 30-min length → trailing-off metric → retry history (keep 1 instead of 3) → voice picker (use the default voice).
+
+---
+
+## 7. v2–v4 (brief)
+
+### v2: Deeper speech coaching
+- **Pronunciation** via Azure Pronunciation Assessment: phoneme accuracy, word stress, final consonants, mispronounced words.
+- **Read and Speak:** levelled passages marked with stress, pauses (|) and tone (↗ ↘); model reading; compare; retry weak sentences.
+- **Grammar and language:** corrected sentence + why; vocabulary range; run-ons.
+- **CV mode:** upload a CV; questions about my own projects and numbers.
+- **Progress charts:** scores over time; personal weekly plan ("This week: fillers and STAR results").
+- Pitch graph vs. model reading; tap-to-hear per word; sentence-level retry.
+- *Key stories:* "As a non-native speaker, I want to see which sounds I mispronounce…"; "As a candidate, I want questions about my own CV…"
+
+### v3: Practice variety and stickiness
+- **Debate mode:** pick a topic and side; the AI argues back; scores for argument strength, rebuttal, evidence and composure.
+- **Scenarios:** client pushback, salary negotiation, defend your system design, explaining a delay.
+- **Interviewer personalities:** friendly / neutral / tough.
+- **Interview readiness score:** "Ready for junior backend roles: 72/100".
+- **Quick Drill:** one question, 60 s, instant score; **streaks** and level-ups.
+
+### v4: Monetise and launch
+- **Ads tier:** managed keys, X sessions/day, rewarded ads unlock more, server-side reward verification.
+- **Pro / Premium:** subscriptions, cloud history (sync via the `user_id` / `synced` columns), higher limits, advanced reports.
+- **Realistic mode:** Gemini Live (speech-to-speech, interruptible). **Natural voice:** Gemini TTS behind `TtsProvider`.
+- More BYOK providers (OpenAI, Claude, Groq Llama), on-device Whisper, optional **private mode** (the app calls providers directly).
+- Real hosting, privacy policy, open-source backend, Play Store launch.

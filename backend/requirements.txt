@@ -1,0 +1,12 @@
+# SpeakRight backend (Python 3.11). Top-level packages only, pinned to tested versions.
+# Install: py -3.11 -m venv .venv ; .venv\Scripts\activate ; pip install -r requirements.txt
+fastapi==0.165.0
+uvicorn==0.54.0
+python-multipart==0.0.34   # FastAPI needs it for multipart uploads (audio)
+httpx==0.28.1              # provider calls (TRD O5: no provider SDKs)
+pydantic-settings==2.16.3  # typed .env config
+librosa==0.11.0            # pitch (pyin) + RMS; pulls numpy, scipy, soundfile
+soundfile==0.14.0          # read WAV / Ogg-Opus without ffmpeg
+
+# Dev / tests
+pytest==9.2.0

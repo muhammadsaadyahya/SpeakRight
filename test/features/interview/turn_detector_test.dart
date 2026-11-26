@@ -1,0 +1,122 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:speakright/features/interview/turn_detector.dart';
+
+const f = 32; // Silero v5 frame = 32 ms
+
+/// Feed [ms] worth of frames at probability [p]; return all events.
+List<TurnEvent> feed(TurnDetector d, double p, int ms) {
+  final out = <TurnEvent>[];
+  for (var t = 0; t < ms; t += f) {
+    out.addAll(d.onFrame(p, frameMs: f));
+    if (d.state == TurnState.ended) break;
+  }
+  return out;
+}
+
+void main() {
+  test('thinking pause before speaking does not end the turn', () {
+    final d = TurnDetector()..start();
+    feed(d, 0.05, 5000); // 5 s of silence before the first word
+    expect(d.state, TurnState.waitingForSpeech);
+  });
+
+  test('default silence is 3 s, adjustable 1-6 s', () {
+    expect(const TurnDetectorConfig().silenceMs, 3000);
+    expect(minSilenceMs, 1000);
+    expect(maxSilenceMs, 6000);
+  });
+
+  test('arms after 1 s of speech, then 3 s (default) of silence ends the turn', () {
+    final d = TurnDetector()..start();
+    feed(d, 0.9, 1000);
+    expect(d.state, TurnState.armed);
+    feed(d, 0.05, 2900);
+    expect(d.state, TurnState.armed); // not yet: a 2.9 s thinking pause survives
+    feed(d, 0.05, 200);
+    expect(d.state, TurnState.ended);
+    expect(d.endReason, TurnEndReason.silence);
+  });
+
+  test("owner's measured pauses (up to 2.0 s) don't end a turn at the default", () {
+    final d = TurnDetector()..start();
+    feed(d, 0.9, 1500);
+    for (final pause in [600, 1800, 1400, 2000, 1200]) {
+      feed(d, 0.05, pause);
+      feed(d, 0.9, 800);
+    }
+    expect(d.state, TurnState.armed);
+  });
+
+  test('6 s setting waits 6 s', () {
+    final d = TurnDetector(const TurnDetectorConfig(silenceMs: 6000))..start();
+    feed(d, 0.9, 1100);
+    feed(d, 0.05, 5900);
+    expect(d.state, TurnState.armed);
+    feed(d, 0.05, 200);
+    expect(d.endReason, TurnEndReason.silence);
+  });
+
+  test('short pause mid-answer resets the silence timer', () {
+    final d = TurnDetector()..start();
+    feed(d, 0.9, 1500);
+    feed(d, 0.05, 1500); // 1.5 s pause
+    feed(d, 0.9, 500); // speaking again
+    feed(d, 0.05, 1500);
+    expect(d.state, TurnState.armed);
+  });
+
+  test('silence setting is respected (1 s)', () {
+    final d = TurnDetector(const TurnDetectorConfig(silenceMs: 1000))..start();
+    feed(d, 0.9, 1100);
+    feed(d, 0.05, 1050);
+    expect(d.endReason, TurnEndReason.silence);
+  });
+
+  test('hysteresis: probability between thresholds keeps the previous state', () {
+    final d = TurnDetector()..start();
+    feed(d, 0.9, 1000);
+    feed(d, 0.4, 4000); // between 0.35 and 0.5: still "speech"
+    expect(d.state, TurnState.armed);
+    feed(d, 0.2, 3100);
+    expect(d.endReason, TurnEndReason.silence);
+  });
+
+  test('Done ends the turn immediately, even before arming', () {
+    final d = TurnDetector()..start();
+    feed(d, 0.9, 300);
+    final evs = d.done();
+    expect(evs.single.reason, TurnEndReason.done);
+    expect(d.state, TurnState.ended);
+  });
+
+  test('20 s with no speech at all -> noAnswer', () {
+    final d = TurnDetector()..start();
+    final evs = feed(d, 0.0, 21000);
+    expect(d.endReason, TurnEndReason.noAnswer);
+    expect(evs.last.atMs, greaterThanOrEqualTo(20000));
+  });
+
+  test('20 s timer is cancelled by any speech, even a short sound under 1 s', () {
+    final d = TurnDetector()..start();
+    feed(d, 0.9, 300); // a cough / "umm": not enough to arm
+    feed(d, 0.0, 30000);
+    expect(d.state, TurnState.waitingForSpeech); // only Done or the cap end it now
+    expect(d.endReason, isNull);
+  });
+
+  test('3-minute cap with a 15 s warning', () {
+    final d = TurnDetector()..start();
+    final evs = feed(d, 0.9, 181000);
+    expect(evs.map((e) => e.type), contains(TurnEventType.nearMaxLength));
+    final warn = evs.firstWhere((e) => e.type == TurnEventType.nearMaxLength);
+    expect(warn.atMs, greaterThanOrEqualTo(165000));
+    expect(d.endReason, TurnEndReason.maxLength);
+  });
+
+  test('frames after the end are ignored', () {
+    final d = TurnDetector()..start();
+    d.done();
+    expect(d.onFrame(0.9, frameMs: f), isEmpty);
+    expect(d.done(), isEmpty);
+  });
+}
