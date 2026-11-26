@@ -60,3 +60,7 @@ final apiClientProvider = FutureProvider<ApiClient>((ref) async {
   final s = await ref.watch(settingsProvider.future);
   return ApiClient(s.backendUrl);
 });
+
+/// Past interviews (History tab, Home "last interview"). Invalidated when a report is saved.
+final historyProvider = FutureProvider.autoDispose<List<SessionSummary>>(
+    (ref) async => (await ref.watch(sessionRepositoryProvider.future)).history());

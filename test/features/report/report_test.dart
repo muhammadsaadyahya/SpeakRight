@@ -141,9 +141,11 @@ void main() {
       SpeechItem(item: {'key': 'fillers', 'label': 'Fillers', 'value': '9 (4.5 a minute)',
         'target': '1 a minute or fewer', 'status': 'work', 'tip': 'Pause silently instead.'}),
     ]))));
-    expect(find.text('✅ Pace: 150 words/min'), findsOneWidget);
+    expect(find.text('Pace'), findsOneWidget);
+    expect(find.text('150 words/min'), findsOneWidget);
     expect(find.text('Aim for 130–160 words/min'), findsOneWidget);
-    expect(find.text('⚠️ Fillers: 9 (4.5 a minute)'), findsOneWidget);
-    expect(find.text('Pause silently instead.'), findsOneWidget);
+    expect(find.text('9 (4.5 a minute)'), findsOneWidget);
+    expect(find.text('Pause silently instead.'), findsOneWidget); // tip only when it needs work
+    expect(find.textContaining('Aim for'), findsNWidgets(2));
   });
 }

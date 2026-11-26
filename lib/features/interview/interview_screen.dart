@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../app/theme.dart';
+import '../../app/widgets.dart';
 import '../../core/api/api_client.dart';
 import '../onboarding/key_setup_screen.dart';
 import '../settings/settings_screen.dart';
@@ -64,7 +66,6 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
   Widget build(BuildContext context) {
     final s = ref.watch(interviewControllerProvider);
     final c = ref.read(interviewControllerProvider.notifier);
-    final t = Theme.of(context).textTheme;
 
     ref.listen(interviewControllerProvider, (prev, next) {
       if (prev?.phase != InterviewPhase.ended && next.phase == InterviewPhase.ended &&
@@ -83,6 +84,18 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
     });
 
     final listening = s.phase == InterviewPhase.listening;
+    final total = s.lengthMin * 60000;
+    final left = (total - s.elapsedMs).clamp(0, total);
+    final deep = ref.watch(settingsProvider).value?.interviewerSpeed.startsWith('deep') ?? false;
+    final hint = switch (s.phase) {
+      InterviewPhase.listening when s.nearMax => '15 seconds left for this answer',
+      InterviewPhase.listening when s.turnState == TurnState.armed =>
+        'Pause to finish, or tap Done',
+      InterviewPhase.listening => "Speak when you're ready",
+      InterviewPhase.thinking when deep => 'Deep interviewer: this can take up to 30 s',
+      InterviewPhase.thinking => 'Reading your answer',
+      _ => '',
+    };
     return PopScope(
       canPop: s.phase == InterviewPhase.ended || s.phase == InterviewPhase.idle ||
           s.phase == InterviewPhase.error,
@@ -90,106 +103,187 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
         if (!didPop) _confirmEnd();
       },
       child: Scaffold(
-        appBar: AppBar(
-          title: Text('${_clock(s.elapsedMs)} / ${s.lengthMin}:00'),
-          actions: [
-            if (s.phase != InterviewPhase.ended && s.phase != InterviewPhase.idle)
-              TextButton(onPressed: _confirmEnd, child: const Text('End interview')),
-          ],
-        ),
-        body: Column(
-          children: [
-            if (s.backupNote != null)
-              MaterialBanner(
-                content: Text(s.backupNote!),
-                leading: const Icon(Icons.info_outline),
-                actions: [
-                  if (s.backupNote!.contains('Settings'))
-                    TextButton(
-                        onPressed: () => Navigator.of(context)
-                            .push(MaterialPageRoute(builder: (_) => const KeySetupScreen())),
-                        child: const Text('Fix key')),
-                  const SizedBox.shrink(),
-                ],
-              ),
-            Expanded(
-              child: ListView.builder(
-                controller: _scroll,
-                padding: const EdgeInsets.all(16),
-                itemCount: s.lines.length,
-                itemBuilder: (_, i) {
-                  final line = s.lines[i];
-                  return Align(
-                    alignment: line.fromAi ? Alignment.centerLeft : Alignment.centerRight,
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(vertical: 4),
-                      padding: const EdgeInsets.all(12),
-                      constraints: const BoxConstraints(maxWidth: 320),
-                      decoration: BoxDecoration(
-                        color: line.fromAi
-                            ? Theme.of(context).colorScheme.surfaceContainerHighest
-                            : Theme.of(context).colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(line.text, style: t.bodyLarge),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // top bar: End · transcript · question + time left
+                Row(children: [
+                  if (s.phase != InterviewPhase.ended && s.phase != InterviewPhase.idle)
+                    ActionChip(
+                      avatar: const Icon(Icons.close_rounded, size: 18),
+                      label: const Text('End'),
+                      onPressed: _confirmEnd,
                     ),
-                  );
-                },
-              ),
-            ),
-            if (s.phase == InterviewPhase.error && s.error != null)
-              _ErrorCard(error: s.error!, onRetry: s.canRetry ? c.retry : null),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
-              child: Column(
-                children: [
-                  ListeningIndicator(phase: s.micPhase, size: 84),
-                  if (s.phase == InterviewPhase.thinking &&
-                      (ref.watch(settingsProvider).value?.interviewerSpeed.startsWith('deep') ??
-                          false))
-                    Text('Deep interviewer: this can take up to 30 s', style: t.bodySmall),
-                  if (listening) ...[
-                    const SizedBox(height: 8),
-                    LinearProgressIndicator(value: s.prob.clamp(0, 1)),
-                    if (s.turnState == TurnState.armed)
-                      Text('Pause to finish, or tap Done', style: t.bodySmall),
-                    if (s.nearMax) Text('15 seconds left for this answer', style: t.bodySmall),
-                  ],
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: listening ? c.repeat : null,
-                          icon: const Icon(Icons.replay),
-                          label: const Text('Repeat'),
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        flex: 2,
-                        child: FilledButton.icon(
-                          onPressed: listening ? c.done : null,
-                          icon: const Icon(Icons.check),
-                          label: const Text('Done'),
-                        ),
-                      ),
-                    ],
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'Transcript',
+                    onPressed: s.lines.isEmpty ? null : () => _showTranscript(s.lines),
+                    icon: const Icon(Icons.notes_rounded),
                   ),
-                  if (s.lastLatencyMs != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 6),
-                      child: Text('Last reply in ${(s.lastLatencyMs! / 1000).toStringAsFixed(1)} s',
-                          style: t.labelSmall),
-                    ),
+                  ScorePill(
+                    label: 'Question ${s.answers + 1} · ${_clock(left)} left',
+                    colors: (fg: context.cs.onSurface, bg: context.sr.surface2),
+                  ),
+                ]),
+                const SizedBox(height: 10),
+                SrBar(value: total == 0 ? 0 : s.elapsedMs / total, gradient: true, height: 5),
+                const SizedBox(height: 16),
+                if (s.backupNote != null) ...[
+                  _BackupNote(text: s.backupNote!),
+                  const SizedBox(height: 12),
                 ],
-              ),
+
+                // the current question
+                SrCard(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    const Eyebrow('Interviewer'),
+                    const SizedBox(height: 8),
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      child: Text(
+                        s.currentQuestion.isEmpty
+                            ? 'Getting your first question ready…'
+                            : s.currentQuestion,
+                        key: ValueKey(s.currentQuestion),
+                        style: context.tt.titleLarge
+                            ?.copyWith(height: 1.4, fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ]),
+                ),
+
+                Expanded(
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    ListeningIndicator(phase: s.micPhase, size: 104),
+                    const SizedBox(height: 6),
+                    Text(hint, style: context.tt.bodySmall, textAlign: TextAlign.center),
+                    if (listening) ...[
+                      const SizedBox(height: 14),
+                      _VoiceLevel(level: s.prob.clamp(0, 1).toDouble()),
+                    ],
+                  ]),
+                ),
+
+                if (s.phase == InterviewPhase.error && s.error != null) ...[
+                  _ErrorCard(error: s.error!, onRetry: s.canRetry ? c.retry : null),
+                  const SizedBox(height: 12),
+                ],
+                Row(children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: listening ? c.repeat : null,
+                      icon: const Icon(Icons.replay_rounded),
+                      label: const Text('Repeat'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    flex: 2,
+                    child: FilledButton.icon(
+                      onPressed: listening ? c.done : null,
+                      icon: const Icon(Icons.check_rounded),
+                      label: const Text('Done'),
+                    ),
+                  ),
+                ]),
+                if (s.lastLatencyMs != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Text('Last reply in ${(s.lastLatencyMs! / 1000).toStringAsFixed(1)} s',
+                        style: context.tt.labelSmall, textAlign: TextAlign.center),
+                  ),
+              ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showTranscript(List<ChatLine> lines) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => DraggableScrollableSheet(
+        expand: false,
+        initialChildSize: .7,
+        builder: (ctx, scroll) => ListView(
+          controller: scroll,
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          children: [
+            Text('Transcript', style: ctx.tt.titleLarge),
+            const SizedBox(height: 12),
+            for (final line in lines)
+              Align(
+                alignment: line.fromAi ? Alignment.centerLeft : Alignment.centerRight,
+                child: Container(
+                  margin: const EdgeInsets.symmetric(vertical: 4),
+                  padding: const EdgeInsets.all(12),
+                  constraints: const BoxConstraints(maxWidth: 320),
+                  decoration: BoxDecoration(
+                    color: line.fromAi ? ctx.sr.surface2 : ctx.sr.primarySoft,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(line.text, style: ctx.tt.bodyMedium),
+                ),
+              ),
           ],
         ),
       ),
     );
   }
+}
+
+/// Live voice level while listening: bars in the AI gradient that follow the VAD
+/// speech probability, so the user sees they're being heard.
+class _VoiceLevel extends StatelessWidget {
+  const _VoiceLevel({required this.level});
+  final double level;
+  @override
+  Widget build(BuildContext context) {
+    const shape = [0.35, 0.6, 0.9, 1.0, 0.8, 0.55, 0.3];
+    return SizedBox(
+      height: 34,
+      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+        for (final k in shape)
+          AnimatedContainer(
+            duration: const Duration(milliseconds: 120),
+            margin: const EdgeInsets.symmetric(horizontal: 2.5),
+            width: 5,
+            height: 6 + 28 * k * level,
+            decoration:
+                BoxDecoration(gradient: SrColors.ai, borderRadius: BorderRadius.circular(3)),
+          ),
+      ]),
+    );
+  }
+}
+
+class _BackupNote extends StatelessWidget {
+  const _BackupNote({required this.text});
+  final String text;
+  @override
+  Widget build(BuildContext context) => SrCard(
+        border: false,
+        color: context.sr.warnSoft,
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        child: Row(children: [
+          Icon(Icons.info_outline_rounded, size: 18, color: context.sr.warn),
+          const SizedBox(width: 10),
+          Expanded(
+              child: Text(text,
+                  style: context.tt.bodySmall?.copyWith(color: context.cs.onSurface))),
+          if (text.contains('Settings'))
+            TextButton(
+                onPressed: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const KeySetupScreen())),
+                child: const Text('Fix key')),
+        ]),
+      );
 }
 
 class _ErrorCard extends StatelessWidget {
@@ -210,12 +304,11 @@ class _ErrorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      color: Theme.of(context).colorScheme.errorContainer,
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Column(
+    return SrCard(
+      border: false,
+      color: context.sr.badSoft,
+      padding: const EdgeInsets.all(14),
+      child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(_text),
@@ -237,7 +330,6 @@ class _ErrorCard extends StatelessWidget {
               ],
             ),
           ],
-        ),
       ),
     );
   }

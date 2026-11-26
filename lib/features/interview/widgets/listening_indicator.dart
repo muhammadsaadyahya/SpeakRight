@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../app/theme.dart';
+
 /// What the interviewer screen shows about the microphone.
 enum MicPhase { idle, interviewerSpeaking, listening, thinking }
 
@@ -38,8 +40,8 @@ class _ListeningIndicatorState extends State<ListeningIndicator>
 
   void _sync() {
     if (widget.phase == MicPhase.listening) {
-      _pulse.duration = const Duration(milliseconds: 900);
-      _pulse.repeat(reverse: true);
+      _pulse.duration = const Duration(milliseconds: 1800);
+      _pulse.repeat();
     } else if (widget.phase == MicPhase.thinking) {
       // Slow, calm pulse: something is happening, so a gap never looks like a freeze.
       _pulse.duration = const Duration(milliseconds: 1500);
@@ -59,46 +61,64 @@ class _ListeningIndicatorState extends State<ListeningIndicator>
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final (icon, color, label) = switch (widget.phase) {
-      MicPhase.listening => (Icons.mic, scheme.primary, 'Listening… speak now'),
-      MicPhase.interviewerSpeaking => (Icons.record_voice_over, scheme.outline, 'Interviewer speaking'),
-      MicPhase.thinking => (Icons.psychology_alt, scheme.tertiary, 'Interviewer is thinking…'),
-      MicPhase.idle => (Icons.mic_off, scheme.outline, 'Mic off'),
+    final sr = context.sr;
+    final active = widget.phase == MicPhase.listening || widget.phase == MicPhase.thinking;
+    final (icon, label) = switch (widget.phase) {
+      MicPhase.listening => (Icons.mic_rounded, 'Listening…'),
+      MicPhase.interviewerSpeaking => (Icons.graphic_eq_rounded, 'Interviewer speaking'),
+      MicPhase.thinking => (Icons.auto_awesome_rounded, 'Thinking…'),
+      MicPhase.idle => (Icons.mic_off_rounded, 'Mic off'),
     };
+    final size = widget.size;
     return Semantics(
       label: label,
       liveRegion: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedBuilder(
-            animation: _pulse,
-            builder: (context, child) {
-              final t = _pulse.value;
-              return Container(
-                width: widget.size,
-                height: widget.size,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: color.withValues(alpha: 0.12 + 0.18 * t),
-                  boxShadow: widget.phase == MicPhase.listening || widget.phase == MicPhase.thinking
-                      ? [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.35 * (1 - t)),
-                            blurRadius: 4 + 20 * t,
-                            spreadRadius: 2 + 14 * t,
-                          )
-                        ]
-                      : null,
-                ),
-                child: Transform.scale(scale: 1 + 0.12 * t, child: child),
-              );
-            },
-            child: Icon(icon, size: widget.size * 0.5, color: color),
+          SizedBox(
+            width: size * 1.8,
+            height: size * 1.8,
+            child: AnimatedBuilder(
+              animation: _pulse,
+              builder: (context, child) {
+                final t = _pulse.value;
+                return Stack(alignment: Alignment.center, children: [
+                  if (widget.phase == MicPhase.listening) ...[
+                    // two expanding halos in the AI gradient
+                    for (final k in [0.0, 0.5])
+                      Opacity(
+                        opacity: (0.28 * (1 - ((t + k) % 1))).clamp(0, 1),
+                        child: Container(
+                          width: size * (1.05 + 0.75 * ((t + k) % 1)),
+                          height: size * (1.05 + 0.75 * ((t + k) % 1)),
+                          decoration: const BoxDecoration(shape: BoxShape.circle, gradient: SrColors.ai),
+                        ),
+                      ),
+                  ],
+                  Transform.scale(
+                    scale: widget.phase == MicPhase.thinking ? 0.96 + 0.06 * t : 1,
+                    child: Container(
+                      width: size,
+                      height: size,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: active ? SrColors.ai : null,
+                        color: active ? null : sr.surface2,
+                        boxShadow: active
+                            ? [BoxShadow(color: const Color(0xFF5B6CF6).withValues(alpha: .35),
+                                blurRadius: 28, offset: const Offset(0, 10))]
+                            : null,
+                      ),
+                      child: Icon(icon, size: size * 0.42,
+                          color: active ? Colors.white : sr.muted),
+                    ),
+                  ),
+                ]);
+              },
+            ),
           ),
-          const SizedBox(height: 8),
-          Text(label, style: Theme.of(context).textTheme.titleMedium),
+          Text(label, style: context.tt.titleLarge),
         ],
       ),
     );

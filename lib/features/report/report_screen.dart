@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
+import '../../app/theme.dart';
+import '../../app/widgets.dart';
 import '../../core/api/api_client.dart';
 import 'report_controller.dart';
 
-/// The feedback report (PRD F4). Functional layout; the visual design pass comes
-/// after week 3 (owner decision).
+/// The feedback report (PRD F4), in the approved design (docs/design/mockups.html).
 class ReportScreen extends ConsumerWidget {
   const ReportScreen({super.key, required this.sessionId});
   final String sessionId;
@@ -25,7 +27,7 @@ class ReportScreen extends ConsumerWidget {
               : 'Something went wrong building the report.',
           onRetry: () => ref.read(reportControllerProvider(sessionId).notifier).retry(),
         ),
-        data: (r) => _ReportView(report: r),
+        data: (r) => _ReportView(report: r, sessionId: sessionId),
       ),
     );
   }
@@ -34,16 +36,18 @@ class ReportScreen extends ConsumerWidget {
 class _Analysing extends StatelessWidget {
   const _Analysing();
   @override
-  Widget build(BuildContext context) => const Center(
+  Widget build(BuildContext context) => Center(
         child: Padding(
-          padding: EdgeInsets.all(32),
+          padding: const EdgeInsets.all(32),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            CircularProgressIndicator(),
-            SizedBox(height: 16),
-            Text('Analysing your answers…', textAlign: TextAlign.center),
-            SizedBox(height: 4),
-            Text('Checking content, structure, pace, fillers and confidence. Up to a minute.',
-                textAlign: TextAlign.center),
+            const SizedBox(height: 170, child: Illustration('analysing')),
+            const SizedBox(height: 20),
+            Text('Analysing your answers…', style: context.tt.titleLarge, textAlign: TextAlign.center),
+            const SizedBox(height: 6),
+            Text('Content, structure, pace, fillers and confidence. Up to a minute.',
+                style: context.tt.bodySmall, textAlign: TextAlign.center),
+            const SizedBox(height: 20),
+            const SizedBox(width: 160, child: LinearProgressIndicator()),
           ]),
         ),
       );
@@ -58,8 +62,10 @@ class _ErrorView extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(message, textAlign: TextAlign.center),
+            Icon(Icons.cloud_off_rounded, size: 40, color: context.sr.muted),
             const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 16),
             FilledButton(onPressed: onRetry, child: const Text('Try again')),
           ]),
         ),
@@ -68,67 +74,92 @@ class _ErrorView extends StatelessWidget {
 
 int? _int(Object? v) => v == null ? null : (v as num).round();
 
-class _ReportView extends StatelessWidget {
-  const _ReportView({required this.report});
+class _ReportView extends ConsumerWidget {
+  const _ReportView({required this.report, required this.sessionId});
   final Map<String, dynamic> report;
+  final String sessionId;
 
   @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
+  Widget build(BuildContext context, WidgetRef ref) {
     final scores = (report['scores'] as Map?) ?? {};
     final fix = report['fix_first'] as Map?;
     final answers = (report['answers'] as List?) ?? const [];
+    final speech = ((report['speech'] as Map?)?['feedback'] as List?) ?? const [];
     if (answers.isEmpty) {
       return const Center(child: Text('No answers were recorded in this interview.'));
     }
+
+    // Change versus the previous scored interview (history is newest first).
+    final history = ref.watch(historyProvider).value ?? const [];
+    final i = history.indexWhere((h) => h.id == sessionId);
+    final prev = i < 0 ? null : history.skip(i + 1).where((h) => h.overall != null).firstOrNull;
+    final overall = _int(scores['overall']);
+    final delta = (overall == null || prev?.overall == null) ? null : overall - prev!.overall!;
+
     return ListView(
-      padding: const EdgeInsets.all(16),
+      // edge to edge: keep the last button clear of the system navigation bar
+      padding: EdgeInsets.fromLTRB(20, 4, 20, 28 + MediaQuery.paddingOf(context).bottom),
       children: [
-        Center(
-          child: Column(children: [
-            Text('Overall', style: t.titleMedium),
-            Text('${_int(scores['overall']) ?? '–'}', style: t.displayMedium),
+        SrCard(
+          child: Row(children: [
+            Celebration(active: (delta ?? 0) > 0, child: ScoreRing(score: overall)),
+            const SizedBox(width: 18),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                if (delta != null && delta != 0) ...[
+                  ScorePill(
+                    label: '${delta > 0 ? '▲' : '▼'} ${delta.abs()} since last',
+                    colors: delta > 0
+                        ? (fg: context.sr.good, bg: context.sr.goodSoft)
+                        : (fg: context.sr.bad, bg: context.sr.badSoft),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                _SubScore('Answer', scores['answer']),
+                _SubScore('Delivery', scores['delivery']),
+                _SubScore('Confidence', scores['confidence']),
+              ]),
+            ),
           ]),
         ),
-        const SizedBox(height: 8),
-        Row(children: [
-          _ScoreChip('Answer quality', scores['answer'], 'Correct, relevant, specific, structured'),
-          _ScoreChip('Delivery', scores['delivery'], 'Pace, pauses, pitch variation, fillers'),
-          _ScoreChip('Confidence', scores['confidence'], 'Fillers, hedging, pauses, trailing off'),
-        ]),
         if (fix != null) ...[
-          const SizedBox(height: 16),
-          Card(
-            color: Theme.of(context).colorScheme.primaryContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('🎯 Fix this first', style: t.titleMedium),
-                const SizedBox(height: 6),
-                Text('${fix['text']}', style: t.bodyLarge),
+          const SizedBox(height: 14),
+          SrCard(
+            border: false,
+            color: context.sr.primarySoft,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(Icons.track_changes_rounded, size: 16, color: context.cs.primary),
+                const SizedBox(width: 6),
+                Eyebrow('Fix this first', color: context.cs.primary),
               ]),
-            ),
+              const SizedBox(height: 8),
+              Text('${fix['text']}',
+                  style: context.tt.bodyLarge?.copyWith(fontWeight: FontWeight.w600)),
+            ]),
           ),
         ],
-        if (((report['speech'] as Map?)?['feedback'] as List?)?.isNotEmpty == true) ...[
-          const SizedBox(height: 16),
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Your speech, whole interview', style: t.titleMedium),
-                Text('All answers together: total count ÷ total speaking time.', style: t.labelSmall),
-                const SizedBox(height: 6),
-                for (final item in (report['speech'] as Map)['feedback'] as List)
-                  SpeechItem(item: Map<String, dynamic>.from(item as Map)),
-              ]),
-            ),
+        if (speech.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          SrCard(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Your speech', style: context.tt.titleMedium),
+              const SizedBox(height: 2),
+              Text('Whole interview: total count ÷ total speaking time.',
+                  style: context.tt.bodySmall),
+              const SizedBox(height: 8),
+              for (final item in speech) SpeechItem(item: Map<String, dynamic>.from(item as Map)),
+            ]),
           ),
         ],
-        const SizedBox(height: 16),
-        Text('Answer by answer', style: t.titleMedium),
-        for (final a in answers) _AnswerCard(answer: Map<String, dynamic>.from(a as Map)),
-        const SizedBox(height: 16),
+        const SizedBox(height: 22),
+        Text('Answer by answer', style: context.tt.titleMedium),
+        const SizedBox(height: 10),
+        for (final a in answers) ...[
+          _AnswerCard(answer: Map<String, dynamic>.from(a as Map)),
+          const SizedBox(height: 10),
+        ],
+        const SizedBox(height: 8),
         FilledButton(
           onPressed: () => Navigator.of(context).popUntil((r) => r.isFirst),
           child: const Text('Back to home'),
@@ -138,27 +169,24 @@ class _ReportView extends StatelessWidget {
   }
 }
 
-class _ScoreChip extends StatelessWidget {
-  const _ScoreChip(this.label, this.value, this.meaning);
+class _SubScore extends StatelessWidget {
+  const _SubScore(this.label, this.value);
   final String label;
   final Object? value;
-  final String meaning;
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Expanded(
-      child: Tooltip(
-        message: meaning,
-        child: Card(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-            child: Column(children: [
-              Text('${_int(value) ?? '–'}', style: t.headlineSmall),
-              Text(label, style: t.labelMedium, textAlign: TextAlign.center),
-            ]),
-          ),
-        ),
-      ),
+    final v = _int(value);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Text(label, style: context.tt.bodySmall?.copyWith(color: context.cs.onSurface)),
+          const Spacer(),
+          Text('${v ?? '–'}', style: context.tt.titleSmall),
+        ]),
+        const SizedBox(height: 4),
+        SrBar(value: (v ?? 0) / 100, color: context.sr.forScore(v).fg),
+      ]),
     );
   }
 }
@@ -171,88 +199,182 @@ class _AnswerCard extends StatelessWidget {
     'situation': 'Situation', 'task': 'Task', 'action': 'Action', 'result': 'Result',
     'answer_first': 'Answer first', 'explains_why': 'Explains why', 'example': 'Example',
   };
-  static const _statusIcon = {'present': '✅', 'partial': '⚠️', 'missing': '❌'};
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final ac = (answer['acoustic'] as Map?) ?? {};
     final rubric = answer['rubric'] as Map?;
     final structure = answer['structure'] as Map?;
-    final conf = (answer['confidence'] as Map?) ?? {};
+    final ac = (answer['acoustic'] as Map?) ?? {};
     final endings = ac['endings'] as Map?;
     final enough = answer['enough_speech'] != false;
+    final score = _int(answer['answer_score']);
 
-    return Card(
-      margin: const EdgeInsets.symmetric(vertical: 6),
-      child: ExpansionTile(
-        title: Text('Q${(answer['index'] as int) + 1}. ${answer['question']}',
-            maxLines: 2, overflow: TextOverflow.ellipsis),
-        subtitle: Text(enough
-            ? 'Answer ${_int(answer['answer_score']) ?? '–'} · '
-                'Delivery ${_int(answer['delivery']) ?? '–'} · Confidence ${_int(conf['score']) ?? '–'}'
-            : 'Answer ${_int(answer['answer_score']) ?? '–'} · ${answer['speech_summary'] ?? ''}'),
-        childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-        expandedCrossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('What you said', style: t.labelLarge),
-          const SizedBox(height: 4),
-          HighlightedTranscript(text: '${answer['transcript']}'),
-          const SizedBox(height: 4),
-          Text('Fillers in bold, hedges underlined.', style: t.labelSmall),
-          if ((answer['unclear_term'] as String?)?.isNotEmpty == true) ...[
+    Widget section(String title, List<Widget> children) => Padding(
+          padding: const EdgeInsets.only(top: 16),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Eyebrow(title),
             const SizedBox(height: 8),
-            Text('🔊 "${answer['unclear_term']}" may have been unclear (the interviewer checked it). '
-                'This is not counted as wrong.'),
-          ],
-          if ((answer['key_mistake'] as String?)?.isNotEmpty == true) ...[
-            const SizedBox(height: 12),
-            Text('Main mistake', style: t.labelLarge),
-            Text('${answer['key_mistake']}'),
-          ],
-          if (rubric != null) ...[
-            const SizedBox(height: 12),
-            Text('Content', style: t.labelLarge),
-            for (final k in ['relevance', 'specifics', 'reasoning', 'correctness'])
-              if (rubric[k] != null)
-                Text('• ${k[0].toUpperCase()}${k.substring(1)}: ${rubric[k]}/5, '
-                    '${(rubric['reasons'] as Map?)?[k] ?? ''}'),
-          ],
-          if (structure != null) ...[
-            const SizedBox(height: 12),
-            Text(structure['type'] == 'star' ? 'Structure (STAR)' : 'Structure', style: t.labelLarge),
-            Wrap(spacing: 6, runSpacing: 4, children: [
-              for (final e in (structure['parts'] as Map).entries)
-                Chip(
-                  visualDensity: VisualDensity.compact,
-                  label: Text('${_statusIcon[(e.value as Map)['status']] ?? ''} '
-                      '${_partLabel[e.key] ?? e.key}'),
+            ...children,
+          ]),
+        );
+
+    return SrCard(
+      padding: EdgeInsets.zero,
+      child: Theme(
+        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        child: ExpansionTile(
+          tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+          expandedCrossAxisAlignment: CrossAxisAlignment.start,
+          leading: ScorePill(label: '${score ?? '–'}', score: score),
+          title: Text('Q${(answer['index'] as int) + 1}. ${answer['question']}',
+              maxLines: 2, overflow: TextOverflow.ellipsis, style: context.tt.titleSmall),
+          subtitle: Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              enough
+                  ? 'Delivery ${_int(answer['delivery']) ?? '–'} · '
+                      'Confidence ${_int((answer['confidence'] as Map?)?['score']) ?? '–'}'
+                  : '${answer['speech_summary'] ?? ''}',
+              style: context.tt.bodySmall,
+            ),
+          ),
+          children: [
+            section('What you said', [
+              HighlightedTranscript(text: '${answer['transcript']}'),
+              const SizedBox(height: 6),
+              Text('Fillers in bold, hedges underlined.', style: context.tt.bodySmall),
+              if ((answer['unclear_term'] as String?)?.isNotEmpty == true) ...[
+                const SizedBox(height: 8),
+                Text('🔊 "${answer['unclear_term']}" may have been unclear (the interviewer '
+                    'checked it). Not counted as wrong.', style: context.tt.bodySmall),
+              ],
+            ]),
+            if ((answer['key_mistake'] as String?)?.isNotEmpty == true)
+              section('Main mistake', [
+                SrCard(
+                  border: false,
+                  color: context.sr.badSoft,
+                  padding: const EdgeInsets.all(12),
+                  child: Text('${answer['key_mistake']}'),
+                ),
+              ]),
+            if (rubric != null)
+              section('Content', [
+                for (final k in ['relevance', 'specifics', 'reasoning', 'correctness'])
+                  if (rubric[k] != null)
+                    _RubricRow(name: k, value: rubric[k] as int,
+                        reason: '${(rubric['reasons'] as Map?)?[k] ?? ''}'),
+              ]),
+            if (structure != null)
+              section(structure['type'] == 'star' ? 'Structure (STAR)' : 'Structure', [
+                Wrap(spacing: 6, runSpacing: 6, children: [
+                  for (final e in (structure['parts'] as Map).entries)
+                    _PartPill(label: _partLabel[e.key] ?? '${e.key}',
+                        status: '${(e.value as Map)['status']}'),
+                ]),
+              ]),
+            section('Speech', [
+              if (!enough)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text('Under 30 s, so counts instead of per-minute rates (one "uh" in 20 s '
+                      'would read as 3 a minute). The whole-interview numbers include this answer.',
+                      style: context.tt.bodySmall),
+                ),
+              for (final item in (answer['speech_feedback'] as List? ?? const []))
+                SpeechItem(item: Map<String, dynamic>.from(item as Map)),
+              if (endings != null && (ac['statements'] ?? 0) > 0)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text('Sentence endings (experimental, not scored): ${endings['rising']} '
+                      'rising, ${endings['falling']} falling, ${endings['flat']} flat',
+                      style: context.tt.bodySmall),
                 ),
             ]),
+            if ((answer['better_version'] as String?)?.isNotEmpty == true)
+              section('A stronger version', [
+                SrCard(
+                  border: false,
+                  color: context.sr.surface2,
+                  padding: const EdgeInsets.all(12),
+                  child: Text('${answer['better_version']}'),
+                ),
+                const SizedBox(height: 6),
+                Text('Your own facts kept; [add: …] marks a detail only you can fill in.',
+                    style: context.tt.bodySmall),
+              ]),
           ],
-          const SizedBox(height: 12),
-          Text('Speech', style: t.labelLarge),
-          if (!enough)
-            Text('Under 30 s, so counts instead of per-minute rates (one "uh" in 20 s would '
-                'read as 3 a minute). The whole-interview numbers above include this answer.',
-                style: t.labelSmall),
-          ...[
-            for (final item in (answer['speech_feedback'] as List? ?? const []))
-              SpeechItem(item: Map<String, dynamic>.from(item as Map)),
-            if (endings != null && (ac['statements'] ?? 0) > 0)
-              Text('Sentence endings (experimental, not scored): ${endings['rising']} rising, '
-                  '${endings['falling']} falling, ${endings['flat']} flat',
-                  style: t.labelSmall),
-          ],
-          if ((answer['better_version'] as String?)?.isNotEmpty == true) ...[
-            const SizedBox(height: 12),
-            Text('A stronger version', style: t.labelLarge),
-            Text('${answer['better_version']}'),
-            Text('Your own facts kept; [add: …] marks a detail only you can fill in.',
-                style: t.labelSmall),
-          ],
-        ],
+        ),
       ),
+    );
+  }
+}
+
+class _PartPill extends StatelessWidget {
+  const _PartPill({required this.label, required this.status});
+  final String label, status;
+  @override
+  Widget build(BuildContext context) {
+    final (mark, s) = switch (status) {
+      'present' => ('✓', 'good'),
+      'partial' => ('~', 'close'),
+      _ => ('✕', 'work'),
+    };
+    return ScorePill(label: '$mark  $label', colors: context.sr.forStatus(s));
+  }
+}
+
+class _RubricRow extends StatelessWidget {
+  const _RubricRow({required this.name, required this.value, required this.reason});
+  final String name;
+  final int value;
+  final String reason;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.sr.forScore((value - 1) / 4 * 100);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        ScorePill(label: '$value/5', colors: c),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('${name[0].toUpperCase()}${name.substring(1)}', style: context.tt.titleSmall),
+            if (reason.isNotEmpty) Text(reason, style: context.tt.bodySmall),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
+/// One speech number: label + value chip in its status colour, the target, and a tip
+/// when it needs work. Status comes from the backend (good / close / work / info).
+class SpeechItem extends StatelessWidget {
+  const SpeechItem({super.key, required this.item});
+  final Map<String, dynamic> item;
+
+  @override
+  Widget build(BuildContext context) {
+    final tip = item['tip'] as String?;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text('${item['label']}', style: context.tt.bodyMedium)),
+          const SizedBox(width: 8),
+          ScorePill(label: '${item['value']}',
+              colors: context.sr.forStatus(item['status'] as String?)),
+        ]),
+        const SizedBox(height: 2),
+        Text('Aim for ${item['target']}', style: context.tt.bodySmall),
+        if (tip != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(tip, style: context.tt.bodySmall?.copyWith(color: context.cs.onSurface)),
+          ),
+      ]),
     );
   }
 }
@@ -278,39 +400,12 @@ class HighlightedTranscript extends StatelessWidget {
       spans.add(TextSpan(
         text: m.group(0),
         style: isFiller
-            ? const TextStyle(fontWeight: FontWeight.bold)
+            ? TextStyle(fontWeight: FontWeight.bold, color: context.sr.warn)
             : const TextStyle(decoration: TextDecoration.underline),
       ));
       last = m.end;
     }
     if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
     return Text.rich(TextSpan(style: DefaultTextStyle.of(context).style, children: spans));
-  }
-}
-
-/// One speech number: value vs target, a mark, and a tip when it needs work.
-class SpeechItem extends StatelessWidget {
-  const SpeechItem({super.key, required this.item});
-  final Map<String, dynamic> item;
-
-  static const _mark = {'good': '✅', 'close': '🟡', 'work': '⚠️', 'info': '•'};
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    final tip = item['tip'] as String?;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('${_mark[item['status']] ?? ''} ${item['label']}: ${item['value']}'),
-        Padding(
-          padding: const EdgeInsets.only(left: 24),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Aim for ${item['target']}', style: t.labelSmall),
-            if (tip != null) Text(tip, style: t.bodySmall),
-          ]),
-        ),
-      ]),
-    );
   }
 }

@@ -53,6 +53,7 @@ dependencies:
   # AGP 9 / Kotlin 2.3 / compileSdk 37 (newer than Flutter 3.35's Android setup).
   # Upgrade together with Flutter later.
   permission_handler: ^12.0.1
+  flutter_svg: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -81,6 +82,29 @@ flutter:
   # MIT licence (snakers4/silero-vad). See README "Third-party licences".
   assets:
     - assets/vad/
+    - assets/illustrations/
+
+  # Bundled fonts (SIL Open Font License 1.1, licences in assets/fonts/). Bundled, not
+  # downloaded at runtime, so the app looks the same offline and sends no font requests.
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/PlusJakartaSans-800.ttf
+          weight: 800
 
   # To add assets to your application, add an assets section, like this:
   # assets:

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 170">
+  <defs>
+    <linearGradient id="ai" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7C4DFF"/><stop offset=".45" stop-color="#5B6CF6"/><stop offset="1" stop-color="#19C3E6"/>
+    </linearGradient>
+  </defs>
+  <circle cx="120" cy="86" r="72" fill="#ECE9FD"/>
+  <!-- transcript sheet -->
+  <rect x="58" y="40" width="96" height="104" rx="14" fill="#FFFFFE"/>
+  <rect x="72" y="58" width="60" height="6" rx="3" fill="#5B47E0" opacity=".6"/>
+  <rect x="72" y="72" width="68" height="6" rx="3" fill="#5B47E0" opacity=".25"/>
+  <rect x="72" y="86" width="40" height="6" rx="3" fill="#19C3E6" opacity=".8"/>
+  <rect x="72" y="100" width="62" height="6" rx="3" fill="#5B47E0" opacity=".25"/>
+  <rect x="72" y="114" width="48" height="6" rx="3" fill="#5B47E0" opacity=".25"/>
+  <!-- magnifier -->
+  <circle cx="160" cy="104" r="26" fill="#FFFFFE" stroke="url(#ai)" stroke-width="8"/>
+  <path d="M178 124 l18 18" stroke="url(#ai)" stroke-width="10" stroke-linecap="round"/>
+  <g fill="#5B47E0"><rect x="148" y="104" width="4" height="10" rx="2"/><rect x="155" y="96" width="4" height="18" rx="2"/><rect x="162" y="100" width="4" height="14" rx="2"/><rect x="169" y="106" width="4" height="8" rx="2"/></g>
+</svg>

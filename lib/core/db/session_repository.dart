@@ -162,6 +162,63 @@ class SessionRepository {
     );
   }
 
+  /// Past interviews for History and Home, newest first (PRD F6 AC1). Interviews with no
+  /// answers at all are left out. `focus` = the report's "Fix this first" text, if any.
+  Future<List<SessionSummary>> history({int limit = 100}) async {
+    final rows = await _db.rawQuery("""
+      SELECT s.id, s.created_at, s.role, s.level, s.length_min, s.status, s.overall_score,
+             s.report_json,
+             (SELECT COUNT(*) FROM turns t WHERE t.session_id = s.id
+                AND t.transcript_text IS NOT NULL AND TRIM(t.transcript_text) <> '') AS answers
+      FROM sessions s ORDER BY s.created_at DESC LIMIT ?""", [limit]);
+    return [
+      for (final r in rows)
+        if ((r['answers'] as int) > 0)
+          SessionSummary(
+            id: r['id'] as String,
+            createdAt: DateTime.fromMillisecondsSinceEpoch(r['created_at'] as int),
+            role: r['role'] as String,
+            level: r['level'] as String,
+            lengthMin: r['length_min'] as int,
+            completed: r['status'] == 'completed',
+            overall: (r['overall_score'] as num?)?.round(),
+            answers: r['answers'] as int,
+            focus: _focus(r['report_json'] as String?),
+          ),
+    ];
+  }
+
+  static String? _focus(String? reportJson) {
+    if (reportJson == null) return null;
+    try {
+      final f = (jsonDecode(reportJson) as Map)['fix_first'];
+      return f is Map ? f['text'] as String? : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<List<Map<String, Object?>>> turnsOf(String sessionId) =>
       _db.query('turns', where: 'session_id = ?', whereArgs: [sessionId], orderBy: 'idx');
+}
+
+class SessionSummary {
+  const SessionSummary({
+    required this.id,
+    required this.createdAt,
+    required this.role,
+    required this.level,
+    required this.lengthMin,
+    required this.completed,
+    required this.overall,
+    required this.answers,
+    this.focus,
+  });
+  final String id;
+  final DateTime createdAt;
+  final String role, level;
+  final int lengthMin, answers;
+  final bool completed;
+  final int? overall; // null until the report is built
+  final String? focus;
 }

@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SpeakRight: design mockups (v1, for approval)</title>
+<!-- Preview only: the app will BUNDLE these fonts as files (assets/fonts), no network. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  /* ------------------------------------------------------------ design tokens */
+  .light {
+    --bg: #F6F6F9; --surface: #FFFFFF; --surface-2: #F0EFF6; --outline: #E4E3EC;
+    --text: #15141F; --muted: #6A6880; --primary: #5B47E0; --on-primary: #FFFFFF;
+    --primary-soft: #ECE9FD; --good: #15803D; --good-soft: #E3F5EA; --warn: #B45309;
+    --warn-soft: #FDF0DC; --bad: #C2410C; --bad-soft: #FDE7DD; --shadow: 0 1px 2px rgba(20,20,40,.06), 0 4px 16px rgba(20,20,40,.05);
+  }
+  .dark {
+    --bg: #0D0D13; --surface: #16161F; --surface-2: #1E1D29; --outline: #2A2937;
+    --text: #F1F0F7; --muted: #9C9AB3; --primary: #8C7CFF; --on-primary: #0D0D13;
+    --primary-soft: #241F45; --good: #4ADE80; --good-soft: #13281C; --warn: #FBBF24;
+    --warn-soft: #2B2210; --bad: #FB7A4B; --bad-soft: #2D1A12; --shadow: none;
+  }
+  :root { --ai: linear-gradient(135deg, #7C4DFF 0%, #5B6CF6 45%, #19C3E6 100%); }
+
+  /* ------------------------------------------------------------ page */
+  body { margin: 0; background: #E9E8EF; font-family: Inter, system-ui, sans-serif; color: #15141F; }
+  header { max-width: 1240px; margin: 32px auto 8px; padding: 0 24px; }
+  header h1 { font: 800 26px "Plus Jakarta Sans", sans-serif; margin: 0 0 6px; }
+  header p { margin: 0; color: #55536A; line-height: 1.5; max-width: 820px; }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; padding: 24px; }
+  .label { font: 600 13px Inter; color: #55536A; text-align: center; margin-bottom: 10px; letter-spacing: .02em; }
+  .tokens { max-width: 1240px; margin: 0 auto 40px; padding: 0 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .swatch { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #3B3950; background: #fff; padding: 6px 10px 6px 6px; border-radius: 10px; }
+  .swatch i { width: 22px; height: 22px; border-radius: 6px; display: inline-block; }
+
+  /* ------------------------------------------------------------ phone frame */
+  .phone { width: 340px; height: 720px; border-radius: 40px; background: var(--bg); color: var(--text);
+           box-shadow: 0 20px 50px rgba(20,20,40,.18); overflow: hidden; position: relative;
+           border: 8px solid #111; display: flex; flex-direction: column; }
+  .status { height: 30px; display: flex; justify-content: space-between; align-items: center;
+            padding: 0 22px; font: 600 12px Inter; color: var(--text); opacity: .8; }
+  .screen { flex: 1; padding: 6px 18px 18px; display: flex; flex-direction: column; gap: 14px; overflow: hidden; }
+  h2, .display { font-family: "Plus Jakarta Sans", sans-serif; }
+  .muted { color: var(--muted); }
+  .card { background: var(--surface); border: 1px solid var(--outline); border-radius: 20px; padding: 16px; box-shadow: var(--shadow); }
+  .btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 16px;
+         background: var(--primary); color: var(--on-primary); font: 600 15px Inter; border: 0; }
+  .btn.tonal { background: var(--primary-soft); color: var(--primary); }
+  .btn.ghost { background: transparent; color: var(--text); border: 1px solid var(--outline); }
+  .chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px;
+          background: var(--surface-2); font: 500 12px Inter; color: var(--text); }
+  .chip.good { background: var(--good-soft); color: var(--good); }
+  .chip.warn { background: var(--warn-soft); color: var(--warn); }
+  .chip.bad { background: var(--bad-soft); color: var(--bad); }
+  .navbar { display: flex; justify-content: space-around; padding: 10px 0 14px; border-top: 1px solid var(--outline); background: var(--surface); }
+  .navbar div { display: flex; flex-direction: column; align-items: center; gap: 3px; font: 500 11px Inter; color: var(--muted); }
+  .navbar .on { color: var(--primary); }
+  .navbar .pill { width: 56px; height: 28px; border-radius: 14px; display: grid; place-items: center; }
+  .navbar .on .pill { background: var(--primary-soft); }
+
+  /* score ring: conic gradient = AI gradient, track = surface-2 */
+  .ring { --v: 71; width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center;
+          background: conic-gradient(from 210deg, #7C4DFF, #5B6CF6 calc(var(--v) * .5%), #19C3E6 calc(var(--v) * 1%), var(--surface-2) 0); }
+  .ring > div { width: 112px; height: 112px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; text-align: center; }
+  .score-big { font: 800 40px "Plus Jakarta Sans"; line-height: 1; }
+  .bar { height: 6px; border-radius: 3px; background: var(--surface-2); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 3px; }
+
+  /* live mic */
+  .mic-wrap { position: relative; width: 190px; height: 190px; margin: 0 auto; display: grid; place-items: center; }
+  .halo { position: absolute; inset: 0; border-radius: 50%; background: var(--ai); opacity: .16; animation: pulse 1.8s ease-out infinite; }
+  .halo.h2 { inset: 22px; opacity: .22; animation-delay: .4s; }
+  .mic { width: 104px; height: 104px; border-radius: 50%; background: var(--ai); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(91,108,246,.35); }
+  @keyframes pulse { 0% { transform: scale(.85); opacity: .28; } 100% { transform: scale(1.08); opacity: 0; } }
+  .wave { display: flex; gap: 4px; align-items: center; justify-content: center; height: 34px; }
+  .wave i { width: 4px; border-radius: 2px; background: var(--ai); animation: wv 1s ease-in-out infinite; }
+  @keyframes wv { 0%,100% { height: 6px } 50% { height: 30px } }
+  .confetti { position: absolute; width: 6px; height: 6px; border-radius: 2px; }
+  .notes { max-width: 1240px; margin: 0 auto 60px; padding: 0 24px; color: #3B3950; line-height: 1.6; font-size: 14px; }
+  .notes h3 { font: 700 17px "Plus Jakarta Sans"; margin: 24px 0 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>SpeakRight: design mockups v1</h1>
+  <p>Home, live interview and report, each in light and dark (the app follows the phone setting). Neutral surfaces; colour only where it means something: indigo-violet for actions, the violet→cyan gradient for AI moments (listening mic, score ring, thinking), and green / amber / red for scores. Headings and numbers: <b>Plus Jakarta Sans</b>; text: <b>Inter</b>. Illustrations are custom SVG in the app's colours. Built as Material 3 components in Flutter.</p>
+</header>
+
+<div class="tokens">
+  <span class="swatch"><i style="background:#5B47E0"></i>Primary (light)</span>
+  <span class="swatch"><i style="background:#8C7CFF"></i>Primary (dark)</span>
+  <span class="swatch"><i style="background:linear-gradient(135deg,#7C4DFF,#5B6CF6,#19C3E6)"></i>AI gradient</span>
+  <span class="swatch"><i style="background:#15803D"></i>Good</span>
+  <span class="swatch"><i style="background:#B45309"></i>Needs work</span>
+  <span class="swatch"><i style="background:#C2410C"></i>Problem</span>
+  <span class="swatch"><i style="background:#F6F6F9;border:1px solid #ddd"></i>Surface light</span>
+  <span class="swatch"><i style="background:#0D0D13"></i>Surface dark</span>
+</div>
+
+<!-- =================================================================== HOME -->
+<template id="home">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="screen">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+      <div><div class="muted" style="font-size:13px">Good evening</div>
+        <h2 style="margin:2px 0 0;font-size:24px;font-weight:800">Ready to practise?</h2></div>
+      <div style="width:38px;height:38px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font:700 14px 'Plus Jakarta Sans';color:var(--primary)">S</div>
+    </div>
+
+    <div class="card" style="padding:0;overflow:hidden">
+      <!-- custom illustration: person + speech bubbles in brand colours -->
+      <svg viewBox="0 0 300 130" width="100%" style="display:block;background:var(--primary-soft)">
+        <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#7C4DFF"/><stop offset=".5" stop-color="#5B6CF6"/><stop offset="1" stop-color="#19C3E6"/></linearGradient></defs>
+        <circle cx="250" cy="20" r="46" fill="url(#g)" opacity=".18"/>
+        <rect x="150" y="26" width="112" height="40" rx="14" fill="var(--surface)"/>
+        <rect x="164" y="40" width="62" height="6" rx="3" fill="var(--primary)" opacity=".7"/>
+        <rect x="164" y="51" width="40" height="6" rx="3" fill="var(--primary)" opacity=".35"/>
+        <path d="M168 66 l-8 12 l18 -12z" fill="var(--surface)"/>
+        <rect x="186" y="80" width="86" height="32" rx="12" fill="url(#g)"/>
+        <g fill="#fff"><rect x="200" y="90" width="4" height="12" rx="2"/><rect x="208" y="86" width="4" height="20" rx="2"/><rect x="216" y="92" width="4" height="8" rx="2"/><rect x="224" y="88" width="4" height="16" rx="2"/><rect x="232" y="91" width="4" height="10" rx="2"/></g>
+        <circle cx="86" cy="58" r="20" fill="#F3C9A8"/><path d="M66 56 q20 -30 40 0 q-4 -16 -20 -18 q-16 2 -20 18z" fill="#2B2440"/>
+        <path d="M46 130 q40 -54 80 0z" fill="var(--primary)"/>
+        <rect x="104" y="92" width="10" height="22" rx="5" fill="#2B2440"/><circle cx="109" cy="90" r="7" fill="url(#g)"/>
+      </svg>
+      <div style="padding:14px 16px 16px">
+        <div style="font:700 16px 'Plus Jakarta Sans'">Backend · Junior · 15 min</div>
+        <div class="muted" style="font-size:13px;margin:4px 0 12px">Real interview mix · Thorough interviewer</div>
+        <div class="btn">🎙 Start interview</div>
+      </div>
+    </div>
+
+    <div class="card" style="display:flex;align-items:center;gap:14px;position:relative">
+      <div style="width:56px;height:56px;border-radius:16px;background:var(--good-soft);display:grid;place-items:center">
+        <span class="display" style="font-weight:800;font-size:22px;color:var(--good)">71</span></div>
+      <div style="flex:1"><div style="font-weight:600">Last interview</div>
+        <div class="muted" style="font-size:12px">Yesterday · Backend · Intern</div></div>
+      <span class="chip good">▲ 18</span>
+    </div>
+
+    <div class="card" style="background:var(--surface-2);border:0;box-shadow:none">
+      <div style="font-size:12px;font-weight:600;color:var(--primary);letter-spacing:.04em">YOUR FOCUS</div>
+      <div style="margin-top:4px;font-weight:600">Add one concrete detail to each answer</div>
+      <div class="muted" style="font-size:13px;margin-top:2px">A number, a tool, or a real example.</div>
+    </div>
+  </div>
+  <div class="navbar">
+    <div class="on"><span class="pill">⌂</span>Home</div><div><span class="pill">◷</span>History</div><div><span class="pill">⚙</span>Settings</div>
+  </div>
+</template>
+
+<!-- =================================================================== LIVE -->
+<template id="live">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="screen" style="gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span class="chip">✕ End</span>
+      <span class="chip">Question 4 · 08:12 left</span>
+    </div>
+    <div class="bar" style="margin:2px 0 6px"><i style="width:46%;background:var(--ai)"></i></div>
+
+    <div class="card">
+      <div style="font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em">INTERVIEWER</div>
+      <div style="margin-top:6px;font:600 17px/1.45 'Plus Jakarta Sans'">Your API latency spiked after a deploy. How would you start digging into the logs to find the cause?</div>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:14px">
+      <div class="mic-wrap"><div class="halo"></div><div class="halo h2"></div>
+        <div class="mic"><svg width="38" height="38" viewBox="0 0 24 24" fill="#fff"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0" stroke="#fff" stroke-width="2" fill="none"/><rect x="11" y="17" width="2" height="4" rx="1"/></svg></div></div>
+      <div class="wave">
+        <i style="animation-delay:0s"></i><i style="animation-delay:.1s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.15s"></i><i style="animation-delay:.05s"></i><i style="animation-delay:.25s"></i>
+      </div>
+      <div style="text-align:center"><div style="font:700 18px 'Plus Jakarta Sans'">Listening…</div>
+        <div class="muted" style="font-size:13px">Pause for 3 s or tap Done when you finish</div></div>
+    </div>
+
+    <div style="display:flex;gap:10px">
+      <div class="btn ghost" style="flex:1">↻ Repeat</div>
+      <div class="btn" style="flex:2">✓ Done</div>
+    </div>
+  </div>
+</template>
+
+<!-- =================================================================== REPORT -->
+<template id="report">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="screen" style="gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="chip">← Back</span><span class="muted" style="font-size:13px">Backend · Intern · 6 min</span></div>
+
+    <div class="card" style="display:flex;align-items:center;gap:16px;position:relative;overflow:hidden">
+      <!-- small celebration: score went up -->
+      <span class="confetti" style="background:#7C4DFF;top:14px;left:30px;transform:rotate(20deg)"></span>
+      <span class="confetti" style="background:#19C3E6;top:28px;left:140px;transform:rotate(-15deg)"></span>
+      <span class="confetti" style="background:var(--good);top:10px;left:120px"></span>
+      <span class="confetti" style="background:#5B6CF6;bottom:18px;left:12px;transform:rotate(45deg)"></span>
+      <div class="ring" style="--v:71"><div><div><div class="score-big">71</div><div class="muted" style="font-size:11px;margin-top:2px">OVERALL</div></div></div></div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px">
+        <span class="chip good" style="align-self:flex-start">▲ 18 since last</span>
+        <div style="font-size:12px"><div style="display:flex;justify-content:space-between"><span>Answer</span><b>50</b></div><div class="bar"><i style="width:50%;background:var(--warn)"></i></div></div>
+        <div style="font-size:12px"><div style="display:flex;justify-content:space-between"><span>Delivery</span><b>93</b></div><div class="bar"><i style="width:93%;background:var(--good)"></i></div></div>
+        <div style="font-size:12px"><div style="display:flex;justify-content:space-between"><span>Confidence</span><b>90</b></div><div class="bar"><i style="width:90%;background:var(--good)"></i></div></div>
+      </div>
+    </div>
+
+    <div class="card" style="border:0;background:var(--primary-soft)">
+      <div style="font-size:12px;font-weight:700;color:var(--primary);letter-spacing:.04em">◎ FIX THIS FIRST</div>
+      <div style="margin-top:6px;font-weight:600;line-height:1.45">Most answers stayed general. Add one concrete detail each time: a number, a tool you used, or a real example.</div>
+    </div>
+
+    <div class="card" style="padding:14px 16px">
+      <div style="font:700 15px 'Plus Jakarta Sans';margin-bottom:10px">Your speech</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>Overall pace</span><span class="chip good">139 wpm</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>Speaking speed</span><span class="chip good">4.1 syll/s</span></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0"><span>Fillers</span><span class="chip warn">3.4 / min</span></div>
+      <div class="muted" style="font-size:12px;margin-top:2px">Aim for 1 a minute or fewer. Pause silently instead of "uh".</div>
+    </div>
+
+    <div class="card" style="padding:12px 16px;display:flex;align-items:center;gap:12px">
+      <span class="chip warn" style="min-width:34px;justify-content:center">58</span>
+      <div style="flex:1;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Q4. How would you start digging into…</div>
+      <span class="muted">›</span>
+    </div>
+  </div>
+</template>
+
+<div class="row">
+  <div><div class="label">HOME · LIGHT</div><div class="phone light" data-t="home"></div></div>
+  <div><div class="label">LIVE · LIGHT</div><div class="phone light" data-t="live"></div></div>
+  <div><div class="label">REPORT · LIGHT</div><div class="phone light" data-t="report"></div></div>
+</div>
+<div class="row">
+  <div><div class="label">HOME · DARK</div><div class="phone dark" data-t="home"></div></div>
+  <div><div class="label">LIVE · DARK</div><div class="phone dark" data-t="live"></div></div>
+  <div><div class="label">REPORT · DARK</div><div class="phone dark" data-t="report"></div></div>
+</div>
+
+<div class="notes">
+  <h3>What's decided by this mockup (for your approval)</h3>
+  <ul>
+    <li><b>Colour roles:</b> neutral grey-violet surfaces; primary indigo-violet for actions; AI gradient only for listening, the score ring, progress and "Thinking…"; green / amber / red only for scores and speech items. Dark mode uses a lighter violet and brighter score colours, so contrast stays AA.</li>
+    <li><b>Type:</b> Plus Jakarta Sans (700–800) for headings and big score numbers; Inter for everything else.</li>
+    <li><b>Celebration:</b> when Overall goes up versus your last interview, a short confetti burst (about 1 s) around the score ring plus a "▲ 18 since last" chip. No sound. Respects the phone's "remove animations" setting.</li>
+    <li><b>Navigation:</b> Material 3 bottom bar: Home, History, Settings. The interview itself is full screen without the bar.</li>
+    <li><b>Illustrations:</b> custom flat SVG, using only theme colours, for welcome, the home card, empty history and "report ready". Rendered with <code>flutter_svg</code>.</li>
+  </ul>
+  <h3>Not shown yet (follows the same system)</h3>
+  <p>Setup / keys, settings, history list, per-answer detail, retry before/after, "Thinking…" state (the gradient shimmer on the interviewer card).</p>
+</div>
+
+<script>
+  // Fill every phone frame from its template, so light and dark use the same markup.
+  document.querySelectorAll('.phone').forEach(p => p.appendChild(document.getElementById(p.dataset.t).content.cloneNode(true)));
+</script>
+</body>
+</html>

@@ -77,6 +77,7 @@ class ReportController extends AsyncNotifier<Map<String, dynamic>> {
       headers: headers,
     );
     await repo.saveReport(sessionId, report);
+    ref.invalidate(historyProvider); // Home and History show the new score
     return report;
   }
 
