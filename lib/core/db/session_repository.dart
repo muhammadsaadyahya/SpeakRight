@@ -129,6 +129,39 @@ class SessionRepository {
     return (topics: topics.toSet().toList(), questions: questions);
   }
 
+  /// Background pitch/volume analysis result for one turn (TRD §9 acoustic_json).
+  Future<void> setTurnAcoustic(String turnId, String acousticJson) => _db.update(
+        'turns',
+        {'acoustic_json': acousticJson, 'updated_at': _now()},
+        where: 'id = ?',
+        whereArgs: [turnId],
+      );
+
+  Future<Map<String, Object?>?> session(String id) async {
+    final rows = await _db.query('sessions', where: 'id = ?', whereArgs: [id]);
+    return rows.isEmpty ? null : rows.first;
+  }
+
+  /// Save the report on the phone so it opens offline later (PRD US-4.4).
+  Future<void> saveReport(String sessionId, Map<String, dynamic> report) async {
+    final s = (report['scores'] as Map?) ?? {};
+    double? n(Object? v) => v == null ? null : (v as num).toDouble();
+    await _db.update(
+      'sessions',
+      {
+        'report_json': jsonEncode(report),
+        'overall_score': n(s['overall']),
+        'answer_score': n(s['answer']),
+        'delivery_score': n(s['delivery']),
+        'confidence_score': n(s['confidence']),
+        'prompt_version': report['prompt_version'],
+        'updated_at': _now(),
+      },
+      where: 'id = ?',
+      whereArgs: [sessionId],
+    );
+  }
+
   Future<List<Map<String, Object?>>> turnsOf(String sessionId) =>
       _db.query('turns', where: 'session_id = ?', whereArgs: [sessionId], orderBy: 'idx');
 }

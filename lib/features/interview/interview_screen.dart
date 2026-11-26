@@ -6,7 +6,7 @@ import '../../core/api/api_client.dart';
 import '../onboarding/key_setup_screen.dart';
 import '../settings/settings_screen.dart';
 import 'interview_controller.dart';
-import 'session_summary_screen.dart';
+import '../report/report_screen.dart';
 import 'turn_detector.dart';
 import 'widgets/listening_indicator.dart';
 
@@ -70,7 +70,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
       if (prev?.phase != InterviewPhase.ended && next.phase == InterviewPhase.ended &&
           next.sessionId != null) {
         Navigator.of(context).pushReplacement(MaterialPageRoute(
-            builder: (_) => SessionSummaryScreen(sessionId: next.sessionId!)));
+            builder: (_) => ReportScreen(sessionId: next.sessionId!)));
       }
       if ((prev?.lines.length ?? 0) != next.lines.length) {
         WidgetsBinding.instance.addPostFrameCallback((_) {

@@ -119,4 +119,17 @@ void main() {
     expect(d.onFrame(0.9, frameMs: f), isEmpty);
     expect(d.done(), isEmpty);
   });
+
+  test('records speech regions in WAV time, with hysteresis', () {
+    final d = TurnDetector()..start();
+    feed(d, 0.05, 320); // 10 frames silence
+    feed(d, 0.9, 1280); // 40 frames speech -> arms
+    feed(d, 0.4, 64); // between thresholds: still speech
+    feed(d, 0.05, 640); // pause
+    feed(d, 0.9, 320); // speech, still open
+    expect(d.speechRegions, [
+      [320, 1664],
+      [2304, 2624],
+    ]);
+  });
 }

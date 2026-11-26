@@ -10,6 +10,7 @@ it is never written to disk on the server (TRD D3).
 
 from __future__ import annotations
 
+import json
 import time
 
 import httpx
@@ -22,6 +23,7 @@ from pydantic import BaseModel, Field, ValidationError
 from app.api.deps import Creds, creds, get_http_client
 from app.core.audio import detect_audio
 from app.core.config import Settings, get_settings
+from app.analysis.speech_timing import snap_to_speech
 from app.core.errors import ApiError, ProviderError, to_api_error
 from app.engine import interview_engine as engine
 from app.engine.models import InterviewState, Level, LiveSpeed, Role
@@ -111,6 +113,7 @@ async def turn(
     no_answer: bool = Form(False, description="True when the app's 20 s no-speech timer fired"),
     live_speed: LiveSpeed = Form("thorough", description="Interviewer: thorough | fast"),
     audio: UploadFile | None = File(None),
+    speech_regions: str | None = Form(None, description="Phone VAD [[startMs, endMs], ...]"),
     stt: Creds | None = Depends(creds("stt", required=False)),
     live: Creds = Depends(creds("live_llm")),
     fallback: Creds | None = Depends(creds("live_llm_fallback", required=False)),
@@ -150,6 +153,11 @@ async def turn(
         finally:
             del data  # nothing kept after transcription
         timings["stt"] = (time.perf_counter() - t0) * 1000
+        if speech_regions:
+            try:
+                transcript = snap_to_speech(transcript, json.loads(speech_regions))
+            except ValueError:
+                pass  # bad regions: keep Whisper's timing (report falls back to the cap rule)
 
     t0 = time.perf_counter()
     llm = build_live_llm(live, fallback, client, settings, live_speed)

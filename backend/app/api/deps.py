@@ -29,6 +29,7 @@ SUPPORTED: dict[Capability, set[str]] = {
     "live_llm": {"groq", "gemini"},  # gemini when the user picks "Deep Gemini"
     "live_llm_fallback": {"gemini", "groq"},
     "report_llm": {"gemini"},
+    "report_llm_fallback": {"groq"},  # week 3: Groq writes the report if Gemini fails
 }
 
 _HEADER_PREFIX: dict[Capability, str] = {
@@ -36,6 +37,7 @@ _HEADER_PREFIX: dict[Capability, str] = {
     "live_llm": "X-Live-LLM",
     "live_llm_fallback": "X-Live-LLM-Fallback",
     "report_llm": "X-Report-LLM",
+    "report_llm_fallback": "X-Report-LLM-Fallback",
 }
 
 

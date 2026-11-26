@@ -14,6 +14,7 @@ class RecordedAnswer {
     required this.heardSpeech,
     required this.cancelled,
     this.firstFrameDelayMs,
+    this.speechRegions = const [],
   });
 
   final String path;
@@ -22,6 +23,7 @@ class RecordedAnswer {
   final bool heardSpeech;
   final bool cancelled; // e.g. the user tapped Repeat: discard this take
   final int? firstFrameDelayMs; // resume → first frame (week-1: ~70 ms)
+  final List<List<int>> speechRegions; // Silero [startMs, endMs] in WAV time
 }
 
 /// Records ONE answer: resume the open mic, write every frame to a WAV,
@@ -84,6 +86,7 @@ class AnswerRecorder {
       heardSpeech: det.speechMs > 0,
       cancelled: _cancelled,
       firstFrameDelayMs: firstFrameMs,
+      speechRegions: det.speechRegions,
     );
     if (_cancelled && await file.exists()) await file.delete();
     _det = null;

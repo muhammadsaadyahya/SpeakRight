@@ -215,3 +215,23 @@ def test_ogg_accepted(make_client):
     assert r.status_code == 200
     stt_call = next(x for x in seen if x.url.path.endswith("/audio/transcriptions"))
     assert b"audio/ogg" in stt_call.content
+
+
+def test_turn_snaps_word_times_to_phone_vad_regions(make_client):
+    client, _ = make_client(provider_handler())
+    # fake Whisper words: 0.0-0.25, 0.3-0.55, ...; the phone heard speech from 0.4 s
+    r = client.post("/v1/interview/turn", headers=key_headers("stt", "live_llm", "live_llm_fallback"),
+                    data={"state": json.dumps(STATE), "speech_regions": json.dumps([[400, 3000]])},
+                    files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
+    assert r.status_code == 200, r.text
+    words = r.json()["transcript"]["words"]
+    assert words[1]["start"] == 0.4  # clipped to where speech really started
+    assert words[0]["start"] == 0.0  # no overlap with speech: left as Whisper put it
+
+
+def test_turn_ignores_bad_vad_regions(make_client):
+    client, _ = make_client(provider_handler())
+    r = client.post("/v1/interview/turn", headers=key_headers("stt", "live_llm", "live_llm_fallback"),
+                    data={"state": json.dumps(STATE), "speech_regions": "not json"},
+                    files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
+    assert r.status_code == 200 and r.json()["transcript"]["words"][0]["start"] == 0.0

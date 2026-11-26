@@ -89,6 +89,16 @@ class TurnDetector {
   int _silenceRunMs = 0;
   TurnEndReason? _endReason;
   final List<TurnEvent> events = [];
+  final List<(int, int)> _regions = [];
+  int? _regionStartMs;
+
+  /// Where Silero heard speech, as [startMs, endMs] from the start of this answer's WAV
+  /// (every frame is written to the WAV, so elapsed time = WAV time). The backend uses
+  /// these to put Whisper's word timestamps on the real silences (TRD §7.1).
+  List<List<int>> get speechRegions => [
+        for (final r in _regions) [r.$1, r.$2],
+        if (_regionStartMs != null) [_regionStartMs!, _elapsedMs],
+      ];
 
   TurnState get state => _state;
   TurnEndReason? get endReason => _endReason;
@@ -108,6 +118,8 @@ class TurnDetector {
     _silenceRunMs = 0;
     _endReason = null;
     events.clear();
+    _regions.clear();
+    _regionStartMs = null;
   }
 
   /// Feed one VAD frame. Returns the events this frame caused (often none).
@@ -116,10 +128,17 @@ class TurnDetector {
     final out = <TurnEvent>[];
     _elapsedMs += frameMs;
 
+    final wasInSpeech = _inSpeech;
     if (speechProbability >= config.positiveThreshold) {
       _inSpeech = true;
     } else if (speechProbability < config.negativeThreshold) {
       _inSpeech = false;
+    }
+    if (_inSpeech && !wasInSpeech) {
+      _regionStartMs = _elapsedMs - frameMs; // this frame is speech
+    } else if (!_inSpeech && wasInSpeech && _regionStartMs != null) {
+      _regions.add((_regionStartMs!, _elapsedMs - frameMs));
+      _regionStartMs = null;
     }
 
     if (_inSpeech && !_heardAnySpeech) {

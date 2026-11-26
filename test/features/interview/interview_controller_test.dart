@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:async';
 import 'dart:io';
 
@@ -13,6 +14,7 @@ import 'package:speakright/core/permissions/mic_permission.dart';
 import 'package:speakright/core/settings/app_settings.dart';
 import 'package:speakright/core/storage/key_store.dart';
 import 'package:speakright/features/interview/interview_controller.dart';
+import 'package:speakright/features/report/analysis_queue.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../../fakes.dart';
@@ -83,6 +85,7 @@ void main() {
   });
 
   tearDown(() async {
+    await container.read(analysisQueueProvider).idle(); // uploads hold the WAV open (Windows)
     container.dispose();
     await db.close();
     await tmp.delete(recursive: true);
@@ -122,6 +125,9 @@ void main() {
     expect(turnReq.headers.containsKey('X-Report-LLM-Key'), isFalse);
     final fields = Map.fromEntries((turnReq.data as FormData).fields);
     expect(fields['live_speed'], 'thorough'); // default setting
+    expect(jsonDecode(fields['speech_regions']!), [
+      [0, 1504]
+    ]); // Silero regions in WAV ms, for word timing on the backend
     final startReq = backend.requests.firstWhere((r) => r.path == '/v1/interview/start');
     expect(startReq.headers.containsKey('X-STT-Key'), isFalse);
     expect((startReq.data as Map).containsKey('recent_questions'), isTrue);

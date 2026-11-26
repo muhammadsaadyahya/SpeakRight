@@ -89,6 +89,7 @@ class FakeBackend implements HttpClientAdapter {
   @override
   Future<ResponseBody> fetch(RequestOptions o, Stream<Uint8List>? body, Future<void>? cancel) async {
     requests.add(o);
+    await body?.drain<void>(); // read uploads fully so the file is closed (Windows locks it)
     final route = routes[o.path];
     if (route == null) return ResponseBody.fromString('{"error":{"code":"NOT_FOUND","message":"x"}}', 404,
         headers: {Headers.contentTypeHeader: ['application/json']});

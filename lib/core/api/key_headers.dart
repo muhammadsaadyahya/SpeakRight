@@ -5,7 +5,8 @@ enum Capability {
   stt('X-STT', 'groq', ProviderKey.stt),
   liveLlm('X-Live-LLM', 'groq', ProviderKey.stt),
   liveLlmFallback('X-Live-LLM-Fallback', 'gemini', ProviderKey.llm),
-  reportLlm('X-Report-LLM', 'gemini', ProviderKey.llm);
+  reportLlm('X-Report-LLM', 'gemini', ProviderKey.llm),
+  reportLlmFallback('X-Report-LLM-Fallback', 'groq', ProviderKey.stt); // week 3: Groq backup
 
   const Capability(this.headerPrefix, this.provider, this.key);
 

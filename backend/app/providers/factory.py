@@ -60,6 +60,19 @@ def build_live_llm(primary: Creds, fallback: Creds | None, client: httpx.AsyncCl
     return FallbackLlm(p, f)
 
 
+def build_report_llm(primary: Creds, fallback: Creds | None, client: httpx.AsyncClient,
+                     s: Settings) -> FallbackLlm:
+    """Report: Gemini 3.5 Flash-Lite, backup Groq gpt-oss-120b (week-3 decision)."""
+    p = GeminiLlm(primary.key, client, s.gemini_base_url, s.report_llm_model, primary.capability,
+                  s.report_llm_timeout_s, thinking_level=s.report_llm_thinking_level)
+    f = None
+    if fallback is not None:
+        f = GroqLlm(fallback.key, client, s.groq_base_url, s.report_llm_fallback_model,
+                    fallback.capability, s.report_llm_fallback_timeout_s,
+                    reasoning_effort=s.report_llm_fallback_reasoning_effort)
+    return FallbackLlm(p, f)
+
+
 def build_verifier(c: Creds, client: httpx.AsyncClient, s: Settings):
     """Something with .verify() for /v1/keys/verify."""
     if c.capability == "stt":

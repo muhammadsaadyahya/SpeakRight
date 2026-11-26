@@ -28,6 +28,9 @@ class VerifyResult {
 /// "Deep" interviewer modes can think for up to ~30 s, plus the backup: allow 75 s.
 const interviewTimeout = Duration(seconds: 75);
 
+/// The report can take a while (one AI pass + backup), and pitch analysis ~22 s per answer.
+const reportTimeout = Duration(seconds: 150);
+
 /// Talks to the SpeakRight backend with dio (TRD O4).
 /// No logging interceptor on purpose: request headers carry API keys.
 class ApiClient {
@@ -119,9 +122,12 @@ class ApiClient {
     String? wavPath,
     bool noAnswer = false,
     String liveSpeed = 'thorough',
+    List<List<int>>? speechRegions,
   }) async {
     final form = FormData.fromMap({
       'state': jsonEncode(state),
+      if (speechRegions != null && speechRegions.isNotEmpty && !noAnswer)
+        'speech_regions': jsonEncode(speechRegions),
       'no_answer': noAnswer ? 'true' : 'false',
       'live_speed': liveSpeed,
       if (wavPath != null && !noAnswer)
@@ -134,4 +140,36 @@ class ApiClient {
       (d) => Map<String, dynamic>.from(d as Map),
     );
   }
+
+  /// Pitch, volume, trailing off for ONE answer. No API key needed (runs on our server only).
+  Future<Map<String, dynamic>> analyseAcoustic({
+    required String wavPath,
+    required Map<String, dynamic> transcript,
+  }) async {
+    final form = FormData.fromMap({
+      'transcript': jsonEncode(transcript),
+      'audio': await MultipartFile.fromFile(wavPath,
+          filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
+    });
+    return _call(
+      () => _dio.post('/v1/analysis/acoustic', data: form,
+          options: Options(receiveTimeout: reportTimeout)),
+      (d) => Map<String, dynamic>.from(d as Map),
+    );
+  }
+
+  /// The full report (scores, Fix this first, per-answer feedback).
+  Future<Map<String, dynamic>> report({
+    required String role,
+    required String level,
+    required String mode,
+    required List<Map<String, dynamic>> answers,
+    required Map<String, String> headers,
+  }) =>
+      _call(
+        () => _dio.post('/v1/report',
+            data: {'role': role, 'level': level, 'mode': mode, 'answers': answers},
+            options: Options(headers: headers, receiveTimeout: reportTimeout)),
+        (d) => Map<String, dynamic>.from(d as Map),
+      );
 }

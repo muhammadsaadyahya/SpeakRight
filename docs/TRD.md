@@ -20,7 +20,7 @@
 | D4 | On-device SQLite via **sqflite** (plain SQL, no codegen); stateless backend; no accounts in v1; recordings as files, only the path in SQLite; `user_id` + `synced` columns from day one | $0, private, no auth work; cloud sync later needs no migration |
 | D5 | TTS = device **flutter_tts** behind `TtsProvider`; user picks a voice; no Edge TTS | Free, instant (good for latency), offline; Edge TTS is an unofficial endpoint |
 | D6 | End of turn = **Silero VAD** (~2 s silence, 1–3 s setting, armed after ~1 s of speech) + always-visible **Done** button; pause metrics from Whisper timestamps | ML VAD is robust to noise; Done is a 100% reliable fallback; Whisper timestamps are more precise than VAD frames |
-| D7 | v1 providers, per capability: **STT** Groq `whisper-large-v3-turbo`; **live interviewer** Groq `openai/gpt-oss-120b` (reasoning low) with **automatic fallback** to Gemini `gemini-3.5-flash-lite`; **report** Gemini (model chosen in week 3). All behind `SttProvider` / `LlmProvider`; model IDs in config. BYOK needs **both** a Groq and a Gemini key | Week-2 benchmark from the laptop: Groq gpt-oss-120b ≈ 0.5–0.8 s steady; Gemini Flash-Lite 0.7–3.7 s on the free tier. Fallback keeps the interview going if Groq rate-limits or fails |
+| D7 | v1 providers, per capability: **STT** Groq `whisper-large-v3-turbo`; **live interviewer** Groq `openai/gpt-oss-120b` (reasoning low) with **automatic fallback** to Gemini `gemini-3.5-flash-lite`; **report** Gemini `gemini-3.5-flash-lite` (thinking low) with backup Groq `openai/gpt-oss-120b` (reasoning medium), decided week 3. All behind `SttProvider` / `LlmProvider`; model IDs in config. BYOK needs **both** a Groq and a Gemini key | Week-2 benchmark from the laptop: Groq gpt-oss-120b ≈ 0.5–0.8 s steady; Gemini Flash-Lite 0.7–3.7 s on the free tier. Fallback keeps the interview going if Groq rate-limits or fails |
 | D8 | Hosting phases 1–3: my laptop (LAN, or Cloudflare Tunnel / ngrok); real hosting decided in Phase 4 | $0; no cold starts; don't optimise hosting before validating demand |
 | D9 | Dev: VS Code, real Android phone via USB/wireless debugging; no emulator | 2-core i7-7500U can't run an emulator and backend smoothly |
 | D11 | Audio: record WAV 16 kHz mono; upload format is a setting (v1 WAV, public Opus 24–32 kbps encoded on the phone); backend accepts both | Design for 1–5 Mbps mobile uploads, while keeping v1 simple on home Wi-Fi |
@@ -344,8 +344,9 @@ All endpoints are under `/v1` except `/health`. JSON uses `snake_case`. Audio is
 | Live interviewer | `X-Live-LLM-Provider` / `X-Live-LLM-Key` | `groq` |
 | Live fallback | `X-Live-LLM-Fallback-Provider` / `X-Live-LLM-Fallback-Key` | `gemini` |
 | Report | `X-Report-LLM-Provider` / `X-Report-LLM-Key` | `gemini` |
+| Report backup (week 3) | `X-Report-LLM-Fallback-Provider` / `X-Report-LLM-Fallback-Key` | `groq` |
 
-Each endpoint receives **only the keys it needs** (turn → STT + live + fallback; report → report only). In v1 the app sends the Groq key twice (STT and live) and the Gemini key twice (fallback and report). A missing required key → `401 <CAP>_KEY_MISSING`; an unsupported provider → `422 UNSUPPORTED_PROVIDER`. All key headers are redacted from logs and error traces (§8).
+Each endpoint receives **only the keys it needs** (turn → STT + live + fallback; report → report + report backup; `/v1/analysis/acoustic` → no keys). In v1 the app sends the Groq key twice (STT and live) and the Gemini key twice (fallback and report). A missing required key → `401 <CAP>_KEY_MISSING`; an unsupported provider → `422 UNSUPPORTED_PROVIDER`. All key headers are redacted from logs and error traces (§8).
 
 ### 6.1 Endpoints
 
@@ -354,7 +355,7 @@ Each endpoint receives **only the keys it needs** (turn → STT + live + fallbac
 | `GET /health` | none | — | `{status, version}` | Connection test (Settings, setup) |
 | `POST /v1/keys/verify` | any capability pairs | — | `{stt?, live_llm?, live_llm_fallback?, report_llm?: {ok, provider, code?, message?}}` | Cheap auth check per capability sent (in parallel); nothing stored |
 | `POST /v1/interview/start` | live (+ fallback) | `{role, level, length_min}` | `{message, question_type, action, state, ended, llm: {provider, used_fallback, warning}}` | First question |
-| `POST /v1/interview/turn` | STT + live (+ fallback) | multipart: `audio` (WAV or Opus), `state` (JSON), `no_answer` (bool; then no audio/STT needed) | `{transcript, assessment, action, message, question_type, state, ended, llm, timings_ms}` | One live turn. `llm.used_fallback` / `llm.warning` (e.g. `LIVE_LLM_RATE_LIMITED`, `LIVE_LLM_KEY_INVALID`) let the app show "using backup model" or "fix your Groq key" |
+| `POST /v1/interview/turn` | STT + live (+ fallback) | multipart: `audio` (WAV or Opus), `state` (JSON), `no_answer` (bool; then no audio/STT needed), optional `speech_regions` (JSON `[[startMs, endMs], …]` from the phone's VAD; word times are snapped to them, §7.1) | `{transcript, assessment, action, message, question_type, state, ended, llm, timings_ms}` | One live turn. `llm.used_fallback` / `llm.warning` (e.g. `LIVE_LLM_RATE_LIMITED`, `LIVE_LLM_KEY_INVALID`) let the app show "using backup model" or "fix your Groq key" |
 | `POST /v1/analysis/acoustic` | **none** | multipart: `audio`, `words` (JSON) | `{pitch: {...}, volume: {...}, sentence_endings: [...]}` | Background acoustic features (§7.2) |
 | `POST /v1/report` | LLM | `{session: {role, level}, answers: [{question, question_type, transcript, words, segments, acoustic}]}` | Full report (§7.8) | Post-session report |
 | `POST /v1/answers/evaluate` | STT + LLM | multipart: `audio`, `question`, `question_type`, `role`, `level` | Same per-answer object as in the report | Retry an answer |
@@ -385,17 +386,24 @@ Helper: `clamp01(x) = min(1, max(0, x))`. "Speaking time" `T` (minutes) = `(last
 
 ### 7.1 Text-based metrics (from Whisper words and segments)
 
+**Step 0: fix the word timestamps first (week-3 finding, 2026-11-26).** Whisper stretches a word over the silence next to it. On the owner's real answers the first word "It" spanned **0–14.6 s** (14 s of thinking before speaking), "So," lasted 11.9 s and "like," 1.5 s. Every pause-based number was wrong as a result: pace included thinking time (49 wpm reported for 15 words in about 4 s), mid-sentence pauses came out 0 because they were hidden inside words, speaking speed read 1–3 syll/s, and "like" + pause wasn't caught as a filler. Two layers fix it:
+1. **Phone VAD regions (primary).** The app records where Silero heard speech (`[startMs, endMs]` in WAV time, using the same 0.5 / 0.35 hysteresis as end-of-turn) and sends them with each answer (`speech_regions` field on `/v1/interview/turn`). Right after transcription, `app/analysis/speech_timing.py` merges dips < 0.25 s and clips each word to the speech region it belongs to. A word overlapping several regions goes to the one **no other word overlaps** (that speech must be this word), else to the one it overlaps most. Words overlapping no region are left alone (could be a quiet word the VAD missed). The snapped words are what the phone saves, so the report and the pitch job use them too. *Why Silero, not an energy threshold:* it already runs on every frame and ignores the laptop fan better. *Alternative considered:* `librosa.effects.split` on the WAV in the pitch job; used only to validate the method offline.
+2. **Length cap (fallback, always applied).** In `text_metrics.unstretch`: a word can last at most `0.25 s + 0.25 s × syllables` (a filler at most 0.8 s); the rest becomes a pause **before** the word. This keeps old sessions (no regions) and bad uploads working, so the report never breaks.
+
+*Validation (owner session `23d49b51`, energy regions standing in for Silero):* in answer 8 both "like," fillers were found (before: 0). In answer 2, "So," moved to its real 1.62–2.04 s with the real 0.9 s pause after it. Speaking speed matched audio-measured speech time within 0.3 syll/s on 3 answers.
+
+
 | Metric | Definition |
 |---|---|
 | **Fillers** | Tokens (lowercased, punctuation stripped) in `{um, umm, uh, uhh, er, erm, ah, hmm}`, plus "like" **only** when it's followed by a pause > 0.3 s or is the first word of a segment (avoids counting "I like Python"). `fpm = fillers / T` |
 | **Hedges** | Phrases in `{"i think", "maybe", "kind of", "sort of", "i guess", "probably", "i'm not sure", "i don't know", "i believe"}`. `hpm = hedges / T` |
 | **Repetitions / restarts** | The same word or 2-word phrase repeated back-to-back ("the the", "I was I was"). `rpm = repeats / T` |
-| **Pace** | `wpm = non_filler_words / T` |
+| **Overall pace** | `wpm = non_filler_words / T`, T = first word start → last word end (after Step 0), so it **includes** pauses and filler time |
 | **Pauses** | Gap `g = words[i+1].start − words[i].end`. **Boundary pause** if a Whisper segment ends between the two words (usually a sentence end); otherwise **mid-phrase**. Count mid-phrase pauses with `g > 0.6 s`: `mpm = mid_pauses / T`. Also report pauses `> 2 s` |
 | **Length** | `duration_s = last_word.end − first_word.start` |
 | **Speed-up** (nervous rushing) | Answers ≥ 30 s only. Split the answer into thirds by time; `wpm_first`, `wpm_last` = non-filler words per minute in the first and last third. `accel = wpm_last / wpm_first − 1`. **Flag** if `accel > 0.20` **and** `wpm_last > 160` (speeding up from 110 to 140 is fine, not nervous) |
 | **Fastest stretch** | Answers ≥ 20 s only. Slide a 10 s window across the answer in 1 s steps; for each window, `wpm = non-filler words fully inside × 6`. Report the max wpm, its start time and the words in it. **Flag** if > 180 wpm |
-| **Articulation rate** | Syllables per second **while talking**: `AR = syllables / (duration_s − Σ gaps ≥ 0.25 s)`. Syllables are counted per word with a vowel-group rule (count groups of `a e i o u y`, minus a silent final "e", minimum 1); no extra library. Typical conversational English ≈ 4–5.5 syll/s. Labels: `AR > 6.0` and `mpm < 1` → **"rushing"**; `AR` 4–5.5 and `wpm < 120` → **"pausing a lot"** (pace is low because of pauses, not slow talking) |
+| **Speaking speed** (articulation rate) | Syllables per second **while talking**: `AR = syllables / (duration_s − Σ gaps ≥ 0.25 s − Σ filler word durations)` (fillers' time is not talking; week 3). Syllables are counted per word with a vowel-group rule (count groups of `a e i o u y`, minus a silent final "e", minimum 1); no extra library. Typical conversational English ≈ 4–5.5 syll/s. Labels: `AR > 6.0` and `mpm < 1` → **"rushing"**; `AR` 4–5.5 and `wpm < 120` → **"pausing a lot"** (pace is low because of pauses, not slow talking) |
 
 **Why articulation rate as well as wpm:** wpm mixes two things, how fast you talk and how much you pause. Two people can both score 150 wpm while one talks very fast with long pauses and the other talks steadily. Articulation rate separates the two, so the tip can say *"you're talking fast; slow your words down"* rather than just *"you're too fast"*.
 
@@ -414,6 +422,11 @@ Helper: `clamp01(x) = min(1, max(0, x))`. "Speaking time" `T` (minutes) = `(last
 - 🟡 Performance check in week 3: pyin on a 90 s clip on the i7-7500U. If it's > 5 s, increase `hop_length` or switch to `librosa.yin` (faster, slightly noisier).
   - **Measured early (week 1, PodcastFillers clips, 16 kHz):** pyin 10 ms hop ≈ **22 s per 90 s** (fails the target ~5×); pyin 20 ms hop ≈ 11 s (still fails); **yin 10 ms hop ≈ 0.5 s per 90 s**. On pyin's voiced frames, yin was within 1 semitone on 100% of frames, and σ_st was 3.21 vs 3.20 and 2.70 vs 2.61.
   - yin gives **no voicing decision** (pyin does), so switching needs a separate voiced/unvoiced rule (e.g. Silero speech probability or energy + periodicity). **Owner decides in week 3.**
+
+- ✅ **Week-3 decisions (owner):**
+  - **Pitch stays on pyin** (it gives a voicing decision), run in the background per answer through `POST /v1/analysis/acoustic` (multipart WAV + transcript JSON, no keys, thread pool), one job at a time from the app's `AnalysisQueue`. The ~22 s per 90 s answer is hidden behind the next question. The report waits only for the last job.
+  - **Sentence endings = method C**: the last word's median pitch vs the sentence median (7/12 correct on the owner's takes, the best tried). **Experimental**: shown in the report, **not scored**. The uptalk weight (0.20) is redistributed over the other confidence signals.
+  - **Minimum speech:** answers under 10 s (`MIN_ANSWER_S`) get no pace/filler-rate/confidence scores (`enough_speech: false`); sessions under 30 s give no rate-based tips.
 
 ### 7.3 Delivery sub-scores (0–100)
 
@@ -462,7 +475,10 @@ The evaluator returns JSON per answer, temperature 0.2, with **evidence quotes**
 
 ### 7.6 Session aggregation and overall score
 
-- Per-answer scores → session scores by **duration-weighted mean** (a 90 s answer counts more than a 10 s "I don't know"). Rate metrics (fpm, wpm, mpm) are recomputed from session totals, not averaged.
+- **Answer quality:** per-answer scores → session by **duration-weighted mean** (a 90 s answer counts more than a 10 s "I don't know").
+- **Delivery and Confidence (changed week 3): computed once from POOLED session metrics**, not by averaging per-answer scores. Every rate (fillers, hedges, mid-sentence and long pauses, repeats, pace, speaking speed) = **total count ÷ total speaking time over all answers** (`text_metrics.pool`). Pitch σ = duration-weighted mean; trailing off = pooled over all statements; speed-up = the worst answer (needs ≥ 30 s). Needs ≥ 30 s of speech in the session (`MIN_SESSION_S`), else Overall = Answer only. The same pooled numbers drive "Fix this first". *Why:* most real answers are under a minute, and one "uh" in a 20 s answer reads as 3/min. Averaging such per-answer rates exaggerates; pooling gives the real rate.
+- **Short answers: counts, not rates.** Answers < 30 s (`RATE_MIN_S`) show counts ("1 filler, 2 pauses mid-sentence in 19 s") and get **no** per-answer Delivery / Confidence score. They still count in the pooled session numbers. Speaking speed and pitch are still shown for them (not rates of rare events). Answers ≥ 30 s keep per-minute rates and their own scores.
+- **Speech feedback items** (`speech_feedback` per answer, `speech.feedback` for the session): each number with its target (the same thresholds as the scores), a status (✅ good = sub-score 100, 🟡 close = 60–99, ⚠️ work = < 60, • info = count only), and a tip when not good. Overall pace and speaking speed are shown **side by side**. When speaking speed is > 5.5 but pace < 130, the tip says *"You talk fast, but pauses and fillers bring your overall pace down to X wpm"*. Speaking speed 4–5.5 = good, 3.5–6 = close; it is shown, not scored.
 - **Overall** = `0.50·Answer + 0.25·Delivery + 0.25·Confidence`. *Why:* content matters most in interviews, while delivery and confidence together still decide half the impression.
 - Fillers appear in both Delivery and Confidence on purpose: they hurt fluency *and* how sure you sound. This is noted in the report's "how scores work" info sheet.
 
@@ -691,7 +707,7 @@ CREATE TABLE settings (                   -- device-local, never synced, no secr
 | O20 Opus encoder | ✅ Choose after v1 |
 | O21 Version control | ✅ git initialised; commits only when the owner asks; no AI attribution |
 | O22 Live interviewer LLM | ✅ Groq `openai/gpt-oss-120b`, `reasoning_effort=low`, 1–2 sentence replies; model in config (`LIVE_LLM_MODEL`, try `qwen/qwen3.8-27b` for speed). Fallback: Gemini `gemini-3.5-flash-lite` (thinking minimal) via the same `LlmProvider` interface |
-| O23 Report LLM | ⏳ Gemini model chosen in week 3 (benchmark 3.6/3.7/3.8-flash; retry + fallback). `gemini-2.5-flash-lite` refuses new keys |
+| O23 Report LLM | ✅ Week 3: Gemini `gemini-3.5-flash-lite`, thinking low (3/3 valid, ~2.8 s); backup Groq `openai/gpt-oss-120b` medium (3/3, ~5.4 s). The bigger Gemini models failed the strict schema in the benchmark |
 | O24 Key headers | ✅ provider + key pair per capability (STT, live, live fallback, report); each endpoint gets only what it needs |
 | O25 Debug cleartext | ✅ debug manifest only, any address; release HTTPS-only; public Wi-Fi → tunnel |
 | O26 Navigation | ✅ Flutter's built-in Navigator (no routing package) |

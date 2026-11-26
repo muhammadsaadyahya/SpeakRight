@@ -11,7 +11,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from app.api import health, interview, keys
+from app.api import health, interview, keys, report
 from app.core.config import Settings, get_settings
 from app.core.errors import ApiError
 from app.core.logging import configure_logging
@@ -96,6 +96,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(health.router)
     app.include_router(keys.router)
     app.include_router(interview.router)
+    app.include_router(report.router)
     return app
 
 

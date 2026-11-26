@@ -52,8 +52,14 @@ class Settings(BaseSettings):
     live_llm_fallback_thinking_level: str = "minimal"
     live_llm_fallback_timeout_s: float = 6.0
 
-    # Report (decided in week 3)
-    report_llm_model: str = ""
+    # Report (week-3 decision): Gemini 3.5 Flash-Lite (3/3 reliable, 2.8 s in a benchmark;
+    # bigger Gemini models failed or timed out on the free tier), Groq gpt-oss-120b as backup.
+    report_llm_model: str = "gemini-3.5-flash-lite"
+    report_llm_thinking_level: str = "low"
+    report_llm_timeout_s: float = 45.0
+    report_llm_fallback_model: str = "openai/gpt-oss-120b"
+    report_llm_fallback_reasoning_effort: str = "medium"
+    report_llm_fallback_timeout_s: float = 60.0
 
     provider_timeout_s: float = 8.0
     max_audio_bytes: int = 10 * 1024 * 1024

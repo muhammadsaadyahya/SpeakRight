@@ -32,6 +32,7 @@ class VerifyResponse(BaseModel):
     live_llm: CheckResult | None = None
     live_llm_fallback: CheckResult | None = None
     report_llm: CheckResult | None = None
+    report_llm_fallback: CheckResult | None = None
 
 
 async def _check(c, client, settings) -> CheckResult:

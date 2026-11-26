@@ -13,6 +13,7 @@ import '../../core/platform/screen_awake.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/storage/document_store.dart';
 import '../../providers/tts/tts_provider.dart';
+import '../report/analysis_queue.dart';
 import 'mic/answer_recorder.dart';
 import 'mic/mic_stream.dart';
 import 'turn_detector.dart';
@@ -306,7 +307,7 @@ class InterviewController extends Notifier<InterviewUiState> {
       ], liveSpeed: _settings.interviewerSpeed);
       resp = await _api.turn(state: _engineState, headers: headers,
           wavPath: noAnswer ? null : rec.path, noAnswer: noAnswer,
-          liveSpeed: _settings.interviewerSpeed);
+          liveSpeed: _settings.interviewerSpeed, speechRegions: rec.speechRegions);
     } on ApiException catch (e) {
       _latencyFrom = null;
       // Keep the recording: Retry resends the SAME audio (PRD US-3.6 AC2).
@@ -337,6 +338,11 @@ class InterviewController extends Notifier<InterviewUiState> {
       timings: (resp['timings_ms'] as Map?)?.cast<String, dynamic>(),
     );
     _latencyTurnId = turnId;
+    if (!noAnswer && text.isNotEmpty) {
+      // Pitch/volume analysis in the background while the next question is asked.
+      ref.read(analysisQueueProvider).add(
+          sessionId: _sessionId!, turnId: turnId, wavPath: rec.path, transcript: transcript);
+    }
     _engineState = Map<String, dynamic>.from(resp['state'] as Map);
     await _repo.updateSession(_sessionId!, engineState: _engineState);
     if (text.isNotEmpty) state = state.copyWith(answers: state.answers + 1);

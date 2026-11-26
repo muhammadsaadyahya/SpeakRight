@@ -7,16 +7,18 @@ because either could contain request details.
 
 from __future__ import annotations
 
+import logging
 from typing import Literal
 
 # One per job the user brings a key for (TRD §6, header pairs X-<Cap>-Provider / X-<Cap>-Key).
-Capability = Literal["stt", "live_llm", "live_llm_fallback", "report_llm"]
+Capability = Literal["stt", "live_llm", "live_llm_fallback", "report_llm", "report_llm_fallback"]
 
 CAPABILITY_LABEL = {
     "stt": "transcription",
     "live_llm": "live interviewer",
     "live_llm_fallback": "backup interviewer",
     "report_llm": "report",
+    "report_llm_fallback": "backup report",
 }
 PROVIDER_LABEL = {"groq": "Groq", "gemini": "Gemini"}
 
@@ -91,6 +93,10 @@ def error_code(capability: str, suffix: str) -> str:
 
 def to_api_error(err: ProviderError) -> ApiError:
     """Map a provider error to an API error the app can show to the user."""
+    # Safe: provider, job, our own short detail ("HTTP 503", "timeout"). Never keys or bodies.
+    logging.getLogger("speakright.provider").warning(
+        "%s %s failed: %s (%s)", err.provider, err.capability, type(err).__name__, err.detail
+    )
     cap = err.capability
     who = PROVIDER_LABEL.get(err.provider, err.provider)
     job = CAPABILITY_LABEL.get(cap, cap)
