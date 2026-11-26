@@ -63,3 +63,6 @@ backend/.coverage
 # Spike / test recordings of my voice: local only
 spike_data/
 mic_lab.tar
+
+# Gradle build reports inside android/
+android/build/
