@@ -219,13 +219,13 @@ def test_ogg_accepted(make_client):
 
 def test_turn_snaps_word_times_to_phone_vad_regions(make_client):
     client, _ = make_client(provider_handler())
-    # fake Whisper words: 0.0-0.25, 0.3-0.55, ...; the phone heard speech from 0.4 s
+    # fake Whisper words: 0.0-0.25, 0.3-0.55, ...; the phone heard speech from 0.6 s (padded 0.45)
     r = client.post("/v1/interview/turn", headers=key_headers("stt", "live_llm", "live_llm_fallback"),
-                    data={"state": json.dumps(STATE), "speech_regions": json.dumps([[400, 3000]])},
+                    data={"state": json.dumps(STATE), "speech_regions": json.dumps([[600, 3000]])},
                     files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
     assert r.status_code == 200, r.text
     words = r.json()["transcript"]["words"]
-    assert words[1]["start"] == 0.4  # clipped to where speech really started
+    assert words[1]["start"] == 0.45  # clipped to where speech really started (minus padding)
     assert words[0]["start"] == 0.0  # no overlap with speech: left as Whisper put it
 
 

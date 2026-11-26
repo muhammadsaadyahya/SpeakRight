@@ -57,7 +57,7 @@ SCENARIO_SHARE = 1 / 3  # owner feedback: scenarios sometimes; mostly direct the
 WRAP_UP_S = 45  # last 45 s: finish the current topic, don't start a new one
 MAX_AVOID_QUESTIONS = 12  # earlier-session questions shown to the AI (keeps the prompt short)
 RECENT_OPENINGS = 3  # don't reuse the last 3 reactions ("Got it", "I see", ...)
-LIVE_MAX_TOKENS = 160
+LIVE_MAX_TOKENS = 300  # was 160; raised after cut-off questions on 2026-11-26 (only used tokens are billed)
 LIVE_TEMPERATURE = 0.7
 
 # Week-2 fix ("intern and senior feel the same"): what each level should be asked.
@@ -306,8 +306,7 @@ async def start(role: Role, level: Level, length_min: int, llm: FallbackLlm,
         f"{_avoid_line(state)}"
         f"First topic: {_topic_line(topic)}"
     )
-    res = await llm.generate_json(system_prompt(state), user, OpeningReply, LIVE_MAX_TOKENS,
-                                  LIVE_TEMPERATURE)
+    res = await _generate(llm, system_prompt(state), user, OpeningReply)
     reply: OpeningReply = res.value  # type: ignore[assignment]
     reply.message = one_question(for_speech(reply.message))  # the opening is one question too
     if topic:
@@ -316,6 +315,22 @@ async def start(role: Role, level: Level, length_min: int, llm: FallbackLlm,
     state.current_question_type = reply.question_type
     state.history.append(HistoryItem(speaker="ai", text=reply.message, kind="main"))
     return EngineResult(reply.message, reply.question_type, None, "main", state, False, res)
+
+
+def is_complete(message: str) -> bool:
+    """Ends like a finished sentence. Owner's interview 2026-11-26: several lines stopped
+    mid-sentence ("...because every request") although the JSON was valid."""
+    return message.strip().rstrip("\"')]").endswith((".", "?", "!"))
+
+
+async def _generate(llm: FallbackLlm, system: str, user: str, schema):
+    """One live call; if the message is cut off, ask once more (seen in real use)."""
+    res = await llm.generate_json(system, user, schema, LIVE_MAX_TOKENS, LIVE_TEMPERATURE)
+    if not is_complete(res.value.message):  # type: ignore[attr-defined]
+        log.warning("interviewer message was cut off (%s, %d chars); asking again",
+                    res.provider, len(res.value.message))  # type: ignore[attr-defined]
+        res = await llm.generate_json(system, user, schema, LIVE_MAX_TOKENS, LIVE_TEMPERATURE)
+    return res
 
 
 async def turn(state: InterviewState, answer_text: str, llm: FallbackLlm) -> EngineResult:
@@ -350,8 +365,7 @@ async def turn(state: InterviewState, answer_text: str, llm: FallbackLlm) -> Eng
 
     # 3. One LLM call
     user = build_turn_prompt(s, allowed, next_topic, last_question, answer)
-    res = await llm.generate_json(system_prompt(s), user, TurnReply, LIVE_MAX_TOKENS,
-                                  LIVE_TEMPERATURE)
+    res = await _generate(llm, system_prompt(s), user, TurnReply)
     reply: TurnReply = res.value  # type: ignore[assignment]
     reply.message = one_question(for_speech(reply.message))
 
@@ -454,11 +468,13 @@ async def _close_with_reaction(s: InterviewState, last_question: str, answer: st
         level=s.level, role_label=ROLE_LABEL[s.role])
     user = f"Your last question: {last_question}\nCandidate's last answer: {_trim(answer)}"
     try:
-        res = await llm.generate_json(system, user, ClosingReply, LIVE_MAX_TOKENS, LIVE_TEMPERATURE)
+        res = await _generate(llm, system, user, ClosingReply)
     except Exception:  # noqa: BLE001 - any failure: still end the interview politely
         log.warning("closing reaction failed; using the fixed close")
         return _close(s)
     message = for_speech(res.value.message)  # type: ignore[attr-defined]
+    if not is_complete(message):
+        return _close(s)  # still cut off: the fixed close is better than half a sentence
     s.ended = True
     s.history.append(HistoryItem(speaker="ai", text=message, kind="close"))
     return EngineResult(message, s.current_question_type, None, "close", s, True, res)

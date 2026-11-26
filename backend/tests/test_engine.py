@@ -377,3 +377,18 @@ def test_every_role_has_ten_unique_topics():
         assert len(topics) == 20 and len({t.id for t in topics}) == 20
         for level in ("intern", "junior", "mid", "senior"):
             assert len(engine.topics_for_level(role, level)) >= 6, (role, level)
+
+
+def test_is_complete():
+    assert engine.is_complete("What is a dirty read?") and engine.is_complete('He said "done."')
+    assert not engine.is_complete("You have a catalog and the page is slow because every request")
+
+
+async def test_cut_off_message_is_asked_again():
+    s = (await started()).state
+    fake = FakeLlm([reply(msg="You have a catalog and the page is slow because every request"),
+                    reply(msg="Fair enough. What does a 403 tell the client?")])
+    res = await engine.turn(s, "I would add an index on the column and check the query plan first.",
+                            FallbackLlm(fake, None))
+    assert res.message == "Fair enough. What does a 403 tell the client?"
+    assert len(fake.calls) == 2

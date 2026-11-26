@@ -184,4 +184,38 @@ void main() {
     await ctl.endInterview();
     sub.close();
   });
+
+  test('Repeat after the "take your time" prompt replays the question, not the prompt', () async {
+    const reprompt = 'Take your time. Even a partial answer is fine; tell me what you know, '
+        'or tap Repeat to hear the question again.';
+    backend.routes['/v1/interview/turn'] = (_) => (200, {
+          'transcript': {'text': '', 'words': [], 'segments': [], 'duration_s': 0},
+          'action': 'reprompt', 'message': reprompt, 'question_type': 'technical',
+          'state': engineState, 'ended': false,
+          'llm': {'provider': 'groq', 'used_fallback': false, 'warning': null},
+        });
+    final sub = container.listen(interviewControllerProvider, (_, __) {});
+    final ctl = container.read(interviewControllerProvider.notifier);
+    mic.onResume = () async {
+      if (mic.resumes == 1) await mic.emit(0.05, 20100); // 20 s of silence: no answer
+    };
+    unawaited(ctl.start(role: 'backend', level: 'junior', lengthMin: 5));
+    for (var i = 0; i < 300 && !tts.spoken.contains(reprompt); i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    for (var i = 0; i < 300 && container.read(interviewControllerProvider).phase != InterviewPhase.listening; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    ctl.repeat();
+    for (var i = 0; i < 300 && tts.spoken.length < 3; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
+    expect(tts.spoken, [
+      'Hi, I am your interviewer today. What makes an API RESTful?',
+      reprompt,
+      'Hi, I am your interviewer today. What makes an API RESTful?', // the question again
+    ]);
+    await ctl.endInterview();
+    sub.close();
+  });
 }

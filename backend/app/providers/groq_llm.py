@@ -9,6 +9,7 @@ otherwise the reply can come back empty (seen in week-2 benchmarks).
 from __future__ import annotations
 
 import json
+import logging
 
 import httpx
 from pydantic import ValidationError
@@ -21,6 +22,8 @@ from app.providers.json_schema import strict_schema
 # Thinking uses output tokens too. Measured week 2: "high" reasoning used 774-1401 tokens
 # for one short reply; with only 560 in total Groq returned 400 json_validate_failed
 # (the "Deep" interviewer never worked). So the headroom depends on the effort.
+log = logging.getLogger("speakright.llm")
+
 REASONING_HEADROOM_TOKENS = {"none": 0, "low": 400, "medium": 1500, "high": 3800}
 
 
@@ -67,7 +70,13 @@ class GroqLlm:
                                            json=body, timeout=self._timeout)
         raise_for_provider_status(resp, self.name, self.capability)
         try:
-            content = resp.json()["choices"][0]["message"]["content"] or ""
+            choice = resp.json()["choices"][0]
+            if choice.get("finish_reason") != "stop":  # safe diagnostics: no text, no key
+                usage = resp.json().get("usage") or {}
+                log.warning("groq %s reply finish_reason=%s completion_tokens=%s reasoning_tokens=%s",
+                            self.model, choice.get("finish_reason"), usage.get("completion_tokens"),
+                            (usage.get("completion_tokens_details") or {}).get("reasoning_tokens"))
+            content = choice["message"]["content"] or ""
             return schema.model_validate(json.loads(content))
         except (KeyError, IndexError, ValueError, ValidationError):
             raise ProviderBadResponseError(self.name, self.capability, "invalid JSON reply") from None

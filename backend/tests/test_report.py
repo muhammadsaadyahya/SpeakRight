@@ -184,3 +184,10 @@ def test_report_requires_report_key(make_client):
     client, _ = make_client(lambda req: httpx.Response(200, json={}))
     r = client.post("/v1/report", headers={}, json={"role": "backend", "level": "junior", "answers": []})
     assert r.status_code == 401 and r.json()["error"]["code"] == "REPORT_LLM_KEY_MISSING"
+
+
+async def test_punctuation_only_turns_are_skipped():
+    fake = FakeLlm([{"answers": [judgement(0)]}])
+    rep = await b.build_report(FallbackLlm(fake, None), "backend", "junior",
+                               [answer("."), answer("I would hash passwords with bcrypt and a salt.")])
+    assert len(rep["answers"]) == 1 and rep["answers"][0]["transcript"].startswith("I would")

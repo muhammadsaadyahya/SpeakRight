@@ -10,7 +10,8 @@ def W(text, s, e):
 
 
 def test_parse_regions_merges_small_dips_and_rejects_junk():
-    assert parse_regions([[0, 500], [600, 900], [2000, 2500]]) == [(0.0, 0.9), (2.0, 2.5)]
+    # padded (Silero starts late): -0.15 s at the start, +0.10 s at the end
+    assert parse_regions([[200, 500], [600, 900], [2000, 2500]]) == [(0.05, 1.0), (1.85, 2.6)]
     assert parse_regions([[500, 100]]) == [] and parse_regions("x") == [] and parse_regions([[1]]) == []
 
 
@@ -44,3 +45,11 @@ def test_no_regions_keeps_whisper_timing():
     t = Transcript(text="hi there", words=[W("hi", 0, 0.3), W("there", 0.3, 0.6)], segments=[],
                    duration_s=0.6)
     assert snap_to_speech(t, None) == t and snap_to_speech(t, []) == t
+
+
+def test_padding_catches_a_word_ending_just_before_vad_start():
+    # owner's interview: "I" stretched 0-13.66 s, Silero region started at 13.664 s
+    words = [W("I", 0.0, 13.66), W("don't", 13.66, 14.04)]
+    out = snap_to_speech(Transcript(text="I don't", words=words, segments=[], duration_s=14.1),
+                         [[13664, 14360]]).words
+    assert out[0].start > 13.4  # thinking time is no longer inside "I"

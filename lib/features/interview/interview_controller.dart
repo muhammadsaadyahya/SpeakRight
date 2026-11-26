@@ -153,6 +153,8 @@ class InterviewController extends Notifier<InterviewUiState> {
   int? _latencyFrom;
   String? _latencyTurnId;
   bool _repeatRequested = false;
+  // The last real question (not the "Take your time…" reprompt), so Repeat replays it.
+  ({String text, String kind, String? type})? _asked;
   bool _ending = false;
   Future<RecordedAnswer>? _inFlight; // the answer being recorded right now
 
@@ -242,6 +244,7 @@ class InterviewController extends Notifier<InterviewUiState> {
     if (!_alive) return;
     _kind = kind;
     _questionType = questionType;
+    if (kind != 'reprompt') _asked = (text: message, kind: kind, type: questionType);
     state = state.copyWith(phase: InterviewPhase.interviewerSpeaking, currentQuestion: message,
         nearMax: false);
     await _tts.speak(message, rate: _settings.ttsRate); // mic open, frames dropped
@@ -283,7 +286,9 @@ class InterviewController extends Notifier<InterviewUiState> {
     if (rec.cancelled) {
       if (_repeatRequested && _alive) {
         _repeatRequested = false;
-        await _speakThenListen(state.currentQuestion, _kind, _questionType);
+        final q = _asked; // the question itself, never the reprompt message
+        await _speakThenListen(q?.text ?? state.currentQuestion, q?.kind ?? _kind,
+            q?.type ?? _questionType);
       }
       return;
     }

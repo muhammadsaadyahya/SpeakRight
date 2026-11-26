@@ -22,6 +22,10 @@ from __future__ import annotations
 
 from app.providers.base import Transcript, Word
 
+# Silero marks speech start a little late (hysteresis 0.5/0.35 on 32 ms frames): in the
+# owner's interview a stretched "I" ended 4 ms before the region began and was missed.
+PAD_START_S = 0.15
+PAD_END_S = 0.10
 MERGE_GAP_S = 0.25  # VAD dips shorter than this are inside speech (= ARTICULATION_GAP_S)
 MIN_WORD_S = 0.05
 MAX_REGIONS = 2000  # a 3-min answer has far fewer; guards against junk input
@@ -36,7 +40,7 @@ def parse_regions(raw: object) -> list[tuple[float, float]]:
         if (not isinstance(r, (list, tuple)) or len(r) != 2
                 or not all(isinstance(x, (int, float)) for x in r) or r[1] <= r[0] or r[0] < 0):
             return []
-        out.append((r[0] / 1000, r[1] / 1000))
+        out.append((round(max(0.0, r[0] / 1000 - PAD_START_S), 3), round(r[1] / 1000 + PAD_END_S, 3)))
     out.sort()
     merged: list[tuple[float, float]] = []
     for s, e in out:

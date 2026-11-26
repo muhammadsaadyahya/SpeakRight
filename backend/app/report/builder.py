@@ -168,7 +168,8 @@ def _evidence_text(m: tm.TextMetrics) -> dict[str, str]:
 
 
 async def build_report(llm: FallbackLlm, role: str, level: str, answers: list[AnswerIn]) -> dict:
-    answers = [a for a in answers if a.transcript.text.strip()]
+    # Skip turns with no real words (Whisper sometimes returns just "." for silence).
+    answers = [a for a in answers if any(ch.isalnum() for ch in a.transcript.text)]
     if not answers:
         return {"prompt_version": PROMPT_VERSION, "scores": None, "fix_first": None, "answers": []}
     judged, providers = await judge(llm, role, level, answers)
