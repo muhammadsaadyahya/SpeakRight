@@ -1,0 +1,22 @@
+[
+  {"id": "about_you", "title": "Tell me about yourself", "hint": "short story: background, strengths, why this role", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "motivation", "title": "Why this company and role", "hint": "specific reasons, career goals", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "strengths_weaknesses", "title": "Strengths and weaknesses", "hint": "honest weakness with a real improvement plan", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "teamwork", "title": "Working in a team", "hint": "your specific contribution to a team result", "type": "behavioural", "levels": ["intern", "junior", "mid"]},
+  {"id": "conflict", "title": "Disagreement in a team", "hint": "the situation, what you did, how it ended", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "failure", "title": "A failure or mistake", "hint": "ownership, what you changed afterwards", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "pressure", "title": "Working under a tight deadline", "hint": "prioritising, communicating, the outcome", "type": "behavioural", "levels": ["intern", "junior", "mid"]},
+  {"id": "learning", "title": "Learning something new quickly", "hint": "approach, resources, how fast, what you built", "type": "behavioural", "levels": ["intern", "junior", "mid"]},
+  {"id": "feedback", "title": "Receiving difficult feedback", "hint": "how you reacted, what you improved", "type": "behavioural", "levels": ["intern", "junior", "mid"]},
+  {"id": "university_project", "title": "A university or personal project", "hint": "goal, your part, a problem you solved, what you'd do differently", "type": "behavioural", "levels": ["intern", "junior"]},
+  {"id": "initiative", "title": "Taking initiative", "hint": "something you started without being asked, the result", "type": "behavioural", "levels": ["junior", "mid", "senior"]},
+  {"id": "prioritising", "title": "Juggling competing priorities", "hint": "how you decided, who you told, what you dropped", "type": "behavioural", "levels": ["junior", "mid", "senior"]},
+  {"id": "leadership", "title": "Leading without authority", "hint": "influencing peers, aligning people, the result", "type": "behavioural", "levels": ["mid", "senior"]},
+  {"id": "mentoring", "title": "Mentoring or growing others", "hint": "who, how, what changed for them", "type": "behavioural", "levels": ["mid", "senior"]},
+  {"id": "difficult_stakeholder", "title": "A difficult stakeholder or client", "hint": "their concern, how you handled it, the outcome", "type": "behavioural", "levels": ["mid", "senior"]},
+  {"id": "ambiguity", "title": "Working with unclear requirements", "hint": "how you got clarity, decisions you made, the risk", "type": "behavioural", "levels": ["junior", "mid", "senior"]},
+  {"id": "hard_decision", "title": "A hard decision with incomplete information", "hint": "options, trade-offs, how you decided, the result", "type": "behavioural", "levels": ["senior"]},
+  {"id": "underperformer", "title": "Handling an underperforming teammate", "hint": "what you noticed, the conversation, the outcome", "type": "behavioural", "levels": ["senior"]},
+  {"id": "remote_work", "title": "Working remotely and communicating clearly", "hint": "async updates, time zones, avoiding misunderstandings", "type": "behavioural", "levels": ["junior", "mid", "senior"]},
+  {"id": "five_years", "title": "Where you see yourself in five years", "hint": "realistic goals linked to this role", "type": "behavioural", "levels": ["intern", "junior", "mid"]}
+]

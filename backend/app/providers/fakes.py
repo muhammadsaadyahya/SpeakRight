@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Literal
-
 from pydantic import BaseModel
 
 from app.providers.base import Segment, Transcript, Word
@@ -40,25 +38,21 @@ class FakeStt:
 
 
 class FakeLlm:
-    name = "fake-llm"
+    """Returns queued replies (pydantic models or dicts) in order; records every prompt."""
 
-    def __init__(self, responses: list[BaseModel] | None = None, error: Exception | None = None):
-        self.responses = list(responses or [])
+    def __init__(self, replies: list | None = None, error: Exception | None = None,
+                 name: str = "fake-llm"):
+        self.replies = list(replies or [])
         self.error = error
+        self.name = name
         self.calls: list[dict] = []
 
-    async def generate_json(
-        self,
-        system: str,
-        user: str,
-        schema: type[BaseModel],
-        model_tier: Literal["fast", "smart"],
-        max_tokens: int,
-    ) -> BaseModel:
-        self.calls.append({"system": system, "user": user, "tier": model_tier})
+    async def generate_json(self, system, user, schema, max_tokens, temperature):
+        self.calls.append({"system": system, "user": user, "schema": schema.__name__})
         if self.error:
             raise self.error
-        return self.responses.pop(0)
+        r = self.replies.pop(0)
+        return r if isinstance(r, BaseModel) else schema.model_validate(r)
 
     async def verify(self) -> None:
         if self.error:

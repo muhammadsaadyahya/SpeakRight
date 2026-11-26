@@ -1,0 +1,217 @@
+"""Interview endpoints with MockTransport playing Groq + Gemini."""
+
+import io
+import json
+import wave
+
+import httpx
+
+from tests.conftest import key_headers
+
+STATE = {"role": "backend", "level": "junior", "length_min": 15, "elapsed_s": 60,
+         "difficulty": 2, "topics_used": ["rest_design"], "current_topic": "rest_design"}
+TURN_JSON = {"answered_the_question": True, "assessment": "vague", "unclear_term": "", "action": "follow_up",
+             "message": "What status code would you return there?", "question_type": "technical"}
+
+
+def wav_bytes() -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000)
+        w.writeframes(b"\x00\x00" * 1600)
+    return buf.getvalue()
+
+
+def groq_chat(content: dict) -> httpx.Response:
+    return httpx.Response(200, json={"choices": [{"message": {"content": json.dumps(content)}}]})
+
+
+def gemini_reply(content: dict) -> httpx.Response:
+    return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps(content)}]}}]})
+
+
+def stt_reply(text="I would return the user as JSON") -> httpx.Response:
+    words = [{"word": w, "start": i * 0.3, "end": i * 0.3 + 0.25} for i, w in enumerate(text.split())]
+    return httpx.Response(200, json={"text": text, "words": words,
+                                     "segments": [{"text": text, "start": 0, "end": 2}], "duration": 2.0})
+
+
+def provider_handler(groq_status=200, gemini_ok=True):
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/audio/transcriptions"):
+            return stt_reply()
+        if req.url.host == "api.groq.com":
+            return groq_chat(TURN_JSON) if groq_status == 200 else httpx.Response(groq_status, json={})
+        return gemini_reply(TURN_JSON) if gemini_ok else httpx.Response(503, json={})
+    return handler
+
+
+def post_turn(client, headers, state=STATE, audio=True, no_answer=False):
+    files = {"audio": ("a.wav", wav_bytes(), "audio/wav")} if audio else None
+    return client.post("/v1/interview/turn", headers=headers,
+                       data={"state": json.dumps(state), "no_answer": str(no_answer).lower()},
+                       files=files)
+
+
+def test_start_returns_first_question(make_client):
+    opening = {"message": "Hi, I'm your interviewer today. What makes an API RESTful?",
+               "question_type": "technical"}
+    client, seen = make_client(lambda req: groq_chat(opening))
+    r = client.post("/v1/interview/start", headers=key_headers("live_llm"),
+                    json={"role": "backend", "level": "junior", "length_min": 15})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["message"].startswith("Hi")
+    assert body["state"]["topics_used"] == body["state"]["topic_order"][:1]
+    assert len(body["state"]["topic_order"]) == 13  # junior backend topics, shuffled
+    assert body["llm"] == {"provider": "groq", "used_fallback": False, "warning": None}
+    assert "llm;dur=" in r.headers["server-timing"]
+    sent = json.loads(seen[0].content)
+    assert sent["model"] == "openai/gpt-oss-120b" and sent["reasoning_effort"] == "low"
+    assert sent["response_format"]["json_schema"]["strict"] is True
+
+
+def test_fast_setting_uses_qwen_with_no_reasoning(make_client):
+    client, seen = make_client(provider_handler())
+    r = client.post("/v1/interview/turn", headers=key_headers("stt", "live_llm"),
+                    data={"state": json.dumps(STATE), "live_speed": "fast"},
+                    files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
+    assert r.status_code == 200
+    chat = json.loads(next(x for x in seen if x.url.path.endswith("/chat/completions")).content)
+    assert chat["model"] == "qwen/qwen3.8-27b" and chat["reasoning_effort"] == "none"
+    stt_body = next(x for x in seen if x.url.path.endswith("/audio/transcriptions")).content
+    assert b"REST API design: resources, HTTP methods" in stt_body  # topic terms sent to Whisper
+
+
+def test_deep_uses_gpt_oss_with_high_reasoning(make_client):
+    client, seen = make_client(provider_handler())
+    r = client.post("/v1/interview/turn", headers=key_headers("stt", "live_llm"),
+                    data={"state": json.dumps(STATE), "live_speed": "deep"},
+                    files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
+    assert r.status_code == 200
+    chat = json.loads(next(x for x in seen if x.url.path.endswith("/chat/completions")).content)
+    assert chat["model"] == "openai/gpt-oss-120b" and chat["reasoning_effort"] == "high"
+    assert chat["max_tokens"] >= 3000  # room to think AND answer (560 failed in week 2)
+
+
+def deep_gemini_headers():
+    # "Deep Gemini": primary = Gemini key, backup = Groq key (a different provider)
+    return {"X-STT-Provider": "groq", "X-STT-Key": "gsk_unitTestKey1234567890",
+            "X-Live-LLM-Provider": "gemini", "X-Live-LLM-Key": "AIzaUnitTestKey1234567890",
+            "X-Live-LLM-Fallback-Provider": "groq", "X-Live-LLM-Fallback-Key": "gsk_unitTestKey1234567890"}
+
+
+def test_deep_gemini_uses_38_flash_with_high_thinking(make_client):
+    client, seen = make_client(provider_handler())
+    r = client.post("/v1/interview/turn", headers=deep_gemini_headers(),
+                    data={"state": json.dumps(STATE), "live_speed": "deep_gemini"},
+                    files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
+    assert r.status_code == 200 and r.json()["llm"]["provider"] == "gemini"
+    g = next(x for x in seen if x.url.host.startswith("generativelanguage"))
+    assert "gemini-3.8-flash" in g.url.path
+    assert json.loads(g.content)["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "high"}
+
+
+def test_deep_gemini_overloaded_falls_back_to_groq_thorough(make_client):
+    client, seen = make_client(provider_handler(gemini_ok=False))  # Gemini 503
+    r = client.post("/v1/interview/turn", headers=deep_gemini_headers(),
+                    data={"state": json.dumps(STATE), "live_speed": "deep_gemini"},
+                    files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
+    b = r.json()
+    assert r.status_code == 200
+    assert b["llm"] == {"provider": "groq", "used_fallback": True, "warning": "PROVIDER_UNAVAILABLE"}
+    chat = json.loads(next(x for x in seen if x.url.path.endswith("/chat/completions")).content)
+    assert chat["model"] == "openai/gpt-oss-120b" and chat["reasoning_effort"] == "low"  # Thorough
+
+
+def test_bad_speed_value_rejected(make_client):
+    client, _ = make_client(provider_handler())
+    r = client.post("/v1/interview/start", headers=key_headers("live_llm"),
+                    json={"role": "backend", "level": "junior", "length_min": 15, "live_speed": "turbo"})
+    assert r.status_code == 422
+
+
+def test_start_needs_only_live_key(make_client):
+    client, _ = make_client(lambda req: groq_chat({}))
+    r = client.post("/v1/interview/start", headers=key_headers("stt"),
+                    json={"role": "backend", "level": "junior", "length_min": 15})
+    assert r.status_code == 401 and r.json()["error"]["code"] == "LIVE_LLM_KEY_MISSING"
+
+
+def test_turn_happy_path(make_client):
+    client, seen = make_client(provider_handler())
+    r = post_turn(client, key_headers("stt", "live_llm", "live_llm_fallback"))
+    assert r.status_code == 200, r.text
+    b = r.json()
+    assert b["transcript"]["text"] == "I would return the user as JSON"
+    assert b["action"] == "follow_up" and b["assessment"] == "vague"
+    assert b["state"]["followups_on_current"] == 1
+    assert b["llm"]["provider"] == "groq" and not b["llm"]["used_fallback"]
+    assert set(b["timings_ms"]) == {"stt", "llm", "total"}
+    assert not any(r.url.host.startswith("generativelanguage") for r in seen)  # fallback unused
+
+
+def test_turn_falls_back_to_gemini_when_groq_rate_limited(make_client):
+    client, seen = make_client(provider_handler(groq_status=429))
+    r = post_turn(client, key_headers("stt", "live_llm", "live_llm_fallback"))
+    assert r.status_code == 200
+    b = r.json()
+    assert b["llm"] == {"provider": "gemini", "used_fallback": True, "warning": "LIVE_LLM_RATE_LIMITED"}
+    gemini_call = next(x for x in seen if x.url.host.startswith("generativelanguage"))
+    assert "gemini-3.5-flash-lite" in gemini_call.url.path
+    sent = json.loads(gemini_call.content)
+    assert sent["generationConfig"]["thinkingConfig"] == {"thinkingLevel": "minimal"}
+
+
+def test_turn_bad_groq_key_falls_back_and_warns(make_client):
+    client, _ = make_client(provider_handler(groq_status=401))
+    b = post_turn(client, key_headers("stt", "live_llm", "live_llm_fallback")).json()
+    assert b["llm"]["used_fallback"] and b["llm"]["warning"] == "LIVE_LLM_KEY_INVALID"
+
+
+def test_turn_without_fallback_reports_error(make_client):
+    client, _ = make_client(provider_handler(groq_status=429))
+    r = post_turn(client, key_headers("stt", "live_llm"))
+    assert r.status_code == 429 and r.json()["error"]["code"] == "LIVE_LLM_RATE_LIMITED"
+
+
+def test_both_fail_reports_unavailable(make_client):
+    client, _ = make_client(provider_handler(groq_status=503, gemini_ok=False))
+    r = post_turn(client, key_headers("stt", "live_llm", "live_llm_fallback"))
+    assert r.status_code == 502 and r.json()["error"]["code"] == "PROVIDER_UNAVAILABLE"
+
+
+def test_no_answer_needs_no_audio_or_stt(make_client):
+    client, seen = make_client(provider_handler())
+    r = post_turn(client, key_headers("live_llm"), audio=False, no_answer=True)
+    assert r.status_code == 200
+    assert r.json()["action"] == "reprompt"
+    assert seen == []  # no STT, no LLM
+
+
+def test_turn_requires_stt_key_when_audio_sent(make_client):
+    client, _ = make_client(provider_handler())
+    r = post_turn(client, key_headers("live_llm"))
+    assert r.status_code == 401 and r.json()["error"]["code"] == "STT_KEY_MISSING"
+
+
+def test_rejects_non_audio_and_ended_and_bad_state(make_client):
+    client, _ = make_client(provider_handler())
+    h = key_headers("stt", "live_llm")
+    r = client.post("/v1/interview/turn", headers=h, data={"state": json.dumps(STATE)},
+                    files={"audio": ("a.wav", b"not audio at all, just text....................", "audio/wav")})
+    assert r.status_code == 415 and r.json()["error"]["code"] == "UNSUPPORTED_AUDIO"
+    r = post_turn(client, h, state={**STATE, "ended": True})
+    assert r.status_code == 409
+    r = post_turn(client, h, state={**STATE, "role": "astronaut"})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+def test_ogg_accepted(make_client):
+    client, seen = make_client(provider_handler())
+    ogg = b"OggS" + b"\x00" * 200
+    r = client.post("/v1/interview/turn", headers=key_headers("stt", "live_llm"),
+                    data={"state": json.dumps(STATE)}, files={"audio": ("a.ogg", ogg, "audio/ogg")})
+    assert r.status_code == 200
+    stt_call = next(x for x in seen if x.url.path.endswith("/audio/transcriptions"))
+    assert b"audio/ogg" in stt_call.content

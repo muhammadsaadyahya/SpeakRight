@@ -9,11 +9,20 @@ from __future__ import annotations
 
 from typing import Literal
 
-Capability = Literal["stt", "llm"]
+# One per job the user brings a key for (TRD §6, header pairs X-<Cap>-Provider / X-<Cap>-Key).
+Capability = Literal["stt", "live_llm", "live_llm_fallback", "report_llm"]
+
+CAPABILITY_LABEL = {
+    "stt": "transcription",
+    "live_llm": "live interviewer",
+    "live_llm_fallback": "backup interviewer",
+    "report_llm": "report",
+}
+PROVIDER_LABEL = {"groq": "Groq", "gemini": "Gemini"}
 
 
 class ProviderError(Exception):
-    """Base class. `provider` is e.g. 'groq'; `capability` is 'stt' or 'llm'."""
+    """Base class. `provider` is e.g. 'groq'; `capability` is the job it was doing."""
 
     def __init__(self, provider: str, capability: Capability, detail: str = ""):
         self.provider = provider
@@ -23,7 +32,7 @@ class ProviderError(Exception):
 
 
 class ProviderAuthError(ProviderError):
-    """Key missing, invalid or not allowed (HTTP 401/403)."""
+    """Key missing, invalid or not allowed (HTTP 401/403, or Google's 400 API_KEY_INVALID)."""
 
 
 class ProviderRateLimitError(ProviderError):
@@ -54,12 +63,14 @@ class ApiError(Exception):
         message: str,
         provider: str | None = None,
         retry_after_s: float | None = None,
+        capability: str | None = None,
     ):
         self.status = status
         self.code = code
         self.message = message
         self.provider = provider
         self.retry_after_s = retry_after_s
+        self.capability = capability
         super().__init__(code)
 
     def body(self) -> dict:
@@ -68,28 +79,29 @@ class ApiError(Exception):
                 "code": self.code,
                 "message": self.message,
                 "provider": self.provider,
+                "capability": self.capability,
                 "retry_after_s": self.retry_after_s,
             }
         }
 
 
-_PROVIDER_LABEL = {"groq": "Groq", "gemini": "Gemini"}
+def error_code(capability: str, suffix: str) -> str:
+    return f"{capability.upper()}_{suffix}"  # e.g. LIVE_LLM_KEY_INVALID
 
 
 def to_api_error(err: ProviderError) -> ApiError:
     """Map a provider error to an API error the app can show to the user."""
-    cap = err.capability.upper()  # STT / LLM
-    label = _PROVIDER_LABEL.get(err.provider, err.provider)
+    cap = err.capability
+    who = PROVIDER_LABEL.get(err.provider, err.provider)
+    job = CAPABILITY_LABEL.get(cap, cap)
     if isinstance(err, ProviderAuthError):
-        return ApiError(401, f"{cap}_KEY_INVALID", f"{label} rejected the key.", err.provider)
+        return ApiError(401, error_code(cap, "KEY_INVALID"), f"{who} rejected the {job} key.",
+                        err.provider, capability=cap)
     if isinstance(err, ProviderRateLimitError):
-        return ApiError(
-            429,
-            f"{cap}_RATE_LIMITED",
-            f"{label} rate limit reached. Try again shortly.",
-            err.provider,
-            err.retry_after_s,
-        )
-    if isinstance(err, ProviderRequestError) and err.capability == "stt":
-        return ApiError(400, "BAD_AUDIO", f"{label} couldn't process the audio.", err.provider)
-    return ApiError(502, "PROVIDER_UNAVAILABLE", f"{label} is unavailable right now.", err.provider)
+        return ApiError(429, error_code(cap, "RATE_LIMITED"),
+                        f"{who} rate limit reached ({job}). Try again shortly.",
+                        err.provider, err.retry_after_s, capability=cap)
+    if isinstance(err, ProviderRequestError) and cap == "stt":
+        return ApiError(400, "BAD_AUDIO", f"{who} couldn't process the audio.", err.provider, capability=cap)
+    return ApiError(502, "PROVIDER_UNAVAILABLE", f"{who} ({job}) is unavailable right now.",
+                    err.provider, capability=cap)

@@ -4,6 +4,8 @@ Why pydantic-settings: values are typed and validated at startup, so a typo
 like PROVIDER_TIMEOUT_S=abc fails immediately with a clear error instead of
 breaking a request later. Dev keys are SecretStr, so printing the settings
 object shows '**********' instead of the key.
+
+Model IDs live here, not in code: providers rename models often (TRD O6).
 """
 
 from functools import lru_cache
@@ -20,14 +22,38 @@ class Settings(BaseSettings):
         env_file=BACKEND_DIR / ".env", env_file_encoding="utf-8", extra="ignore"
     )
 
-    app_version: str = "0.1.0"
+    app_version: str = "0.2.0"
     log_level: str = "INFO"
 
     groq_base_url: str = "https://api.groq.com/openai/v1"
-    groq_stt_model: str = "whisper-large-v3-turbo"
     gemini_base_url: str = "https://generativelanguage.googleapis.com/v1beta"
-    gemini_fast_model: str = ""
-    gemini_smart_model: str = ""
+
+    # Speech-to-text (Groq)
+    groq_stt_model: str = "whisper-large-v3-turbo"
+
+    # Live interviewer (week 2 decision): Groq gpt-oss-120b, reasoning LOW,
+    # with Gemini Flash-Lite as automatic fallback. Measured ~0.5-0.8 s vs
+    # Gemini's 0.7-3.7 s on the free tier.
+    # User setting "Interviewer: Thorough / Fast" picks one of these (default Thorough).
+    live_llm_model: str = "openai/gpt-oss-120b"  # Thorough
+    live_llm_reasoning_effort: str = "low"
+    live_llm_model_fast: str = "qwen/qwen3.8-27b"  # Fast
+    live_llm_fast_reasoning_effort: str = "none"
+    # "Deep" (owner request, week 2): same Groq model, thinking hard. ~2-5 s per reply.
+    live_llm_deep_reasoning_effort: str = "high"
+    live_llm_deep_timeout_s: float = 20.0
+    # "Deep Gemini": big Google model, thinking high. Often overloaded on free keys
+    # (0/10 successes in a week-2 test), so its backup is Groq Thorough, not another Gemini.
+    live_llm_deep_gemini_model: str = "gemini-3.8-flash"
+    live_llm_deep_gemini_thinking_level: str = "high"
+    live_llm_deep_gemini_timeout_s: float = 30.0
+    live_llm_timeout_s: float = 3.0  # give up on the primary fast, use the fallback
+    live_llm_fallback_model: str = "gemini-3.5-flash-lite"
+    live_llm_fallback_thinking_level: str = "minimal"
+    live_llm_fallback_timeout_s: float = 6.0
+
+    # Report (decided in week 3)
+    report_llm_model: str = ""
 
     provider_timeout_s: float = 8.0
     max_audio_bytes: int = 10 * 1024 * 1024

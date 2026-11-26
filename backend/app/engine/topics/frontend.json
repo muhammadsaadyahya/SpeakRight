@@ -1,0 +1,22 @@
+[
+  {"id": "html_css_basics", "title": "HTML and CSS basics", "hint": "semantic tags, box model, specificity, units", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "js_fundamentals", "title": "JavaScript fundamentals", "hint": "let/const/var, closures, this, == vs ===", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "js_event_loop", "title": "The JavaScript event loop", "hint": "call stack, task and microtask queues, async/await", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "dom_events", "title": "DOM and events", "hint": "event bubbling, delegation, preventing default", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "rendering", "title": "How the browser renders a page", "hint": "DOM, CSSOM, layout, paint, reflow, what makes pages slow", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "css_layout", "title": "CSS layout", "hint": "flexbox vs grid, responsive design, media queries", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "react_basics", "title": "Components, props and state", "hint": "props vs state, lifting state up, controlled inputs", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "react_rendering", "title": "Component re-rendering", "hint": "why components re-render, memoization, keys in lists", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "hooks", "title": "Hooks and side effects", "hint": "useEffect dependencies, cleanup, custom hooks, stale closures", "type": "technical", "levels": ["junior", "mid"]},
+  {"id": "state_mgmt", "title": "State management", "hint": "local vs global state, props drilling, when to use a store", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "api_integration", "title": "Calling APIs from the frontend", "hint": "loading and error states, caching, race conditions, CORS", "type": "technical", "levels": ["junior", "mid"]},
+  {"id": "web_perf", "title": "Web performance", "hint": "Core Web Vitals, code splitting, lazy loading, image optimisation", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "accessibility", "title": "Accessibility", "hint": "semantic HTML, ARIA, keyboard navigation, contrast", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "web_security", "title": "Frontend security", "hint": "XSS, CSRF, storing tokens, content security policy", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "fe_testing", "title": "Testing frontend code", "hint": "unit vs component vs end-to-end tests, what to test", "type": "technical", "levels": ["junior", "mid"]},
+  {"id": "fe_architecture", "title": "Frontend architecture at scale", "hint": "folder structure, design systems, micro-frontends, shared components", "type": "technical", "levels": ["senior"]},
+  {"id": "ssr_csr", "title": "Server vs client rendering", "hint": "SSR, CSR, static generation, SEO, hydration", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "ui_bug", "title": "A tricky UI bug you fixed", "hint": "how you found it, tools used, the fix, how you prevented it", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "project_deep_dive", "title": "A frontend project you built", "hint": "your role, a design decision, trade-offs, measurable result", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "design_collab", "title": "Working with designers", "hint": "disagreeing on a design, feasibility, the outcome", "type": "behavioural", "levels": ["mid", "senior"]}
+]

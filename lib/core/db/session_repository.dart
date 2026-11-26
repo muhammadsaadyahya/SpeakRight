@@ -1,0 +1,134 @@
+import 'dart:convert';
+
+import 'package:sqflite/sqflite.dart';
+import 'package:uuid/uuid.dart';
+
+/// Saves interviews on the phone (TRD §9). Keys never go here.
+class SessionRepository {
+  SessionRepository(this._db, {int Function()? now})
+      : _now = now ?? (() => DateTime.now().millisecondsSinceEpoch);
+
+  final Database _db;
+  final int Function() _now;
+  static const _uuid = Uuid();
+
+  Future<String> createSession({
+    required String role,
+    required String level,
+    required int lengthMin,
+    required Map<String, dynamic> engineState,
+  }) async {
+    final id = _uuid.v4();
+    final t = _now();
+    await _db.insert('sessions', {
+      'id': id,
+      'created_at': t,
+      'updated_at': t,
+      'role': role,
+      'level': level,
+      'length_min': lengthMin,
+      'status': 'in_progress',
+      'engine_state': jsonEncode(engineState),
+      'prompt_version': engineState['prompt_version'],
+    });
+    return id;
+  }
+
+  String newId() => _uuid.v4();
+
+  Future<void> saveTurn({
+    required String id,
+    required String sessionId,
+    required int idx,
+    required String kind,
+    required String questionText,
+    String? questionType,
+    String? audioPath, // relative to the app documents folder
+    int? durationMs,
+    String? transcriptText,
+    List<dynamic>? words,
+    List<dynamic>? segments,
+    Map<String, dynamic>? timings,
+  }) async {
+    final t = _now();
+    await _db.insert('turns', {
+      'id': id,
+      'session_id': sessionId,
+      'created_at': t,
+      'updated_at': t,
+      'idx': idx,
+      'kind': kind,
+      'question_text': questionText,
+      'question_type': questionType,
+      'audio_path': audioPath,
+      'duration_ms': durationMs,
+      'transcript_text': transcriptText,
+      'words_json': words == null ? null : jsonEncode(words),
+      'segments_json': segments == null ? null : jsonEncode(segments),
+      'timings_json': timings == null ? null : jsonEncode(timings),
+    });
+  }
+
+  /// Turn latency = end of the user's answer → interviewer starts speaking.
+  Future<void> setTurnLatency(String turnId, int latencyMs) => _db.update(
+        'turns',
+        {'latency_ms': latencyMs, 'updated_at': _now()},
+        where: 'id = ?',
+        whereArgs: [turnId],
+      );
+
+  Future<void> updateSession(
+    String id, {
+    String? status,
+    Map<String, dynamic>? engineState,
+    bool ended = false,
+  }) async {
+    final t = _now();
+    await _db.update(
+      'sessions',
+      {
+        'updated_at': t,
+        if (status != null) 'status': status,
+        if (engineState != null) 'engine_state': jsonEncode(engineState),
+        if (ended) 'ended_at': t,
+      },
+      where: 'id = ?',
+      whereArgs: [id],
+    );
+  }
+
+  /// What the candidate was asked recently for this role (last [sessions] interviews),
+  /// so the next interview avoids it: topic ids from the saved engine state, and the
+  /// main questions (not follow-ups). Newest first.
+  Future<({List<String> topics, List<String> questions})> recentForRole(String role,
+      {int sessions = 3, int maxQuestions = 20}) async {
+    final rows = await _db.query('sessions',
+        columns: ['id', 'engine_state'],
+        where: 'role = ?',
+        whereArgs: [role],
+        orderBy: 'created_at DESC',
+        limit: sessions);
+    final topics = <String>[];
+    final questions = <String>[];
+    for (final r in rows) {
+      final raw = r['engine_state'] as String?;
+      if (raw != null) {
+        final used = (jsonDecode(raw) as Map)['topics_used'];
+        if (used is List) topics.addAll(used.whereType<String>());
+      }
+      final qs = await _db.query('turns',
+          columns: ['question_text'],
+          where: "session_id = ? AND kind = 'main'",
+          whereArgs: [r['id']],
+          orderBy: 'idx');
+      for (final q in qs) {
+        final text = q['question_text'] as String;
+        if (questions.length < maxQuestions) questions.add(text.length > 300 ? text.substring(0, 300) : text);
+      }
+    }
+    return (topics: topics.toSet().toList(), questions: questions);
+  }
+
+  Future<List<Map<String, Object?>>> turnsOf(String sessionId) =>
+      _db.query('turns', where: 'session_id = ?', whereArgs: [sessionId], orderBy: 'idx');
+}

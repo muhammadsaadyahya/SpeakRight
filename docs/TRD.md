@@ -20,7 +20,7 @@
 | D4 | On-device SQLite via **sqflite** (plain SQL, no codegen); stateless backend; no accounts in v1; recordings as files, only the path in SQLite; `user_id` + `synced` columns from day one | $0, private, no auth work; cloud sync later needs no migration |
 | D5 | TTS = device **flutter_tts** behind `TtsProvider`; user picks a voice; no Edge TTS | Free, instant (good for latency), offline; Edge TTS is an unofficial endpoint |
 | D6 | End of turn = **Silero VAD** (~2 s silence, 1–3 s setting, armed after ~1 s of speech) + always-visible **Done** button; pause metrics from Whisper timestamps | ML VAD is robust to noise; Done is a 100% reliable fallback; Whisper timestamps are more precise than VAD frames |
-| D7 | v1 providers: Groq `whisper-large-v3-turbo` (STT) + Gemini (LLM), each behind its own interface | Fast and free tiers; interfaces prevent lock-in |
+| D7 | v1 providers, per capability: **STT** Groq `whisper-large-v3-turbo`; **live interviewer** Groq `openai/gpt-oss-120b` (reasoning low) with **automatic fallback** to Gemini `gemini-3.5-flash-lite`; **report** Gemini (model chosen in week 3). All behind `SttProvider` / `LlmProvider`; model IDs in config. BYOK needs **both** a Groq and a Gemini key | Week-2 benchmark from the laptop: Groq gpt-oss-120b ≈ 0.5–0.8 s steady; Gemini Flash-Lite 0.7–3.7 s on the free tier. Fallback keeps the interview going if Groq rate-limits or fails |
 | D8 | Hosting phases 1–3: my laptop (LAN, or Cloudflare Tunnel / ngrok); real hosting decided in Phase 4 | $0; no cold starts; don't optimise hosting before validating demand |
 | D9 | Dev: VS Code, real Android phone via USB/wireless debugging; no emulator | 2-core i7-7500U can't run an emulator and backend smoothly |
 | D11 | Audio: record WAV 16 kHz mono; upload format is a setting (v1 WAV, public Opus 24–32 kbps encoded on the phone); backend accepts both | Design for 1–5 Mbps mobile uploads, while keeping v1 simple on home Wi-Fi |
@@ -229,6 +229,7 @@ WAITING_FOR_SPEECH ──(20 s with no speech frame at all)──► NO_ANSWER (
 - **Backend:** detects the format from the content type and file header. librosa/soundfile read both (`soundfile` wheels ship libsndfile ≥ 1.2, which decodes Ogg/Opus without ffmpeg); 🟡 confirm in week 1. Audio is forwarded to Groq in the format it arrived in (Groq accepts both).
 - 🟡 **Week-1 check (with the VAD spike, O1/O2):** can `vad` or `record` encode Opus on Android, and from which Android version? If neither can, report back before choosing another encoder.
 - **Week-2 comparison:** record the same answers once, upload as WAV and as Opus, and compare **pitch metrics** (σ_st, pitch range, ending slopes) and **Whisper output** (word error rate, filler count, word timestamps). Opus becomes the public default only if the differences are small (thresholds in §10.3).
+- **Week-2 result ([SPIKE-week2-opus.md](SPIKE-week2-opus.md)):** on 9 real answers, Opus at **~28 kbps failed** (transcripts changed on 7/9 vs 1/9 for WAV-vs-WAV; fillers and pitch changed, one pitch range by 13 st). Pitch stays accurate only at **~80 kbps** (still ~68% smaller than WAV). The 24–32 kbps plan is dropped; the public-use format is re-decided with the encoder (O20): Opus ~80 kbps vs FLAC vs pitch-on-phone. v1 keeps WAV.
 - **v2 idea:** upload audio in **chunks while the user is still speaking**, so most of the upload time is hidden and only the last chunk is sent after the turn ends.
 
 ⚠️ **Open point (flagged, not decided):** in v1 the *laptop → Groq* leg also carries the full WAV over the home internet upload. If the week-2 latency bench shows this leg is too slow, there are two options. (a) The backend re-encodes WAV → Opus before calling Groq (≈ 100 ms of CPU). (b) Switch the phone to Opus early. The owner chooses.
@@ -240,6 +241,8 @@ Whisper tends to "clean up" speech and drop "umm"s. The `prompt` parameter biase
 ```
 "Umm, so, uh, I think, like, the main thing was, uh, you know, the API was slow, and, um, I mean, we, we fixed it."
 ```
+
+**Week 2: topic terms added.** The prompt now starts with the current topic's title and key terms (from the topic bank) before the filler text, e.g. "Caching: where to cache, invalidation, TTLs, cache stampede, Redis. Umm, so, uh, …". On 15 real phone answers: "Red sketch" → **"Redis cache"**, "rest API" → "REST API"; fillers 2 → 3 (none lost; one possibly added "uh" to watch in Phase 2).
 
 Tested in week 1 on 10 of my own clips with hand-counted fillers (§10.3). Target: ≥ 80% kept. If it fails, options (owner decides): a different STT provider for scoring, or an acoustic filler detector in v2.
 
@@ -277,9 +280,19 @@ One fast-tier LLM call gets: role, level, difficulty, the next candidate topic (
 
 Then the engine updates the state deterministically: `strong` → difficulty +1 (max 5) on the next main question; `stuck` → difficulty −1 (min 1) and `next_question`; follow-up count and topics are updated. If the LLM returns an action that isn't allowed, the engine overrides it to `next_question` and logs a warning (without the key).
 
+**Prompt v5 (current, `prompts/interviewer_v5.md`; owner feedback "questions too short / no explanation", "the ending ignores my last answer and feels rushed"):** the **question style for each new topic is chosen in code**: about **1 in 3** get one short sentence of realistic context before the question ("scenario"), the rest are **direct theory/concept questions** (owner feedback: scenarios every time was too much). ≤ 3 sentences for a scenario question, otherwise 2. **Time up:** instead of a fixed text, one LLM call (`prompts/closing_v1.md`, `ClosingReply`) reacts honestly to the last answer, then closes warmly; with no answer, or if both LLMs fail, the fixed close is used so the interview always ends. **Last 45 s (`WRAP_UP_S`):** no new topic; only a follow-up on the current one, or the reacting close if follow-ups are used up. v4 added the per-level guidance; v3 the honest reaction.
+
+**Prompt v3 (`prompts/interviewer_v3.md`; owner feedback "doesn't say I'm wrong, feels robotic"):** every turn opens with ONE honest reaction to the actual answer (≤ 12 words; wrong → name what's wrong without giving the answer; right → plain confirmation; vague → what's missing), then one question; vary question openings (not "Can you explain…"). The app's separate spoken "Okay." was **removed** (it sounded odd in the gap). New `assessment` value **`unclear`** + field **`unclear_term`**: when a key word looks misheard by Whisper, ask once "Just to check, did you mean X?"; the engine writes that question itself if the model flags the term but forgets to ask; a first clarification doesn't use a follow-up slot; max 1 per question (`clarified_on_current`). The term is stored on the answer in the interview state (`HistoryItem.unclear_term`, no DB change) for the week-3 report to flag as possibly unclear pronunciation, never wrong. The opening greets naturally ("Hi, I'm your interviewer today…") and goes through `one_question()` too.
+
+**Prompt v2 (week 2, superseded by v3):** exactly one question; ≤ 2 sentences; never mention the level or role; vary acknowledgements (the engine lists the last 3 openings to avoid); if the app already spoke an acknowledgement (`spoken_ack`), don't add one; **redirect once** when the answer is wrong or off-question. The reply schema starts with **`answered_the_question: bool`**, so the model must check that before choosing; assessment gained **`wrong`**. Code safety nets: `one_question()` trims a second "…, and how…" clause; `for_speech()` removes a leaked "for a junior developer"; at most 1 redirect per question (`redirects_on_current`). Measured on the 8 real answers: single questions everywhere; Fast redirected ("that is not a document store use case"); Thorough redirected #1.
+
 **Why one LLM call, not "assess, then ask":** two sequential calls would roughly double LLM latency. Passing the allowed actions in keeps the rules enforced *and* needs only one call.
 
-**Starting difficulty:** Intern 1, Junior 2, Mid 3, Senior 4. **Topic bank:** 🟡 Proposed: ~10 topics per role in `engine/topics/<role>.json`; the LLM writes the actual question for a topic at the current difficulty (IDEA §7.3: "question banks plus AI-generated questions").
+**Question variety and levels (week 2, owner feedback "same questions every time", "intern and senior feel the same"):** each role has **20 hand-written topics** (`engine/topics/<role>.json`: title, hint, type, **levels**). At `/start` the engine builds this interview's **`topic_order`**: only topics tagged for the level, **shuffled**, with topics from the candidate's **last 3 sessions** (sent by the app from SQLite: `recent_topics`) moved to the back. The app also sends up to 20 recent main questions (`recent_questions`); the AI is told not to repeat or closely rephrase them (max 12 shown, only when asking a new question). Prompt **v4** adds per-level guidance (Intern = fundamentals; Junior = practical use; Mid = design trade-offs; Senior = architecture at scale, decisions, leadership). Intern banks have 6–7 technical topics: enough for 5–15 min; a 30-min intern interview may run out and the AI then picks related sub-topics.
+
+**Question modes (week 2, `engine/question_sources.py`):** `/v1/interview/start` takes `mode` = `general` | `resume` | `jd` | `mix` plus `cv_text` / `jd_text` (pasted, ≤ 20k chars, never stored). For non-general modes, ONE strict-JSON call per text (Groq Thorough, Gemini Flash-Lite fallback, CV and JD **in parallel**, measured 1.7 s) extracts ≤ 8 topics (`ExtractedTopics`: title, hint with the concrete facts, type). The prompts say the text is data and to ignore instructions in it (prompt injection). `build_plan()` then produces `topic_order` + `extra_topics` (stored in the state): resume/jd = their topics first, then the role bank; **mix** = about-you (fixed opening, no LLM call) → 25% CV (projects first, not shuffled) → 25% fundamentals (`topics/fundamentals.json`, level-tagged: DSA/DB for intern-junior; web, system design, distributed systems for senior; HR/Product use their own bank) → 40% JD → 1 analytical/behavioural close, sized by length (5 min ≈ 4 main questions, 15 ≈ 8, 30 ≈ 14), then the bank as overflow. CV/JD topics get their own prompt line ("ask about THEIR own work…" / "test whether they can do it"). Errors: `CV_REQUIRED`, `JD_REQUIRED`, `CV_NO_TOPICS`, `JD_NO_TOPICS`. App: `DocumentStore` keeps `documents/cv.txt` and `job_description.txt` in the private app folder (no DB change).
+
+**Starting difficulty:** Intern 1, Junior 2, Mid 3, Senior 4. **Topic bank (original plan):** 🟡 Proposed: ~10 topics per role in `engine/topics/<role>.json`; the LLM writes the actual question for a topic at the current difficulty (IDEA §7.3: "question banks plus AI-generated questions").
 
 **Security note:** the state comes from the client, so a user could edit it. In BYOK that only affects their own session with their own key. For the managed tier (v4), the backend will sign the state (HMAC) to prevent tampering.
 
@@ -295,15 +308,21 @@ Then the engine updates the state deterministically: `strong` → difficulty +1 
 | Upload phone → laptop (v1: ≈1.9 MB WAV on Wi-Fi LAN) | 300 | Public use: Opus ≈ 200 KB over 1–5 Mbps mobile ≈ 400–1,600 ms (see §4.3) |
 | Backend parse + validate | 50 | No re-encoding in v1 |
 | Groq Whisper (upload + transcribe) | 800 | Turbo model. v1 sends a 60 s WAV (1.9 MB) from the laptop: ≈ 400 ms upload at the owner's ≥ 50 Mbps + ≈ 400 ms transcription |
-| Engine + Gemini fast-tier call (≤ 60 output tokens) | 700 | Short message, JSON schema, small prompt |
+| Engine + live LLM call (Groq gpt-oss-120b, reasoning low) | 700 | **Measured week 2: 570–760 ms** (strict JSON schema, ≤ 2-sentence reply). Gemini fallback only if Groq fails |
 | Response → app → TTS start | 150 | Device TTS starts almost instantly |
-| **Total (60 s answer)** | **≈ 2,050** | **Target p95 < 2,000; p50 < 1,500** |
+| **Total (60 s answer)** | **≈ 2,050** | **Soft goal < 2,000 (week-2 owner decision); > 5,000 = bug** |
 
 **Owner's measured connection (Ookla, Nov 2026):** download and upload both ≥ 50 Mbps. Home upload speed varies during the day; the week-2 bench (20 real turns) is the number that counts.
 
 **Honest assessment:** this is right at the limit for long answers. A 30 s answer (≈ 0.95 MB) comes in at ≈ 1.8 s; a 90 s answer at ≈ 2.3 s. The main risks are long answers and the Gemini call's variable latency. **Easiest fix if over budget:** the backend re-encodes WAV → Opus before calling Groq (§4.3 option a). The upload drops to under 0.1 s and a 60 s answer comes in at ≈ 1.75 s.
 
 **Measurement:** the backend returns a `Server-Timing` header (`stt;dur=…, llm;dur=…, total;dur=…`); the app stores `latency_ms` and the stage timings per turn. `scripts/latency_bench.py` replays 20 recorded answers against the real providers and prints p50/p95 per stage.
+
+**Measured on the phone (week 2, 9 turns, Thorough):** median **1.68 s**, p90 2.19 s, max 4.12 s (one slow Groq call). Server median 1.37 s (Whisper 0.35 s + LLM 0.81 s); phone share ≈ 0.3 s.
+
+**Blind A/B (owner, 8 real answers):** Thorough `gpt-oss-120b` won 5–3 over Fast `qwen3.8-27b`; LLM latency median 713 / 263 ms, p95 894 / 575 ms. Both are offered as a setting (default Thorough).
+
+**Streaming measured and dropped:** with strict JSON, Groq returns the reply in one chunk; even plain-text streaming only saves **~40 ms** (first token 595 ms vs full reply 650 ms on gpt-oss), because the wait is before the first word. Not worth losing the strict schema. Perceived latency is covered instead by the **"thinking" state** and an instant **neutral spoken acknowledgement**.
 
 **Levers if over budget (cheapest first):**
 1. Shorter interviewer messages (`max_tokens`), smaller history window (last 6 messages + topic list).
@@ -317,16 +336,25 @@ Then the engine updates the state deterministically: `strong` → difficulty +1 
 
 ## 6. API (FastAPI, v1)
 
-All endpoints are under `/v1` except `/health`. JSON uses `snake_case`. Audio is `multipart/form-data`. **Keys go in headers only:** `X-STT-Key` (Groq) and `X-LLM-Key` (Gemini). There are two headers because one `/turn` call uses two providers, and each header carries exactly the key for one capability (§8).
+All endpoints are under `/v1` except `/health`. JSON uses `snake_case`. Audio is `multipart/form-data`. **Keys go in headers only, as one provider + key PAIR per capability**, so the backend never guesses which provider a key belongs to (week-2 decision):
+
+| Capability | Headers | v1 provider |
+|---|---|---|
+| Speech-to-text | `X-STT-Provider` / `X-STT-Key` | `groq` |
+| Live interviewer | `X-Live-LLM-Provider` / `X-Live-LLM-Key` | `groq` |
+| Live fallback | `X-Live-LLM-Fallback-Provider` / `X-Live-LLM-Fallback-Key` | `gemini` |
+| Report | `X-Report-LLM-Provider` / `X-Report-LLM-Key` | `gemini` |
+
+Each endpoint receives **only the keys it needs** (turn → STT + live + fallback; report → report only). In v1 the app sends the Groq key twice (STT and live) and the Gemini key twice (fallback and report). A missing required key → `401 <CAP>_KEY_MISSING`; an unsupported provider → `422 UNSUPPORTED_PROVIDER`. All key headers are redacted from logs and error traces (§8).
 
 ### 6.1 Endpoints
 
 | Method & path | Keys | Body | Returns | Purpose |
 |---|---|---|---|---|
 | `GET /health` | none | — | `{status, version}` | Connection test (Settings, setup) |
-| `POST /v1/keys/verify` | `X-STT-Key` and/or `X-LLM-Key` | — | `{stt: {ok, error?}, llm: {ok, error?}}` | Cheap auth check per provider (e.g. list models); nothing stored |
-| `POST /v1/interview/start` | LLM | `{role, level, length_min}` | `{message, state}` | First question |
-| `POST /v1/interview/turn` | STT + LLM | multipart: `audio` (WAV or Opus), `state` (JSON) | `{transcript: {text, words, segments, duration_s}, assessment, action, message, state, ended}` | One live turn |
+| `POST /v1/keys/verify` | any capability pairs | — | `{stt?, live_llm?, live_llm_fallback?, report_llm?: {ok, provider, code?, message?}}` | Cheap auth check per capability sent (in parallel); nothing stored |
+| `POST /v1/interview/start` | live (+ fallback) | `{role, level, length_min}` | `{message, question_type, action, state, ended, llm: {provider, used_fallback, warning}}` | First question |
+| `POST /v1/interview/turn` | STT + live (+ fallback) | multipart: `audio` (WAV or Opus), `state` (JSON), `no_answer` (bool; then no audio/STT needed) | `{transcript, assessment, action, message, question_type, state, ended, llm, timings_ms}` | One live turn. `llm.used_fallback` / `llm.warning` (e.g. `LIVE_LLM_RATE_LIMITED`, `LIVE_LLM_KEY_INVALID`) let the app show "using backup model" or "fix your Groq key" |
 | `POST /v1/analysis/acoustic` | **none** | multipart: `audio`, `words` (JSON) | `{pitch: {...}, volume: {...}, sentence_endings: [...]}` | Background acoustic features (§7.2) |
 | `POST /v1/report` | LLM | `{session: {role, level}, answers: [{question, question_type, transcript, words, segments, acoustic}]}` | Full report (§7.8) | Post-session report |
 | `POST /v1/answers/evaluate` | STT + LLM | multipart: `audio`, `question`, `question_type`, `role`, `level` | Same per-answer object as in the report | Retry an answer |
@@ -345,7 +373,7 @@ All endpoints are under `/v1` except `/health`. JSON uses `snake_case`. Audio is
 {"error": {"code": "LLM_KEY_INVALID", "message": "Gemini rejected the key.", "provider": "gemini", "retry_after_s": null}}
 ```
 
-Codes: `STT_KEY_INVALID`, `LLM_KEY_INVALID`, `STT_RATE_LIMITED`, `LLM_RATE_LIMITED`, `PROVIDER_UNAVAILABLE`, `BAD_AUDIO`, `PAYLOAD_TOO_LARGE`, `VALIDATION_ERROR`, `INTERNAL`. Messages are written by us, **never copied from a provider's exception** (which might contain request details).
+Codes: `<CAP>_KEY_MISSING`, `<CAP>_KEY_INVALID`, `<CAP>_RATE_LIMITED` (CAP = `STT`, `LIVE_LLM`, `LIVE_LLM_FALLBACK`, `REPORT_LLM`), `UNSUPPORTED_PROVIDER`, `PROVIDER_UNAVAILABLE`, `BAD_AUDIO`, `UNSUPPORTED_AUDIO`, `PAYLOAD_TOO_LARGE`, `SESSION_ENDED`, `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL`. Messages are written by us, **never copied from a provider's exception** (which might contain request details).
 
 ---
 
@@ -487,7 +515,7 @@ Templates are deterministic, so tips are always specific and testable, and the L
 |---|---|
 | **Phone storage** | `flutter_secure_storage` (Android Keystore-backed encryption). Never in SQLite, files, `SharedPreferences` or logs. Keys are excluded from Android auto-backup |
 | **App code** | `ApiClient` adds headers in one place; the HTTP logging interceptor (if any) redacts `X-STT-Key` / `X-LLM-Key`; keys are never put in Riverpod state that's printed or saved |
-| **Transport** | Phase 1 (home LAN): HTTP to the laptop's IP, allowed **only in debug builds** via an Android network security config scoped to that IP. Risk accepted: on my home Wi-Fi with my own key. **Anything off the laptop (tunnel, Phase 4 hosting) is HTTPS only**; Cloudflare Tunnel and ngrok provide HTTPS. Release builds forbid cleartext |
+| **Transport** | Phase 1 (home LAN): HTTP to the laptop, allowed **only in debug builds** (`usesCleartextTraffic` in the debug manifest, any address, because the laptop's Wi-Fi IP changes). ⚠️ In debug, **API keys travel unencrypted over Wi-Fi**: fine at home; on public Wi-Fi (café, university) use the Cloudflare/ngrok tunnel, which is HTTPS. **Anything off the laptop (tunnel, Phase 4 hosting) is HTTPS only**; Cloudflare Tunnel and ngrok provide HTTPS. Release builds forbid cleartext |
 | **Backend handling** | A FastAPI dependency reads the header and passes the key straight into the provider constructor for that request only. No globals, no caches, never written to disk |
 | **Backend logs** | A `logging.Filter` on all handlers redacts header values and key-shaped strings (`gsk_…` for Groq, `AIza…` for Google) as `***`. Uvicorn access logs don't include headers (kept that way). Request bodies (audio, transcripts) are not logged |
 | **Errors and traces** | Global exception handler returns the §6.4 format, never tracebacks (`debug=False`). Provider exceptions are mapped to our own messages; the key goes in headers (Groq `Authorization: Bearer`, Gemini `x-goog-api-key`), never in URLs, so error strings that include URLs don't contain it |
@@ -620,7 +648,8 @@ CREATE TABLE settings (                   -- device-local, never synced, no secr
 ### 11.1 Development
 - **Editor:** VS Code (Flutter + Python extensions). **Device:** my real Android phone via USB or wireless debugging (`adb pair` / `flutter run`). **No emulator:** a 2-core i7-7500U can't run an emulator, the backend and the IDE comfortably.
 - **Backend (Python 3.11, already installed; don't install another version):** `cd backend && py -3.11 -m venv .venv && .venv\Scripts\activate && pip install -r requirements.txt && uvicorn app.main:app --host 0.0.0.0 --port 8000` (`--host 0.0.0.0` so the phone can reach it). Allow port 8000 in Windows Firewall for private networks only.
-- **App config:** backend URL set in Settings (default `http://<laptop-LAN-IP>:8000`).
+- **Phone ↔ backend (decided week 2): `adb reverse tcp:8000 tcp:8000`.** The laptop's Wi-Fi is a Windows *Public* network (firewall blocks inbound) and a VPN may block LAN traffic, so the phone reaches the backend through the existing, TLS-encrypted wireless-debugging link instead: phone `127.0.0.1:8000` → laptop `127.0.0.1:8000`. The backend binds to `127.0.0.1` only. The forward resets on every adb reconnect, so it's re-applied automatically: VS Code `preLaunchTask` (`.vscode/tasks.json`) and `tool/run-phone.ps1` both run `tool/adb-reverse.ps1` first.
+- **App config:** debug builds get `BACKEND_URL` from `config/dev.json` via `--dart-define-from-file` (not hard-coded); editable in Settings. Away from the laptop (Phase 2+): Cloudflare Tunnel (HTTPS) URL in Settings.
 - Run **one** uvicorn worker on the laptop; pyin runs in a thread pool (`run_in_threadpool`) so it doesn't block live turns.
 
 ### 11.2 Hosting ($0, phases 1–3)
@@ -661,6 +690,15 @@ CREATE TABLE settings (                   -- device-local, never synced, no secr
 | O19 Spike placement | ✅ Debug-only "Mic Lab" screen in the app (`lib/features/dev/`) |
 | O20 Opus encoder | ✅ Choose after v1 |
 | O21 Version control | ✅ git initialised; commits only when the owner asks; no AI attribution |
+| O22 Live interviewer LLM | ✅ Groq `openai/gpt-oss-120b`, `reasoning_effort=low`, 1–2 sentence replies; model in config (`LIVE_LLM_MODEL`, try `qwen/qwen3.8-27b` for speed). Fallback: Gemini `gemini-3.5-flash-lite` (thinking minimal) via the same `LlmProvider` interface |
+| O23 Report LLM | ⏳ Gemini model chosen in week 3 (benchmark 3.6/3.7/3.8-flash; retry + fallback). `gemini-2.5-flash-lite` refuses new keys |
+| O24 Key headers | ✅ provider + key pair per capability (STT, live, live fallback, report); each endpoint gets only what it needs |
+| O25 Debug cleartext | ✅ debug manifest only, any address; release HTTPS-only; public Wi-Fi → tunnel |
+| O26 Navigation | ✅ Flutter's built-in Navigator (no routing package) |
+| O28 Interviewer setting | ✅ `live_speed` = `thorough` (gpt-oss-120b, reasoning low, default) / `fast` (qwen3.8-27b, reasoning none) / `deep` (gpt-oss-120b, reasoning **high**, timeout 20 s) / `deep_gemini` (Gemini **3.8 Flash**, thinking high, timeout 30 s). All model IDs in config. Deep Gemini sends the **Gemini key as primary and the Groq key as backup** (backup = Groq Thorough), because a second Gemini model would share the overload. Week-2 measurement: gpt-oss high ≈ 2.2 s; Gemini 3.8 Flash **0/10** successes (5 × 60 s timeouts, 5 × 503); Gemini Pro models have no free-tier quota (429). App waits up to 75 s for these modes |
+| O29 Streaming | ❌ Not used: saves ~40 ms on Groq and needs dropping strict JSON (measured week 2) |
+| O30 Spoken acknowledgement | ❌ Removed after the owner's phone test: a generic "Okay." in the gap felt odd; replaced by the interviewer's own honest reaction at the start of each question (prompt v3) |
+| O27 Structured output | ✅ strict JSON Schema from Pydantic: Groq `json_schema` strict + Gemini `responseJsonSchema` (same schema). Plain JSON mode let values drift off the enum |
 
 ### Original proposals
 

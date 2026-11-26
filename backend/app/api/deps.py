@@ -1,18 +1,52 @@
 """Shared FastAPI dependencies.
 
-Key headers (TRD §6, §8): X-STT-Key carries the Groq key, X-LLM-Key the
-Gemini key. Each dependency registers the key for log redaction as soon as
-it's read, and hands it straight to a provider for this request only.
+Key headers (TRD §6, §8): one PAIR per capability, so the backend never
+guesses which provider a key belongs to:
+
+    X-STT-Provider               / X-STT-Key                (v1: groq)
+    X-Live-LLM-Provider          / X-Live-LLM-Key           (v1: groq)
+    X-Live-LLM-Fallback-Provider / X-Live-LLM-Fallback-Key  (v1: gemini)
+    X-Report-LLM-Provider        / X-Report-LLM-Key         (v1: gemini)
+
+Each endpoint asks only for the capabilities it uses (transcribe → STT only,
+report → report only). Every key is registered for log redaction the moment
+it's read, and handed straight to a provider for this request only.
 """
 
 from __future__ import annotations
 
-from typing import Annotated
+from dataclasses import dataclass
 
 import httpx
-from fastapi import Header, Request
+from fastapi import Request
 
+from app.core.errors import ApiError, Capability, error_code
 from app.core.redaction import register_secret
+
+# Which providers we support for each job in v1.
+SUPPORTED: dict[Capability, set[str]] = {
+    "stt": {"groq"},
+    "live_llm": {"groq", "gemini"},  # gemini when the user picks "Deep Gemini"
+    "live_llm_fallback": {"gemini", "groq"},
+    "report_llm": {"gemini"},
+}
+
+_HEADER_PREFIX: dict[Capability, str] = {
+    "stt": "X-STT",
+    "live_llm": "X-Live-LLM",
+    "live_llm_fallback": "X-Live-LLM-Fallback",
+    "report_llm": "X-Report-LLM",
+}
+
+
+@dataclass(frozen=True)
+class Creds:
+    capability: Capability
+    provider: str
+    key: str
+
+    def __repr__(self) -> str:  # never print the key, even by accident
+        return f"Creds({self.capability}, {self.provider}, key=***)"
 
 
 async def get_http_client(request: Request) -> httpx.AsyncClient:
@@ -20,22 +54,28 @@ async def get_http_client(request: Request) -> httpx.AsyncClient:
     return request.app.state.http
 
 
-def _clean(value: str | None) -> str | None:
-    if value is None:
+def read_creds(request: Request, capability: Capability, required: bool) -> Creds | None:
+    prefix = _HEADER_PREFIX[capability]
+    raw_key = request.headers.get(f"{prefix}-Key")
+    register_secret(raw_key)  # before any validation can log anything
+    key = (raw_key or "").strip()
+    provider = (request.headers.get(f"{prefix}-Provider") or "").strip().lower()
+    if not key:
+        if required:
+            raise ApiError(401, error_code(capability, "KEY_MISSING"),
+                           f"Missing {prefix}-Key header.", capability=capability)
         return None
-    value = value.strip()
-    return value or None
+    if provider not in SUPPORTED[capability]:
+        raise ApiError(422, "UNSUPPORTED_PROVIDER",
+                       f"{prefix}-Provider must be one of: {', '.join(sorted(SUPPORTED[capability]))}.",
+                       capability=capability)
+    return Creds(capability, provider, key)
 
 
-async def get_stt_key(
-    x_stt_key: Annotated[str | None, Header(alias="X-STT-Key")] = None,
-) -> str | None:
-    register_secret(x_stt_key)
-    return _clean(x_stt_key)
+def creds(capability: Capability, required: bool = True):
+    """Dependency factory: Depends(creds("stt"))."""
 
+    async def _dep(request: Request) -> Creds | None:
+        return read_creds(request, capability, required)
 
-async def get_llm_key(
-    x_llm_key: Annotated[str | None, Header(alias="X-LLM-Key")] = None,
-) -> str | None:
-    register_secret(x_llm_key)
-    return _clean(x_llm_key)
+    return _dep

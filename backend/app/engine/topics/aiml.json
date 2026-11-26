@@ -1,0 +1,22 @@
+[
+  {"id": "ml_basics", "title": "Supervised vs unsupervised learning", "hint": "examples, labels, classification vs regression", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "train_test", "title": "Train, validation and test sets", "hint": "why split, cross-validation, data leakage", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "bias_variance", "title": "Bias, variance and overfitting", "hint": "symptoms, regularisation, validation curves", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "metrics", "title": "Choosing evaluation metrics", "hint": "precision vs recall, F1, ROC-AUC, imbalanced data", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "feature_eng", "title": "Data preparation and features", "hint": "missing values, scaling, encoding, outliers", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "classic_models", "title": "Classic models", "hint": "linear regression, decision trees, random forests, when to use which", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "neural_nets", "title": "Neural network basics", "hint": "layers, activation functions, backpropagation, loss", "type": "technical", "levels": ["junior", "mid"]},
+  {"id": "training_issues", "title": "Training problems", "hint": "learning rate, vanishing gradients, debugging a model that won't learn", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "transformers", "title": "How transformers work", "hint": "attention, tokens, context window, why they replaced RNNs", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "embeddings", "title": "Embeddings and similarity search", "hint": "what an embedding is, cosine similarity, vector databases", "type": "technical", "levels": ["junior", "mid"]},
+  {"id": "rag", "title": "Retrieval-augmented generation", "hint": "chunking, retrieval quality, evaluating answers, failure cases", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "llm_eval", "title": "Evaluating and improving LLM output", "hint": "hallucinations, prompt design, test sets, guardrails", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "fine_tuning", "title": "Fine-tuning vs prompting", "hint": "when to fine-tune, LoRA, data needed, costs", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "deployment", "title": "Deploying a model", "hint": "latency, batching, monitoring, data drift", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "ml_system_design", "title": "ML system design", "hint": "design a recommendation or fraud system end to end: data, model, serving, feedback", "type": "technical", "levels": ["senior"]},
+  {"id": "responsible_ai", "title": "Bias and responsible AI", "hint": "biased data, fairness checks, explaining predictions", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "python_data", "title": "Python for data work", "hint": "pandas, NumPy vectorisation, handling large files", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "failed_experiment", "title": "An experiment that didn't work", "hint": "what you expected, what happened, what you learned", "type": "behavioural", "levels": ["junior", "mid", "senior"]},
+  {"id": "project_deep_dive", "title": "An ML or AI project you built", "hint": "problem, data, model choice, result in numbers", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "explain_to_business", "title": "Explaining a model to non-technical people", "hint": "how you explained results, trade-offs, the decision they made", "type": "behavioural", "levels": ["mid", "senior"]}
+]

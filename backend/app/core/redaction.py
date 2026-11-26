@@ -26,10 +26,13 @@ _request_secrets: ContextVar[set[str] | None] = ContextVar("request_secrets", de
 
 _PATTERNS = [
     re.compile(r"gsk_[A-Za-z0-9]{8,}"),  # Groq
-    re.compile(r"AIza[0-9A-Za-z_\-]{10,}"),  # Google API keys
+    re.compile(r"AIza[0-9A-Za-z_\-]{10,}"),  # Google API keys (old format)
+    # Any key-carrying header: X-STT-Key, X-Live-LLM-Key, X-Live-LLM-Fallback-Key,
+    # X-Report-LLM-Key, x-goog-api-key, Authorization. Also covers Google's newer
+    # key format (no fixed prefix) whenever it appears next to its header name.
     re.compile(
-        r"(?i)((?:x-stt-key|x-llm-key|x-goog-api-key|authorization)['\"]?\s*[:=,]\s*['\"]?)"
-        r"(?:bearer\s+)?[^\s'\",)]+"
+        r"(?i)((?:x-[a-z-]*key|authorization)['\"]?\s*[:=,]\s*['\"]?)"
+        r"(?:bearer\s+)?[^\s'\",)}]+"
     ),
 ]
 

@@ -58,7 +58,7 @@ Home ──► History (past reports)       Home ──► Settings
 - AC1: Two fields, "Groq API key" and "Gemini API key", masked by default with a show/hide toggle.
 - AC2: "Verify" sends each key to the backend's verify endpoint; within 5 s the app shows ✅ valid or ❌ with a human-readable reason (invalid key / rate-limited / backend unreachable).
 - AC3: Valid keys are saved in secure storage (`flutter_secure_storage`), **never** in SQLite, files or logs.
-- AC4: The user can't start an interview until both keys are valid.
+- AC4: The user can't start an interview until both keys are valid. Both are needed in v1: Groq runs transcription and the live interviewer; Gemini writes the report and is the interviewer's automatic backup.
 - AC5: If the backend is unreachable, the message tells the user to check the backend URL (Settings) and that the laptop is on the same Wi-Fi.
 
 **US-1.4** As a user, I want to delete my keys at any time, so that I stay in control.
@@ -74,6 +74,13 @@ Home ──► History (past reports)       Home ──► Settings
 - AC4: The last-used choices are preselected.
 - AC5: "Start" asks for microphone permission if it hasn't been granted; if it's denied, the app explains why it's needed and links to system settings.
 - AC6: If the backend is unreachable, show an error with "Retry" before the interview starts (never fail on the first turn).
+
+**US-2.2** As a candidate, I want to choose where the questions come from, so that I can practise for a specific job.
+- AC1: Four modes: **General** (our bank for role + level), **Resume deep dive** (my projects, technologies and numbers), **Job description** (the job's skills and responsibilities), **Real interview** ("Tell me about yourself" → ~25% CV → ~25% fundamentals → ~40% JD → an analytical or behavioural close).
+- AC2: Fundamentals depend on the level: Intern/Junior get more DSA and databases; Senior gets web architecture, system design and distributed systems. HR and Product use their own banks.
+- AC3: CV and job description are **pasted as text**, saved on the phone (private files) and reused until I change or delete them ("Delete my CV"). Start is disabled until the mode has what it needs.
+- AC4: They are sent to the backend only at interview start; one AI call per text turns them into topics (~2 s); they're never stored on the server.
+- AC5: CV questions refer to my own work ("You cut lookup time from 5 minutes to 20 seconds; how?"). The CV's project and technology names are also added to the Whisper prompt, so they're heard correctly.
 
 ### F3. Live interview (turn-based) — **the core**
 
@@ -92,8 +99,11 @@ Home ──► History (past reports)       Home ──► Settings
 - AC6: If the user hasn't **started speaking** 20 s after a question (no speech detected at all), the interviewer offers to repeat it or move on (no LLM call needed). This applies **only before the first speech**: once speech is detected the 20 s timer stops for that turn, and from then on only the end-of-turn rule (AC2–AC3), Done and the 3-min cap can end the turn.
 
 **US-3.3** As a candidate, I want the interviewer to respond quickly, so that the conversation doesn't feel broken.
-- AC1: **Turn latency** (from end of turn to the first TTS audio) is **p95 < 2 s** on home Wi-Fi with the laptop backend, measured over ≥ 20 turns.
-- AC2: During the wait, a "thinking…" indicator shows (as a real interviewer pauses).
+- AC1: **Turn latency** (end of answer → the interviewer starts speaking the real reply) is logged per turn, with p50/p95 shown in the session summary. **< 2 s is a soft goal; only turns over ~5 s count as bugs** (owner decision, week 2). Measured on the phone: median 1.68 s.
+- AC2: During the wait, a clear **"Interviewer is thinking…"** state with a slow pulse shows, so a gap never feels like a freeze.
+- AC2a: **Honest reaction first** (prompt v3, owner feedback "it doesn't say I'm wrong, feels robotic"): each interviewer turn opens with one short, natural reaction to what was actually said, then the question, spoken in one go with no gap: wrong → says so and names what's wrong ("Hmm, encryption isn't really how passwords are stored."), right → plain confirmation ("Right, 201 is the one for creation."), vague → what's missing. No gushing praise, no model answers. Questions vary their wording (not always "Can you explain…"). The earlier separate spoken "Okay." was removed: it felt odd in the gap.
+- AC2c: **Misheard words:** if a key word looks garbled by speech-to-text ("Red sketch" for "Redis cache"), the interviewer asks once, naturally: "Just to check, did you mean Redis cache?", instead of calling the answer wrong.
+- AC2b: Replies are **not streamed** into TTS: measured on Groq, streaming would save only ~40 ms and would require dropping the strict JSON schema (TRD §5).
 - AC3: Each turn's latency is saved locally so I can check it.
 
 **US-3.4** As a candidate, I want follow-up questions that react to my answer, so that I practise thinking on my feet, not memorised answers.
@@ -102,8 +112,11 @@ Home ──► History (past reports)       Home ──► Settings
 - AC3: If I'm **stuck** ("I don't know", very short answer, long silence), the interviewer moves on politely and difficulty goes down (−1, min 1).
 - AC4: At most **2 follow-ups** per main question; then it always moves to a new topic.
 - AC5: No main topic repeats within a session.
-- AC6: Interviewer messages are ≤ 2 sentences (feels natural and keeps latency low).
-- AC7: When the chosen length is reached, the interviewer finishes the current exchange and closes ("That's all from me, thank you…"); the session ends.
+- AC6: Interviewer messages are ≤ 2 sentences with **exactly one question** (no two-part questions), never mention the candidate's level or role, and vary their acknowledgements (owner feedback after the blind A/B test).
+- AC6a: If an answer is **wrong or doesn't answer the question**, the interviewer briefly points it out and **redirects once**, like a real interviewer; if it's missed again, it moves on.
+- AC7: When the chosen length is reached, the interviewer **reacts honestly to the last answer** (right, wrong or vague), then closes warmly ("…thank you for your time; your report will be ready in a moment"). In the **last 45 s** it doesn't start a new topic: it finishes the current one, so the ending never feels rushed.
+- AC7a: New topics mix question styles: mostly **direct theory/concept questions**, and about 1 in 3 with one short sentence of realistic context (a scenario) first.
+- AC7b (backlog, owner: "quality issues to fix later; first a working app"): occasional level mismatches (e.g. "imagine you were the lead" for a junior) and other wording quality, to tune in Phase 2.
 
 **US-3.5** As a candidate, I want to see what the app heard after each answer, so that I trust the transcript the report is built on.
 - AC1: After each turn, my answer's transcript (from Whisper, including fillers like "umm") appears under the question.
@@ -112,7 +125,7 @@ Home ──► History (past reports)       Home ──► Settings
 **US-3.6** As a candidate, I want to end early or survive a network problem, so that I don't lose my practice.
 - AC1: "End interview" (with confirmation) ends the session and goes to the report, using the answers so far (minimum 1 answer).
 - AC2: If a turn request fails (network, 5xx, timeout > 10 s), the app keeps my recording and shows "Couldn't reach the interviewer. Retry?". Retry resends the same audio, so I never have to repeat my answer.
-- AC3: If a provider rejects my key mid-session (401/403 or rate limit), the app pauses and says which key failed and why, with "Fix key" (→ Settings) and "Resume". The session state survives.
+- AC3: If Groq rate-limits or fails mid-interview, the backup interviewer (Gemini) answers that turn automatically and a small "Using backup interviewer" note shows; if the Groq key is invalid, the note says "Fix your Groq key in Settings". Only if both fail does the app pause with "Fix key" (→ Settings) and "Resume". The session state survives.
 - AC4: If the app is killed mid-session, the session appears in History as "Unfinished" with whatever answers were saved; the user can generate a report from them.
 
 ### F4. Report
@@ -138,6 +151,7 @@ For each answer, the report shows:
 - AC4b: **Fastest stretch:** for answers ≥ 20 s, the report shows the fastest 10-second window (wpm, start time and the words spoken), flagged if it's above 180 wpm, e.g. *"Fastest at 0:42–0:52: 205 wpm ('so basically we just added the index and then…')"*.
 - AC4c: **Articulation rate:** syllables per second counted only while actually talking (pauses excluded), shown next to wpm with a one-line meaning. A high articulation rate with few pauses is labelled "rushing"; normal articulation with low wpm is labelled "pausing a lot".
 - AC5: **Confidence** for that answer (0–100) with its top 2 contributing problems.
+- AC5a: **Possibly unclear words:** a term the interviewer had to clarify ("did you mean Redis cache?") is **not** marked wrong; the report flags it as possibly unclear pronunciation ("'Redis' may have been unclear. Tap to hear it.").
 - AC6: **Better version:** my answer rewritten using **only my own facts**, better structured. If I didn't give a fact, it shows a placeholder like `[add a number: how much faster?]` instead of inventing one.
 
 **US-4.4** As a candidate, I want my report saved, so that I can read it later without internet.
@@ -168,6 +182,7 @@ For each answer, the report shows:
 - AC2: **Interviewer voice:** a list of the device's English TTS voices with a "Preview" button; speech rate slider (0.8×–1.2×).
 - AC3: **End-of-turn silence:** 1.0–6.0 s in 0.5 s steps (recommended default 3.0 s).
 - AC3a: **Vibrate when it's my turn:** on/off (default on).
+- AC3b: **Interviewer:** Thorough (default; deeper follow-ups, ~0.7 s), Fast (~0.3 s), **Deep** (Groq gpt-oss-120b with high reasoning; ⚠️ responses can be very slow, ~2–20 s) or **Deep Gemini** (Gemini 3.8 Flash, thinking high; ⚠️ up to 30 s, and Google's free tier is often overloaded, in which case the Thorough interviewer answers instead). Thorough won 5–3 in the owner's blind A/B test. While a Deep mode thinks, the screen says it can take up to 30 s.
 - AC4: **Auto-delete recordings after:** 1, 3, 7 (default), 30 days, or Never.
 - AC5: **Delete all recordings now** (with confirmation).
 - AC6: **Backend URL** (default LAN address; editable for Cloudflare Tunnel / ngrok) with "Test connection".
@@ -187,7 +202,7 @@ For each answer, the report shows:
 
 | Area | Requirement |
 |---|---|
-| Latency | Turn latency p95 < 2 s (home Wi-Fi, warm laptop backend); report ≤ 30 s for a 15-min session |
+| Latency | Turn latency logged (p50/p95); < 2 s is a soft goal, > 5 s is a bug; report ≤ 30 s for a 15-min session |
 | Reliability | No lost answers: the audio stays on the phone until the turn succeeds; retries resend it |
 | Privacy/Security | Keys only in secure storage and request headers; backend never stores, logs or returns keys; no audio kept on the server |
 | Device | Android 8.0+ (minSdk 26 or higher if a package needs it); tested on my own phone |
@@ -198,7 +213,7 @@ For each answer, the report shows:
 
 ## 5. v1 "definition of done"
 1. Every AC in F1–F8 passes on my phone.
-2. 20-turn latency test: p95 < 2 s.
+2. Latency: p50/p95 logged over ≥ 20 phone turns; no turn over 5 s.
 3. Filler test (TRD §10): Whisper keeps ≥ 80% of the fillers in my 10 test clips.
 4. Key-leak test passes (TRD §10).
 5. README with setup steps, an architecture diagram and screenshots.
@@ -215,6 +230,17 @@ For each answer, the report shows:
 **Cut list if behind (in this order):** 30-min length → trailing-off metric → retry history (keep 1 instead of 3) → voice picker (use the default voice).
 
 ---
+
+## 6a. Feedback from real use (backlog, not v1 scope yet)
+
+| Date | From | Feedback | Where it fits |
+|---|---|---|---|
+| 2026-11-26 | Owner, first phone interview | At higher difficulty the interviewer should **put on pressure**: push back or get firmer when the candidate clearly doesn't know something | v3 interviewer personalities ("tough"); maybe a v1.x tweak to the prompt by difficulty |
+| 2026-11-26 | Owner | Same questions every interview; intern vs senior felt the same | ✅ Done (week 2): 20 level-tagged topics per role, shuffled per interview, recent topics last, recent questions avoided, per-level prompt guidance |
+| 2026-11-26 | Owner | Interviewer voice sounds robotic | Week 4: voice picker (phone's Google neural voices) with Preview + speed; Gemini TTS later as premium |
+| 2026-11-26 | Owner | UI colours / layout feel off | One design pass over all screens after the week-3 report |
+| 2026-11-26 | Owner | Question modes: General / Resume deep dive / JD-specific / Real-interview mix | ✅ Done (week 2, pulled forward from v2): see US-2.2 |
+| 2026-11-26 | Owner, first phone interview | The interview didn't open with the standard **"Tell me about yourself"** | Small engine change: optional fixed opening question before the first topic (owner to decide) |
 
 ## 7. v2–v4 (brief)
 

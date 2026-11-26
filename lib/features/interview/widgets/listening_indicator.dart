@@ -38,6 +38,11 @@ class _ListeningIndicatorState extends State<ListeningIndicator>
 
   void _sync() {
     if (widget.phase == MicPhase.listening) {
+      _pulse.duration = const Duration(milliseconds: 900);
+      _pulse.repeat(reverse: true);
+    } else if (widget.phase == MicPhase.thinking) {
+      // Slow, calm pulse: something is happening, so a gap never looks like a freeze.
+      _pulse.duration = const Duration(milliseconds: 1500);
       _pulse.repeat(reverse: true);
     } else {
       _pulse
@@ -58,7 +63,7 @@ class _ListeningIndicatorState extends State<ListeningIndicator>
     final (icon, color, label) = switch (widget.phase) {
       MicPhase.listening => (Icons.mic, scheme.primary, 'Listening… speak now'),
       MicPhase.interviewerSpeaking => (Icons.record_voice_over, scheme.outline, 'Interviewer speaking'),
-      MicPhase.thinking => (Icons.hourglass_top, scheme.tertiary, 'Thinking…'),
+      MicPhase.thinking => (Icons.psychology_alt, scheme.tertiary, 'Interviewer is thinking…'),
       MicPhase.idle => (Icons.mic_off, scheme.outline, 'Mic off'),
     };
     return Semantics(
@@ -77,7 +82,7 @@ class _ListeningIndicatorState extends State<ListeningIndicator>
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: color.withValues(alpha: 0.12 + 0.18 * t),
-                  boxShadow: widget.phase == MicPhase.listening
+                  boxShadow: widget.phase == MicPhase.listening || widget.phase == MicPhase.thinking
                       ? [
                           BoxShadow(
                             color: color.withValues(alpha: 0.35 * (1 - t)),

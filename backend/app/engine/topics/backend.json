@@ -1,0 +1,22 @@
+[
+  {"id": "http_basics", "title": "HTTP basics", "hint": "methods, status codes, headers, what happens in a request", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "rest_design", "title": "REST API design", "hint": "resources, HTTP methods, status codes, versioning, idempotency", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "sql_basics", "title": "SQL fundamentals", "hint": "joins, GROUP BY, primary and foreign keys, normalisation", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "db_indexing", "title": "Database indexing", "hint": "B-tree indexes, when an index helps or hurts, composite indexes, EXPLAIN", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "sql_vs_nosql", "title": "SQL vs NoSQL", "hint": "data model, consistency, scaling, choosing for a use case", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "transactions", "title": "Transactions and isolation", "hint": "ACID, isolation levels, dirty reads, lost updates", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "caching", "title": "Caching", "hint": "where to cache, invalidation, TTLs, cache stampede, Redis", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "auth", "title": "Authentication and authorization", "hint": "sessions vs tokens, JWT pitfalls, OAuth, password hashing", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "api_security", "title": "API security", "hint": "SQL injection, input validation, rate limiting, secrets handling", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "concurrency", "title": "Concurrency and race conditions", "hint": "locks, optimistic concurrency, async I/O, deadlocks", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "queues", "title": "Message queues and background jobs", "hint": "why async processing, retries, at-least-once delivery, idempotent consumers", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "scaling", "title": "Scaling a service", "hint": "horizontal vs vertical, load balancing, statelessness, bottlenecks", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "system_design", "title": "System design: a URL shortener or rate limiter", "hint": "requirements, data model, APIs, scaling, trade-offs", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "microservices", "title": "Monolith vs microservices", "hint": "when to split, service boundaries, distributed failures, data ownership", "type": "technical", "levels": ["senior"]},
+  {"id": "observability", "title": "Logging, metrics and tracing", "hint": "what to log, alerts, finding a slow endpoint", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "testing", "title": "Testing a backend", "hint": "unit vs integration tests, mocking, what to test first", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "git_workflow", "title": "Git and code review", "hint": "branches, merge conflicts, what you look for in a review", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "debugging_prod", "title": "Debugging a production issue", "hint": "logs, metrics, reproducing, root cause, what you changed after", "type": "behavioural", "levels": ["junior", "mid", "senior"]},
+  {"id": "project_deep_dive", "title": "A backend project you built", "hint": "architecture, your role, a hard decision, the result in numbers", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "tech_decision", "title": "A technical decision you had to defend", "hint": "options considered, trade-offs, how you convinced others, outcome", "type": "behavioural", "levels": ["mid", "senior"]}
+]

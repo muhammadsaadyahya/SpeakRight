@@ -24,7 +24,7 @@ def anyio_backend():
 @pytest.fixture
 def settings() -> Settings:
     # _env_file=None: tests never read the developer's real .env
-    return Settings(_env_file=None, gemini_fast_model="test-fast", gemini_smart_model="test-smart")
+    return Settings(_env_file=None)
 
 
 @pytest.fixture
@@ -56,3 +56,23 @@ def make_client(settings):
 
 def ok_handler(request: httpx.Request) -> httpx.Response:
     return httpx.Response(200, json={"data": [], "models": []})
+
+
+GROQ_KEY = "gsk_unitTestKey1234567890"
+GEMINI_KEY = "AIzaUnitTestKey1234567890"
+
+
+def key_headers(*caps: str, groq: str = GROQ_KEY, gemini: str = GEMINI_KEY) -> dict[str, str]:
+    """v1 header pairs: stt/live = groq, fallback/report = gemini."""
+    table = {
+        "stt": ("X-STT", "groq", groq),
+        "live_llm": ("X-Live-LLM", "groq", groq),
+        "live_llm_fallback": ("X-Live-LLM-Fallback", "gemini", gemini),
+        "report_llm": ("X-Report-LLM", "gemini", gemini),
+    }
+    out = {}
+    for cap in caps:
+        prefix, provider, key = table[cap]
+        out[f"{prefix}-Provider"] = provider
+        out[f"{prefix}-Key"] = key
+    return out

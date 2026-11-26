@@ -1,0 +1,22 @@
+[
+  {"id": "pm_role", "title": "What a product manager does", "hint": "the role, who you work with, how you measure success", "type": "technical", "levels": ["intern", "junior"]},
+  {"id": "favourite_product", "title": "A product you love and how you'd improve it", "hint": "users, problem it solves, one concrete improvement", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "user_research", "title": "Understanding users", "hint": "interviews, surveys, data, turning insights into decisions", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "prioritisation", "title": "Prioritising features", "hint": "frameworks like RICE, saying no, trade-offs", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "metrics", "title": "Defining success metrics", "hint": "north star, leading vs lagging, guardrail metrics", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "product_design", "title": "Designing a product for a user group", "hint": "pick users, pain points, solution, MVP", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "mvp_scope", "title": "Scoping an MVP", "hint": "what to cut, how you'd validate it, timeline", "type": "technical", "levels": ["junior", "mid"]},
+  {"id": "ab_testing", "title": "A/B testing", "hint": "hypothesis, sample size, reading results, pitfalls", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "metric_drop", "title": "Investigating a sudden metric drop", "hint": "structured diagnosis: data issue, segment, external cause", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "roadmap", "title": "Building a roadmap", "hint": "goals, dependencies, communicating changes", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "pricing", "title": "Pricing and monetisation", "hint": "free vs paid tiers, willingness to pay, experiments", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "strategy", "title": "Product strategy and competition", "hint": "market, positioning, where to play, how to win", "type": "technical", "levels": ["senior"]},
+  {"id": "estimation", "title": "A market-sizing estimate", "hint": "structure, assumptions, sanity checks", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "tech_for_pms", "title": "Technical understanding for PMs", "hint": "APIs, technical debt, working with engineering estimates", "type": "technical", "levels": ["junior", "mid"]},
+  {"id": "stakeholders", "title": "Managing stakeholders", "hint": "conflicting requests, alignment, communication", "type": "behavioural", "levels": ["junior", "mid", "senior"]},
+  {"id": "launch", "title": "A product or feature you launched", "hint": "problem, your role, result in numbers, what you'd change", "type": "behavioural", "levels": ["junior", "mid", "senior"]},
+  {"id": "engineering_tradeoff", "title": "Working with engineers on a trade-off", "hint": "scope vs time vs quality, how you decided", "type": "behavioural", "levels": ["junior", "mid", "senior"]},
+  {"id": "failed_feature", "title": "A feature that failed", "hint": "how you knew, what you learned, what you did next", "type": "behavioural", "levels": ["mid", "senior"]},
+  {"id": "team_alignment", "title": "Aligning a team on a vision", "hint": "disagreement, how you got buy-in, the outcome", "type": "behavioural", "levels": ["senior"]},
+  {"id": "project_deep_dive", "title": "A project you drove end to end", "hint": "goal, your decisions, obstacles, measurable result", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]}
+]

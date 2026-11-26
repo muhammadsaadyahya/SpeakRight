@@ -4,4 +4,10 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- DEBUG BUILDS ONLY (TRD §8, O25): allow plain HTTP to the laptop backend on
+         home Wi-Fi, at any address (the laptop's IP changes). Release builds keep
+         Android's default: HTTPS only. In debug, API keys travel unencrypted over
+         Wi-Fi: fine at home; on public Wi-Fi use the HTTPS tunnel instead. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

@@ -249,7 +249,7 @@ Full detail in `docs/TRD.md`.
 4. Storage: on-device SQLite (sqflite, plain SQL, no codegen); stateless backend; no accounts in v1; recordings as files with only the path in SQLite; `user_id` and `synced` columns from day one.
 5. TTS: device `flutter_tts` behind `TtsProvider`; the user picks a voice; Gemini TTS later as a premium "natural voice".
 6. VAD: Silero + an always-visible "Done" button; end of turn after ~2 s of silence (1–3 s setting), counted only after ~1 s of speech; pause metrics come from Whisper word timestamps. Week-1 spike on my real phone.
-7. Providers in v1: Groq `whisper-large-v3-turbo` + Gemini only, behind `SttProvider` / `LlmProvider` / `TtsProvider`; filler-heavy Whisper prompt.
+7. Providers in v1 (updated week 2): Groq `whisper-large-v3-turbo` for speech-to-text; **live interviewer on Groq `gpt-oss-120b`** (reasoning low) with **automatic Gemini Flash-Lite fallback**; **report on Gemini**. All behind `SttProvider` / `LlmProvider` / `TtsProvider`. **BYOK needs both a Groq and a Gemini key in v1.** Filler-heavy Whisper prompt.
 8. Hosting $0: laptop for phases 1–3 (same Wi-Fi, or Cloudflare Tunnel / ngrok); real hosting is decided in Phase 4.
 9. Dev: VS Code, real Android phone (USB or wireless debugging), no emulator (2-core i7-7500U laptop).
 10. State management: Riverpod.

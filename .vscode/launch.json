@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "SpeakRight (phone, dev)",
+      "type": "dart",
+      "request": "launch",
+      "program": "lib/main.dart",
+      "preLaunchTask": "adb reverse 8000",
+      "toolArgs": ["--dart-define-from-file=config/dev.json"]
+    }
+  ]
+}

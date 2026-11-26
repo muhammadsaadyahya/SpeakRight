@@ -1,0 +1,22 @@
+[
+  {"id": "big_o", "title": "Time and space complexity", "hint": "Big-O of common operations, comparing two approaches", "type": "technical", "levels": ["intern", "junior"], "category": "fundamentals"},
+  {"id": "arrays_strings", "title": "Arrays and strings", "hint": "two pointers, sliding window, reversing, duplicates", "type": "technical", "levels": ["intern", "junior"], "category": "fundamentals"},
+  {"id": "hash_maps", "title": "Hash maps and sets", "hint": "how hashing works, collisions, when a hash map beats a list", "type": "technical", "levels": ["intern", "junior", "mid"], "category": "fundamentals"},
+  {"id": "linked_stack_queue", "title": "Linked lists, stacks and queues", "hint": "when to use each, typical operations and their cost", "type": "technical", "levels": ["intern", "junior"], "category": "fundamentals"},
+  {"id": "recursion", "title": "Recursion", "hint": "base case, call stack, recursion vs iteration", "type": "technical", "levels": ["intern", "junior"], "category": "fundamentals"},
+  {"id": "sorting_searching", "title": "Sorting and binary search", "hint": "how quicksort or merge sort works, binary search conditions", "type": "technical", "levels": ["intern", "junior"], "category": "fundamentals"},
+  {"id": "trees_graphs", "title": "Trees and graphs", "hint": "BFS vs DFS, binary search trees, a real use case", "type": "technical", "levels": ["junior", "mid"], "category": "fundamentals"},
+  {"id": "db_joins_keys", "title": "Database joins and keys", "hint": "inner vs left join, primary and foreign keys, a query example", "type": "technical", "levels": ["intern", "junior"], "category": "fundamentals"},
+  {"id": "normalisation", "title": "Normalisation", "hint": "why normalise, 1NF to 3NF, when to denormalise", "type": "technical", "levels": ["intern", "junior", "mid"], "category": "fundamentals"},
+  {"id": "index_basics", "title": "How a database index works", "hint": "B-tree, why lookups get faster, the cost on writes", "type": "technical", "levels": ["intern", "junior", "mid"], "category": "fundamentals"},
+  {"id": "oop", "title": "Object-oriented principles", "hint": "encapsulation, inheritance vs composition, polymorphism", "type": "technical", "levels": ["intern", "junior"], "category": "fundamentals"},
+  {"id": "processes_threads", "title": "Processes and threads", "hint": "difference, shared memory, race conditions", "type": "technical", "levels": ["junior", "mid"], "category": "fundamentals"},
+  {"id": "networking", "title": "Networking basics", "hint": "TCP vs UDP, DNS, what happens when you open a URL", "type": "technical", "levels": ["junior", "mid", "senior"], "category": "fundamentals"},
+  {"id": "web_architecture", "title": "How a modern web app is built", "hint": "client, API, database, CDN, caching layers", "type": "technical", "levels": ["mid", "senior"], "category": "fundamentals"},
+  {"id": "system_design_basics", "title": "System design fundamentals", "hint": "load balancers, replication, sharding, queues", "type": "technical", "levels": ["mid", "senior"], "category": "fundamentals"},
+  {"id": "distributed_systems", "title": "Distributed systems", "hint": "CAP theorem, consistency models, failure handling", "type": "technical", "levels": ["senior"], "category": "fundamentals"},
+  {"id": "reliability", "title": "Reliability and availability", "hint": "SLAs, redundancy, graceful degradation, incident response", "type": "technical", "levels": ["senior"], "category": "fundamentals"},
+  {"id": "estimation", "title": "An estimation problem", "hint": "e.g. how much storage a photo app needs per year; structure, assumptions, sanity check", "type": "technical", "levels": ["intern", "junior", "mid", "senior"], "category": "analytical"},
+  {"id": "problem_solving", "title": "Solving an unfamiliar problem", "hint": "how you break it down, what you try first, how you verify", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"], "category": "analytical"},
+  {"id": "debugging_approach", "title": "A systematic debugging approach", "hint": "reproduce, isolate, hypothesise, verify; a real example", "type": "technical", "levels": ["intern", "junior", "mid", "senior"], "category": "analytical"}
+]
