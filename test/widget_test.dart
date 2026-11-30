@@ -8,7 +8,7 @@ void main() {
     await tester.pumpWidget(const ProviderScope(child: SpeakRightApp()));
     expect(find.text('Ready to practise?'), findsOneWidget);
     expect(find.text('Start interview'), findsOneWidget);
-    for (final tab in ['Home', 'History', 'Settings']) {
+    for (final tab in ['Home', 'Learn', 'History', 'Settings']) {
       expect(find.text(tab), findsWidgets); // Material 3 bottom bar
     }
     // Tests run in debug mode, so the dev entry is visible here.

@@ -11,6 +11,7 @@ import 'interview_controller.dart';
 import '../report/report_screen.dart';
 import 'turn_detector.dart';
 import 'widgets/listening_indicator.dart';
+import 'widgets/scratchpad.dart';
 
 /// The live interview (PRD F3).
 class InterviewScreen extends ConsumerStatefulWidget {
@@ -89,6 +90,7 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
     final deep = ref.watch(settingsProvider).value?.interviewerSpeed.startsWith('deep') ?? false;
     final hint = switch (s.phase) {
       InterviewPhase.listening when s.nearMax => '15 seconds left for this answer',
+      InterviewPhase.listening when s.onHold => 'Thinking time: auto-end paused while you hold',
       InterviewPhase.listening when s.turnState == TurnState.armed =>
         'Pause to finish, or tap Done',
       InterviewPhase.listening => "Speak when you're ready",
@@ -119,6 +121,11 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                     ),
                   const Spacer(),
                   IconButton(
+                    tooltip: 'Scratchpad',
+                    onPressed: () => showScratchpad(context),
+                    icon: const Icon(Icons.draw_rounded),
+                  ),
+                  IconButton(
                     tooltip: 'Transcript',
                     onPressed: s.lines.isEmpty ? null : () => _showTranscript(s.lines),
                     icon: const Icon(Icons.notes_rounded),
@@ -137,34 +144,69 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                 ],
 
                 // the current question
-                SrCard(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    const Eyebrow('Interviewer'),
-                    const SizedBox(height: 8),
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 250),
-                      child: Text(
-                        s.currentQuestion.isEmpty
-                            ? 'Getting your first question ready…'
-                            : s.currentQuestion,
-                        key: ValueKey(s.currentQuestion),
-                        style: context.tt.titleLarge
-                            ?.copyWith(height: 1.4, fontWeight: FontWeight.w600),
-                      ),
+                // Long questions (puzzles) scroll inside the card instead of overflowing.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * .38),
+                  child: SrCard(
+                    child: SingleChildScrollView(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        const Eyebrow('Interviewer'),
+                        const SizedBox(height: 8),
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          child: Text(
+                            s.currentQuestion.isEmpty
+                                ? 'Getting your first question ready…'
+                                : s.currentQuestion,
+                            key: ValueKey(s.currentQuestion),
+                            style: context.tt.titleLarge
+                                ?.copyWith(height: 1.4, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                        if (s.coachNote != null) ...[
+                          const SizedBox(height: 10),
+                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Icon(Icons.favorite_rounded, size: 16, color: context.cs.primary),
+                            const SizedBox(width: 6),
+                            Expanded(child: Text(s.coachNote!, style: context.tt.bodySmall)),
+                          ]),
+                        ],
+                      ]),
                     ),
-                  ]),
+                  ),
                 ),
 
+                // Shrinks to fit when a long question takes the space (overflow fix).
+                // Press and hold ANYWHERE here while you think (owner: hold the screen, not
+                // a button): silence won't end the answer until you let go.
                 Expanded(
-                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    ListeningIndicator(phase: s.micPhase, size: 104),
-                    const SizedBox(height: 6),
-                    Text(hint, style: context.tt.bodySmall, textAlign: TextAlign.center),
-                    if (listening) ...[
-                      const SizedBox(height: 14),
-                      _VoiceLevel(level: s.prob.clamp(0, 1).toDouble()),
-                    ],
-                  ]),
+                  child: Listener(
+                    behavior: HitTestBehavior.opaque,
+                    onPointerDown: (_) => c.setHold(true),
+                    onPointerUp: (_) => c.setHold(false),
+                    onPointerCancel: (_) => c.setHold(false),
+                    child: Center(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: SizedBox(
+                        width: MediaQuery.sizeOf(context).width - 40,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          ListeningIndicator(phase: s.micPhase, size: 104),
+                          const SizedBox(height: 6),
+                          Text(hint, style: context.tt.bodySmall, textAlign: TextAlign.center),
+                          if (listening) ...[
+                            const SizedBox(height: 14),
+                            _VoiceLevel(level: s.prob.clamp(0, 1).toDouble()),
+                            const SizedBox(height: 10),
+                            Text(s.onHold ? 'Holding: take your time' : 'Need time? Press and hold here',
+                                style: context.tt.labelSmall?.copyWith(
+                                    color: s.onHold ? context.cs.primary : null)),
+                          ],
+                        ]),
+                      ),
+                    ),
+                  ),
+                  ),
                 ),
 
                 if (s.phase == InterviewPhase.error && s.error != null) ...[
@@ -173,15 +215,18 @@ class _InterviewScreenState extends ConsumerState<InterviewScreen> {
                 ],
                 Row(children: [
                   Expanded(
+                    flex: 2,
                     child: OutlinedButton.icon(
-                      onPressed: listening ? c.repeat : null,
-                      icon: const Icon(Icons.replay_rounded),
-                      label: const Text('Repeat'),
+                      // disabled (not silently ignored) once you've started answering
+                      onPressed: listening && s.turnState != TurnState.armed ? c.repeat : null,
+                      style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 12)),
+                      icon: const Icon(Icons.replay_rounded, size: 20),
+                      label: const Text('Repeat', maxLines: 1, softWrap: false),
                     ),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
-                    flex: 2,
+                    flex: 3,
                     child: FilledButton.icon(
                       onPressed: listening ? c.done : null,
                       icon: const Icon(Icons.check_rounded),

@@ -5,6 +5,8 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../../core/api/api_client.dart';
+import '../retry/retry_controller.dart';
+import '../retry/retry_screen.dart';
 import 'report_controller.dart';
 
 /// The feedback report (PRD F4), in the approved design (docs/design/mockups.html).
@@ -156,7 +158,7 @@ class _ReportView extends ConsumerWidget {
         Text('Answer by answer', style: context.tt.titleMedium),
         const SizedBox(height: 10),
         for (final a in answers) ...[
-          _AnswerCard(answer: Map<String, dynamic>.from(a as Map)),
+          _AnswerCard(answer: Map<String, dynamic>.from(a as Map), sessionId: sessionId),
           const SizedBox(height: 10),
         ],
         const SizedBox(height: 8),
@@ -192,8 +194,9 @@ class _SubScore extends StatelessWidget {
 }
 
 class _AnswerCard extends StatelessWidget {
-  const _AnswerCard({required this.answer});
+  const _AnswerCard({required this.answer, required this.sessionId});
   final Map<String, dynamic> answer;
+  final String sessionId;
 
   static const _partLabel = {
     'situation': 'Situation', 'task': 'Task', 'action': 'Action', 'result': 'Result',
@@ -240,6 +243,7 @@ class _AnswerCard extends StatelessWidget {
             ),
           ),
           children: [
+            _RetrySection(sessionId: sessionId, answer: answer),
             section('What you said', [
               HighlightedTranscript(text: '${answer['transcript']}'),
               const SizedBox(height: 6),
@@ -361,11 +365,18 @@ class SpeechItem extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text('${item['label']}', style: context.tt.bodyMedium)),
+        // label and value share the row, but neither can squeeze the other to nothing
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(flex: 5, child: Text('${item['label']}', style: context.tt.bodyMedium)),
           const SizedBox(width: 8),
-          ScorePill(label: '${item['value']}',
-              colors: context.sr.forStatus(item['status'] as String?)),
+          Flexible(
+            flex: 6,
+            child: Align(
+              alignment: Alignment.centerRight,
+              child: ScorePill(label: '${item['value']}',
+                  colors: context.sr.forStatus(item['status'] as String?)),
+            ),
+          ),
         ]),
         const SizedBox(height: 2),
         Text('Aim for ${item['target']}', style: context.tt.bodySmall),
@@ -407,5 +418,78 @@ class HighlightedTranscript extends StatelessWidget {
     }
     if (last < text.length) spans.add(TextSpan(text: text.substring(last)));
     return Text.rich(TextSpan(style: DefaultTextStyle.of(context).style, children: spans));
+  }
+}
+
+/// "Retry this answer" + the latest retry's score versus the original (PRD F5).
+class _RetrySection extends ConsumerStatefulWidget {
+  const _RetrySection({required this.sessionId, required this.answer});
+  final String sessionId;
+  final Map<String, dynamic> answer;
+  @override
+  ConsumerState<_RetrySection> createState() => _RetrySectionState();
+}
+
+class _RetrySectionState extends ConsumerState<_RetrySection> {
+  late Future<({String? turnId, List<Map<String, dynamic>> retries, Map<String, Object?>? session})>
+      _data = _load();
+
+  Future<({String? turnId, List<Map<String, dynamic>> retries, Map<String, Object?>? session})>
+      _load() async {
+    final repo = await ref.read(sessionRepositoryProvider.future);
+    final turnId = await repo.turnIdFor(widget.sessionId, widget.answer);
+    return (
+      turnId: turnId,
+      retries: turnId == null ? <Map<String, dynamic>>[] : await repo.retriesOf(turnId),
+      session: await repo.session(widget.sessionId),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder(
+      future: _data,
+      builder: (context, snap) {
+        final d = snap.data;
+        if (d == null || d.turnId == null || d.session == null) return const SizedBox.shrink();
+        final latest = d.retries.isEmpty ? null : d.retries.first;
+        final before = _int(widget.answer['answer_score']);
+        final after = _int(latest?['answer_score']);
+        return Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(children: [
+            Expanded(
+              child: latest == null
+                  ? Text('Not happy with it? Answer again and compare.', style: context.tt.bodySmall)
+                  : Text('Latest retry: ${after ?? '–'} (was ${before ?? '–'})'
+                      '${d.retries.length > 1 ? ' · ${d.retries.length} retries' : ''}',
+                      style: context.tt.bodySmall?.copyWith(
+                          color: (after ?? 0) > (before ?? 0) ? context.sr.good : null,
+                          fontWeight: FontWeight.w600)),
+            ),
+            TextButton.icon(
+              icon: const Icon(Icons.replay_rounded, size: 18),
+              label: Text(latest == null ? 'Retry' : 'Retry again'),
+              onPressed: () async {
+                await Navigator.of(context).push(MaterialPageRoute(
+                  builder: (_) => RetryScreen(
+                    original: widget.answer,
+                    target: RetryTarget(
+                      sessionId: widget.sessionId,
+                      turnId: d.turnId!,
+                      question: '${widget.answer['question']}',
+                      questionType: '${widget.answer['question_type'] ?? 'technical'}',
+                      role: d.session!['role'] as String,
+                      level: d.session!['level'] as String,
+                    ),
+                  ),
+                ));
+                if (mounted) setState(() => _data = _load());
+              },
+            ),
+          ]),
+        );
+      },
+    );
   }
 }

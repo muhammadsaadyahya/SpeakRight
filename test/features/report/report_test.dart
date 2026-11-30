@@ -148,4 +148,15 @@ void main() {
     expect(find.text('Pause silently instead.'), findsOneWidget); // tip only when it needs work
     expect(find.textContaining('Aim for'), findsNWidgets(2));
   });
+
+  testWidgets('long speech values never overflow on a narrow phone', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(body: Center(child: SizedBox(
+      width: 300,
+      child: SpeechItem(item: {'key': 'pace', 'label': 'Overall pace (includes pauses)',
+        'value': '30 words in 13 s (136 words/min)', 'target': '130–160 words/min',
+        'status': 'good', 'tip': null}),
+    )))));
+    expect(tester.takeException(), isNull); // a RenderFlex overflow would be reported here
+    expect(find.text('Overall pace (includes pauses)'), findsOneWidget);
+  });
 }

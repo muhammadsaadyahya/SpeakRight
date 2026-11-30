@@ -11,10 +11,10 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Role = Literal["frontend", "backend", "aiml", "hr", "product"]
+Role = Literal["frontend", "backend", "aiml", "hr", "product", "system_design", "lld", "analytical"]
 Level = Literal["intern", "junior", "mid", "senior"]
 QuestionType = Literal["technical", "behavioural"]
-Assessment = Literal["strong", "ok", "vague", "wrong", "stuck", "off_topic", "unclear"]
+Assessment = Literal["strong", "ok", "vague", "wrong", "stuck", "off_topic", "unclear", "question"]
 LiveSpeed = Literal["thorough", "fast", "deep", "deep_gemini"]
 Action = Literal["follow_up", "next_question"]
 MessageKind = Literal["main", "follow_up", "reprompt", "close", "answer"]
@@ -25,6 +25,10 @@ ROLE_LABEL: dict[str, str] = {
     "aiml": "AI/ML Engineer",
     "hr": "general (HR / behavioural)",
     "product": "Product Manager",
+    # week 4 (owner request): design interviews, spoken; the interviewer probes step by step
+    "system_design": "Software Engineer (system design round)",
+    "lld": "Software Engineer (low-level design round)",
+    "analytical": "candidate (programming-interview puzzle round: logic puzzles and brain teasers; ask the puzzle, let them think out loud, probe the reasoning, never give the answer)",
 }
 START_DIFFICULTY: dict[str, int] = {"intern": 1, "junior": 2, "mid": 3, "senior": 4}
 
@@ -37,6 +41,13 @@ class Topic(BaseModel):
     levels: list[Level]  # which levels this topic suits (e.g. system design: mid, senior)
     source: Literal["bank", "cv", "jd"] = "bank"  # cv/jd = extracted from the candidate's texts
     category: Literal["role", "fundamentals", "analytical"] = "role"
+    # Puzzles (Analytical bank): the verified correct solution. Shown to the interviewer and
+    # the report judge ONLY to judge answers; never read out (owner report 2026-11-30: a
+    # correct weighing answer was marked wrong).
+    solution: str = Field("", max_length=1500)
+    # Puzzles: the full question with every number and rule; asked completely
+    # (owner report: "fastest way to get all four people across" without the times).
+    statement: str = Field("", max_length=600)
 
 
 class HistoryItem(BaseModel):
@@ -47,6 +58,8 @@ class HistoryItem(BaseModel):
     # ("Redis cache" for "Red sketch"). The week-3 report flags it as possibly unclear
     # pronunciation, never as wrong.
     unclear_term: str | None = Field(None, max_length=80)
+    # On a candidate answer: the topic it answered (lets the report find a puzzle's solution).
+    topic: str | None = Field(None, max_length=80)
 
 
 class InterviewState(BaseModel):
@@ -55,6 +68,7 @@ class InterviewState(BaseModel):
     length_min: Literal[5, 15, 30]
     elapsed_s: float = Field(0, ge=0, le=4 * 3600)  # measured by the app
     difficulty: int = Field(2, ge=1, le=5)
+    persona: str = Field("", max_length=20)  # interviewer personality id (week 4), "" = neutral
     topics_used: list[str] = Field(default_factory=list, max_length=100)
     current_topic: str | None = None
     current_question_type: QuestionType = "technical"

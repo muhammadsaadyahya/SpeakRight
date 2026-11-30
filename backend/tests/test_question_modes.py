@@ -157,3 +157,18 @@ def test_api_cv_without_topics_is_reported(make_client):
                     json={"role": "backend", "level": "junior", "length_min": 15, "mode": "resume",
                           "cv_text": CV})
     assert r.status_code == 422 and r.json()["error"]["code"] == "CV_NO_TOPICS"
+
+
+def test_real_interview_ends_with_a_puzzle_for_technical_roles():
+    import random as rnd
+    from app.engine.question_sources import build_plan
+    from app.engine.models import Topic
+    cv = [Topic(id=f"cv{i}", title=f"Project {i}", hint="x", type="technical", levels=["junior"], source="cv")
+          for i in range(3)]
+    jd = [Topic(id=f"jd{i}", title=f"Skill {i}", hint="x", type="technical", levels=["junior"], source="jd")
+          for i in range(4)]
+    order, extra = build_plan("mix", "backend", "junior", 15, cv, jd, [], rnd.Random(3))
+    puzzle_ids = {t.id for t in extra if t.id.startswith("pz_")}
+    assert len(puzzle_ids) == 1 and puzzle_ids <= set(order)
+    order_hr, extra_hr = build_plan("mix", "hr", "junior", 15, cv, jd, [], rnd.Random(3))
+    assert not any(t.id.startswith("pz_") for t in extra_hr)  # HR keeps a behavioural close

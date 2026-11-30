@@ -11,6 +11,7 @@ import '../core/storage/document_store.dart';
 import '../core/storage/key_store.dart';
 import '../features/interview/mic/mic_stream.dart';
 import '../providers/tts/flutter_tts_provider.dart';
+import '../providers/tts/pcm_voice_player.dart';
 import '../providers/tts/tts_provider.dart';
 
 /// App-wide dependencies. Every one can be overridden in tests with a fake.
@@ -64,3 +65,6 @@ final apiClientProvider = FutureProvider<ApiClient>((ref) async {
 /// Past interviews (History tab, Home "last interview"). Invalidated when a report is saved.
 final historyProvider = FutureProvider.autoDispose<List<SessionSummary>>(
     (ref) async => (await ref.watch(sessionRepositoryProvider.future)).history());
+
+/// Plays the streamed Gemini interviewer voice (premium); overridden in tests.
+final voicePlayerProvider = Provider<VoicePlayer>((ref) => PcmVoicePlayer());

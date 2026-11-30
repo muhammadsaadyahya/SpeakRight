@@ -28,7 +28,7 @@ from app.providers.fallback import FallbackLlm
 
 Mode = Literal["general", "resume", "jd", "mix"]
 TOPICS_DIR = Path(__file__).parent / "topics"
-TECH_ROLES = {"frontend", "backend", "aiml"}
+TECH_ROLES = {"frontend", "backend", "aiml", "system_design", "lld", "analytical"}
 MAX_EXTRACTED = 8
 EXTRACT_MAX_TOKENS = 900
 # Planned main questions per interview length (used to size the mix stages).
@@ -103,10 +103,12 @@ def _fundamentals_pool(role: str, level: str) -> list[Topic]:
     return _for_level(_bank(role), level)  # product / hr: their own bank
 
 
-def _closing_pool(level: str) -> list[Topic]:
-    analytical = [t for t in _for_level(_bank("fundamentals"), level) if t.category == "analytical"]
-    behavioural = [t for t in _for_level(_bank("hr"), level) if t.id not in ("about_you",)]
-    return analytical + behavioural
+def _closing_pool(role: str, level: str) -> list[Topic]:
+    """The last stage of a real interview. Technical roles: a programming-interview puzzle
+    from the Analytical bank (owner 2026-11-30); HR / product: a behavioural question."""
+    if role in TECH_ROLES:
+        return [t for t in _for_level(_bank("analytical"), level)]
+    return [t for t in _for_level(_bank("hr"), level) if t.id not in ("about_you",)]
 
 
 def _take(pool: list[Topic], n: int, rng: random.Random, avoid: set[str]) -> list[Topic]:
@@ -146,7 +148,7 @@ def build_plan(mode: Mode, role: str, level: Level, length_min: int, cv: list[To
             cv_part[:n_cv],
             _take(_fundamentals_pool(role, level), n_fund, rng, recent),
             jd_part[:n_jd],
-            _take(_closing_pool(level), 1, rng, recent),
+            _take(_closing_pool(role, level), 1, rng, recent),
         ]
 
     ordered: list[Topic] = []

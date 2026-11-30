@@ -392,3 +392,33 @@ async def test_cut_off_message_is_asked_again():
                             FallbackLlm(fake, None))
     assert res.message == "Fair enough. What does a 403 tell the client?"
     assert len(fake.calls) == 2
+
+
+def test_persona_shapes_the_prompt_and_unknown_is_neutral():
+    s = engine.new_state("backend", "junior", 15, persona="vikram")
+    p = engine.system_prompt(s)
+    assert "you are Vikram" in p and "devil's advocate" in p
+    assert "keep every rule above" in p  # personality never overrides honesty rules
+    assert engine.new_state("backend", "junior", 15, persona="nobody").persona == ""
+    assert "Your personality" not in engine.system_prompt(engine.new_state("backend", "junior", 15))
+
+
+def test_named_interviewer_introduces_themselves_in_mix_mode():
+    assert engine.about_you_opening("ananya").startswith("Hi, I'm Ananya, your interviewer")
+    assert engine.about_you_opening("").startswith("Hi, I'm your interviewer")
+
+
+@pytest.mark.parametrize("role", ["frontend", "backend", "aiml", "hr", "product", "system_design", "lld", "analytical"])
+def test_every_role_has_enough_topics_per_level(role):
+    for level in ("intern", "junior", "mid", "senior"):
+        assert len(engine.topics_for_level(role, level)) >= 6, (role, level)
+    assert engine.ROLE_LABEL[role]
+
+
+async def test_system_design_interview_starts():
+    first = FakeLlm([{"message": "Hi, I'm Vikram, your interviewer today. How would you design a URL shortener?",
+                      "question_type": "technical"}])
+    res = await engine.start("system_design", "mid", 15, FallbackLlm(first, None),
+                             rng=random.Random(1), persona="vikram")
+    assert res.state.role == "system_design" and res.state.persona == "vikram"
+    assert res.state.current_topic.startswith("sd_")

@@ -245,3 +245,90 @@ class Illustration extends StatelessWidget {
     );
   }
 }
+
+
+/// Selectable card used instead of radio buttons and chips (owner feedback: "radio
+/// buttons and badges don't give me the feel"). Selected = tinted, primary border, check.
+class SelectTile extends StatelessWidget {
+  const SelectTile({super.key, required this.title, required this.selected, required this.onTap,
+      this.subtitle, this.icon, this.tags = const [], this.leading, this.dense = false});
+  final String title;
+  final String? subtitle;
+  final IconData? icon;
+  final Widget? leading;
+  final bool selected, dense;
+  final VoidCallback onTap;
+  final List<String> tags;
+
+  @override
+  Widget build(BuildContext context) {
+    final sr = context.sr;
+    final cs = context.cs;
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 160),
+      decoration: BoxDecoration(
+        color: selected ? sr.primarySoft : cs.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: selected ? cs.primary : sr.outline, width: selected ? 1.6 : 1),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.all(dense ? 12 : 14),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 12)]
+              else if (icon != null) ...[
+                Container(
+                  width: 38, height: 38,
+                  decoration: BoxDecoration(
+                    color: selected ? cs.primary : sr.surface2,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(icon, size: 20, color: selected ? cs.onPrimary : sr.muted),
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: context.tt.titleSmall),
+                  if (subtitle != null) ...[
+                    const SizedBox(height: 2),
+                    Text(subtitle!, style: context.tt.bodySmall),
+                  ],
+                  if (tags.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Wrap(spacing: 6, runSpacing: 4, children: [
+                      for (final tag in tags)
+                        ScorePill(label: tag, colors: (fg: sr.muted, bg: sr.surface2)),
+                    ]),
+                  ],
+                ]),
+              ),
+              const SizedBox(width: 8),
+              Icon(selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                  color: selected ? cs.primary : sr.outline, size: 22),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Gradient initial avatar for a named interviewer.
+class InterviewerAvatar extends StatelessWidget {
+  const InterviewerAvatar(this.name, {super.key, this.size = 44});
+  final String name;
+  final double size;
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size, height: size,
+        decoration: const BoxDecoration(shape: BoxShape.circle, gradient: SrColors.ai),
+        alignment: Alignment.center,
+        child: Text(name.isEmpty ? '?' : name[0],
+            style: context.tt.titleLarge?.copyWith(color: Colors.white, fontSize: size * .42)),
+      );
+}

@@ -132,4 +132,45 @@ void main() {
       [2304, 2624],
     ]);
   });
+
+  test('a short answer (under 1 s of speech) still ends after a longer silence', () {
+    final d = TurnDetector()..start(); // default 3 s silence
+    feed(d, 0.9, 640); // "seven point five" ~0.6 s: not armed
+    expect(d.state, TurnState.waitingForSpeech);
+    feed(d, 0.05, 4500); // 4.5 s: still waiting (needs 3 + 2 s)
+    expect(d.state, TurnState.waitingForSpeech);
+    feed(d, 0.05, 640);
+    expect(d.state, TurnState.ended);
+    expect(d.endReason, TurnEndReason.silence);
+  });
+
+  test('a cough (under 0.5 s) never ends the turn on its own', () {
+    final d = TurnDetector()..start();
+    feed(d, 0.9, 320); // a 0.3 s cough
+    feed(d, 0.05, 8000);
+    expect(d.state, TurnState.waitingForSpeech);
+  });
+
+  test('Need time: silence and the 20 s prompt wait until it is turned off', () {
+    final d = TurnDetector()..start();
+    d.setHold(true);
+    feed(d, 0.05, 25000); // 25 s of thinking: no "no answer"
+    expect(d.state, TurnState.waitingForSpeech);
+    feed(d, 0.9, 1500); // answer
+    feed(d, 0.05, 6000); // long pause while holding
+    expect(d.state, TurnState.waitingForSpeech);
+    d.setHold(false); // back to normal: armed after the 1.5 s of speech
+    expect(d.state, TurnState.armed);
+    feed(d, 0.05, 3100);
+    expect(d.state, TurnState.ended);
+    expect(d.endReason, TurnEndReason.silence);
+  });
+
+  test('Done still works while Need time is on', () {
+    final d = TurnDetector()..start();
+    d.setHold(true);
+    feed(d, 0.9, 500);
+    d.done();
+    expect(d.state, TurnState.ended);
+  });
 }

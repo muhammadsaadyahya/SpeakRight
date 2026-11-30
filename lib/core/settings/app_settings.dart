@@ -1,6 +1,7 @@
 import 'package:sqflite/sqflite.dart';
 
 import '../../features/interview/turn_detector.dart';
+import '../../providers/tts/tts_provider.dart';
 
 /// Device-local, non-secret settings (TRD §9 `settings` table). Never keys.
 class AppSettings {
@@ -15,6 +16,10 @@ class AppSettings {
     this.lastLengthMin = 15,
     this.interviewerSpeed = 'thorough',
     this.lastMode = 'general',
+    this.ttsVoice = '',
+    this.ttsVoiceLocale = '',
+    this.geminiVoice = '',
+    this.interviewer = 'ananya',
   });
 
   /// Set at build time: flutter run --dart-define=BACKEND_URL=http://192.168.1.7:8000
@@ -39,6 +44,21 @@ class AppSettings {
   final String lastMode;
   static const modes = ['general', 'resume', 'jd', 'mix'];
 
+  /// Interviewer voice picked in Settings (PRD F7 AC2); empty = the phone's default voice.
+  final String ttsVoice;
+  final String ttsVoiceLocale;
+
+  /// Premium Gemini interviewer (a library voice id, e.g. en-in-advisor-6). When set,
+  /// the backend streams this voice; the phone voice above is the automatic fallback.
+  final String geminiVoice;
+  bool get usesGemini => geminiVoice.isNotEmpty;
+
+  /// The interviewer's personality (voice_catalog.dart): changes how questions are asked.
+  final String interviewer;
+
+  TtsVoice? get voice =>
+      ttsVoice.isEmpty ? null : TtsVoice(name: ttsVoice, locale: ttsVoiceLocale);
+
   AppSettings copyWith({
     String? backendUrl,
     int? silenceMs,
@@ -50,6 +70,10 @@ class AppSettings {
     int? lastLengthMin,
     String? interviewerSpeed,
     String? lastMode,
+    String? ttsVoice,
+    String? ttsVoiceLocale,
+    String? geminiVoice,
+    String? interviewer,
   }) =>
       AppSettings(
         backendUrl: backendUrl ?? this.backendUrl,
@@ -62,6 +86,10 @@ class AppSettings {
         lastLengthMin: lastLengthMin ?? this.lastLengthMin,
         interviewerSpeed: interviewerSpeed ?? this.interviewerSpeed,
         lastMode: lastMode ?? this.lastMode,
+        ttsVoice: ttsVoice ?? this.ttsVoice,
+        ttsVoiceLocale: ttsVoiceLocale ?? this.ttsVoiceLocale,
+        geminiVoice: geminiVoice ?? this.geminiVoice,
+        interviewer: interviewer ?? this.interviewer,
       );
 
   Map<String, String> toRows() => {
@@ -75,6 +103,10 @@ class AppSettings {
         'last_length_min': '$lastLengthMin',
         'interviewer_speed': interviewerSpeed,
         'last_mode': lastMode,
+        'tts_voice': ttsVoice,
+        'tts_voice_locale': ttsVoiceLocale,
+        'gemini_voice': geminiVoice,
+        'interviewer': interviewer,
       };
 
   static AppSettings fromRows(Map<String, String> r) {
@@ -84,7 +116,6 @@ class AppSettings {
       backendUrl: r['backend_url'] ?? d.backendUrl,
       silenceMs: silence.clamp(minSilenceMs, maxSilenceMs),
       haptic: (r['haptic'] ?? '1') == '1',
-      ttsRate: double.tryParse(r['tts_rate'] ?? '') ?? d.ttsRate,
       privacyAccepted: r['privacy_accepted'] == '1',
       lastRole: r['last_role'] ?? d.lastRole,
       lastLevel: r['last_level'] ?? d.lastLevel,
@@ -93,6 +124,11 @@ class AppSettings {
           ? r['interviewer_speed']!
           : d.interviewerSpeed,
       lastMode: modes.contains(r['last_mode']) ? r['last_mode']! : d.lastMode,
+      ttsVoice: r['tts_voice'] ?? '',
+      ttsVoiceLocale: r['tts_voice_locale'] ?? '',
+      geminiVoice: r['gemini_voice'] ?? '',
+      interviewer: r['interviewer'] ?? d.interviewer,
+      ttsRate: (double.tryParse(r['tts_rate'] ?? '') ?? d.ttsRate).clamp(0.8, 1.2),
     );
   }
 }

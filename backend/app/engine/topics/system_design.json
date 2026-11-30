@@ -1,0 +1,207 @@
+[
+  {
+    "id": "sd_estimation",
+    "title": "Back-of-the-envelope estimation",
+    "hint": "users, QPS, storage per day, bandwidth, peak vs average",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "sd_api_design",
+    "title": "API design for a service",
+    "hint": "REST endpoints, pagination, versioning, idempotent writes",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ]
+  },
+  {
+    "id": "sd_caching",
+    "title": "Caching",
+    "hint": "cache-aside, TTL, invalidation, CDN, hot keys",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "sd_load_balancing",
+    "title": "Load balancing",
+    "hint": "round robin, health checks, sticky sessions, L4 vs L7",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "sd_db_scaling",
+    "title": "Scaling a database",
+    "hint": "replication, read replicas, sharding, partition key",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_queues",
+    "title": "Message queues",
+    "hint": "Kafka, RabbitMQ, async processing, retries, back-pressure",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "sd_monitoring",
+    "title": "Monitoring and reliability",
+    "hint": "metrics, logs, tracing, alerts, SLOs",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "sd_url_shortener",
+    "title": "Design a URL shortener",
+    "hint": "base62 keys, key generation, redirects, read-heavy, caching",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "sd_notifications",
+    "title": "Design a notification service",
+    "hint": "queues, retries, push email SMS providers, idempotency",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "sd_rate_limiter",
+    "title": "Design a rate limiter",
+    "hint": "token bucket, sliding window, Redis counters, distributed limits",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_chat",
+    "title": "Design a chat system",
+    "hint": "WebSockets, message fan-out, delivery receipts, presence",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_news_feed",
+    "title": "Design a news feed",
+    "hint": "fan-out on write vs read, ranking, caching, celebrity users",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_file_storage",
+    "title": "Design file storage like Dropbox",
+    "hint": "chunking, deduplication, sync, metadata database, object storage",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_autocomplete",
+    "title": "Design search autocomplete",
+    "hint": "trie, top-k suggestions, caching, updating counts",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_ticket_booking",
+    "title": "Design a ticket booking system",
+    "hint": "seat locking, concurrency, double booking, payments",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_consistency",
+    "title": "Consistency trade-offs",
+    "hint": "CAP theorem, eventual consistency, quorum reads and writes",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_web_crawler",
+    "title": "Design a web crawler",
+    "hint": "URL frontier, politeness, deduplication, distributed workers",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_video",
+    "title": "Design video streaming",
+    "hint": "CDN, transcoding, adaptive bitrate, storage costs",
+    "type": "technical",
+    "levels": [
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_ride_sharing",
+    "title": "Design ride sharing",
+    "hint": "geohash or quadtree, driver matching, location updates",
+    "type": "technical",
+    "levels": [
+      "senior"
+    ]
+  },
+  {
+    "id": "sd_payments",
+    "title": "Design a payment system",
+    "hint": "idempotency keys, ledger, exactly-once, reconciliation",
+    "type": "technical",
+    "levels": [
+      "senior"
+    ]
+  }
+]

@@ -25,6 +25,7 @@ from app.core.redaction import register_secret
 
 # Which providers we support for each job in v1.
 SUPPORTED: dict[Capability, set[str]] = {
+    "tts": {"gemini"},  # premium natural voice (week 4); the phone voice is the free default
     "stt": {"groq"},
     "live_llm": {"groq", "gemini"},  # gemini when the user picks "Deep Gemini"
     "live_llm_fallback": {"gemini", "groq"},
@@ -33,6 +34,7 @@ SUPPORTED: dict[Capability, set[str]] = {
 }
 
 _HEADER_PREFIX: dict[Capability, str] = {
+    "tts": "X-TTS",
     "stt": "X-STT",
     "live_llm": "X-Live-LLM",
     "live_llm_fallback": "X-Live-LLM-Fallback",

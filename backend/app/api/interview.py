@@ -10,12 +10,13 @@ it is never written to disk on the server (TRD D3).
 
 from __future__ import annotations
 
+import base64
 import json
 import time
 
 import httpx
 from fastapi import APIRouter, Depends, File, Form, UploadFile
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from typing import Annotated
 
 from pydantic import BaseModel, Field, ValidationError
@@ -29,8 +30,9 @@ from app.engine import interview_engine as engine
 from app.engine.models import InterviewState, Level, LiveSpeed, Role
 from app.engine.question_sources import Mode, extract_all
 from app.providers.base import Transcript
-from app.providers.factory import build_live_llm, build_stt
+from app.providers.factory import build_live_llm, build_stt, build_tts
 from app.providers.fallback import LlmResult
+from app.providers.gemini_tts import SAMPLE_RATE
 
 router = APIRouter(prefix="/v1/interview")
 
@@ -48,6 +50,10 @@ class StartRequest(BaseModel):
     mode: Mode = "general"
     cv_text: str = Field("", max_length=20000)  # pasted CV; used once here, never stored
     jd_text: str = Field("", max_length=20000)  # pasted job description; same
+    # Premium voice: a Gemini voice id (e.g. "en-in-advisor-6"). Empty = the phone speaks.
+    tts_voice: str = Field("", max_length=64)
+    # Interviewer personality (week 4): changes how questions are asked, not just the voice.
+    persona: str = Field("", max_length=20)
 
 
 def _llm_info(res: LlmResult | None) -> dict:
@@ -61,11 +67,40 @@ def _timing_header(parts: dict[str, float]) -> str:
     return ", ".join(f"{k};dur={v:.0f}" for k, v in parts.items())
 
 
+def _respond(body: dict, timings: dict[str, float], tts_creds: Creds | None, voice: str,
+             client: httpx.AsyncClient, settings: Settings):
+    """Plain JSON, or, when a Gemini voice was asked for, NDJSON with the voice streamed
+    in the SAME response: the reply text exists here, so starting the voice now saves the
+    phone a second round trip (owner decision 2026-11-27).
+
+    Line 1: the usual JSON body + "audio": {"format": "pcm_s16le", "sample_rate": 24000}
+    Then:   {"pcm": "<base64>"} per chunk, as Gemini produces them
+    Last:   {"end": true}, or {"tts_error": {"code", "message"}} -> the phone voice takes over
+    """
+    headers = {"Server-Timing": _timing_header(timings)}
+    if not (tts_creds and voice and body.get("message")):
+        return JSONResponse(body, headers=headers)
+    tts = build_tts(tts_creds, client, settings)
+
+    async def lines():
+        yield json.dumps({**body, "audio": {"format": "pcm_s16le", "sample_rate": SAMPLE_RATE}}) + "\n"
+        try:
+            async for chunk in tts.stream(body["message"], voice):
+                yield json.dumps({"pcm": base64.b64encode(chunk).decode()}) + "\n"
+            yield json.dumps({"end": True}) + "\n"
+        except ProviderError as err:
+            e = to_api_error(err)
+            yield json.dumps({"tts_error": {"code": e.code, "message": e.message}}) + "\n"
+
+    return StreamingResponse(lines(), media_type="application/x-ndjson", headers=headers)
+
+
 @router.post("/start")
 async def start(
     body: StartRequest,
     live: Creds = Depends(creds("live_llm")),
     fallback: Creds | None = Depends(creds("live_llm_fallback", required=False)),
+    tts: Creds | None = Depends(creds("tts", required=False)),
     client: httpx.AsyncClient = Depends(get_http_client),
     settings: Settings = Depends(get_settings),
 ):
@@ -94,17 +129,16 @@ async def start(
         res = await engine.start(body.role, body.level, body.length_min, llm,
                                  recent_topics=body.recent_topics,
                                  recent_questions=body.recent_questions, mode=body.mode,
-                                 cv_topics=cv_topics, jd_topics=jd_topics)
+                                 cv_topics=cv_topics, jd_topics=jd_topics, persona=body.persona)
         timings["llm"] = (time.perf_counter() - t1) * 1000
     except ProviderError as err:
         raise to_api_error(err) from None
     llm_ms = (time.perf_counter() - t0) * 1000
     timings["total"] = llm_ms
-    return JSONResponse(
+    return _respond(
         {"message": res.message, "question_type": res.question_type, "action": res.action,
          "state": res.state.model_dump(), "ended": False, "llm": _llm_info(res.llm)},
-        headers={"Server-Timing": _timing_header(timings)},
-    )
+        timings, tts, body.tts_voice, client, settings)
 
 
 @router.post("/turn")
@@ -114,7 +148,9 @@ async def turn(
     live_speed: LiveSpeed = Form("thorough", description="Interviewer: thorough | fast"),
     audio: UploadFile | None = File(None),
     speech_regions: str | None = Form(None, description="Phone VAD [[startMs, endMs], ...]"),
+    tts_voice: str = Form("", max_length=64, description="Gemini voice id; empty = phone voice"),
     stt: Creds | None = Depends(creds("stt", required=False)),
+    tts: Creds | None = Depends(creds("tts", required=False)),
     live: Creds = Depends(creds("live_llm")),
     fallback: Creds | None = Depends(creds("live_llm_fallback", required=False)),
     client: httpx.AsyncClient = Depends(get_http_client),
@@ -168,7 +204,7 @@ async def turn(
     timings["llm"] = (time.perf_counter() - t0) * 1000
     timings["total"] = (time.perf_counter() - t_start) * 1000
 
-    return JSONResponse(
+    return _respond(
         {
             "transcript": transcript.model_dump(),
             "assessment": res.assessment,
@@ -180,5 +216,21 @@ async def turn(
             "llm": _llm_info(res.llm),
             "timings_ms": {k: round(v) for k, v in timings.items()},
         },
-        headers={"Server-Timing": _timing_header(timings)},
-    )
+        timings, tts, tts_voice, client, settings)
+
+
+class VoicePreviewRequest(BaseModel):
+    voice: str = Field(max_length=64)
+    text: str = Field(max_length=300)
+
+
+@router.post("/voice-preview")
+async def voice_preview(
+    body: VoicePreviewRequest,
+    tts: Creds = Depends(creds("tts")),
+    client: httpx.AsyncClient = Depends(get_http_client),
+    settings: Settings = Depends(get_settings),
+):
+    """Hear a Gemini interviewer before picking it (Settings → Interviewer voice). Same
+    NDJSON format as /turn with a voice. Each preview counts toward the key's TTS quota."""
+    return _respond({"message": body.text}, {}, tts, body.voice, client, settings)

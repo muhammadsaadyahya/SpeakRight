@@ -39,6 +39,13 @@ class AnswerRecorder {
   bool get isListening => _det?.isListening ?? false;
   bool get heardSpeech => (_det?.speechMs ?? 0) > 0;
 
+  /// The user has really started answering (~1 s of speech; the end-of-turn timer runs).
+  bool get isArmed => _det?.state == TurnState.armed;
+
+  /// "Need time": pause automatic end-of-answer (Done still works).
+  void setHold(bool on) => _det?.setHold(on);
+  bool get onHold => _det?.onHold ?? false;
+
   Future<RecordedAnswer> listen({
     required String wavPath,
     required TurnDetectorConfig config,

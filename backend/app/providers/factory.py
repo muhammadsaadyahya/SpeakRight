@@ -78,3 +78,10 @@ def build_verifier(c: Creds, client: httpx.AsyncClient, s: Settings):
     if c.capability == "stt":
         return build_stt(c, client, s)
     return _build_llm(c, client, s, "thorough", timeout_s=s.provider_timeout_s)
+
+
+def build_tts(c: Creds, client: httpx.AsyncClient, s: Settings):
+    """Premium interviewer voice: streamed Gemini TTS (week 4)."""
+    from app.providers.gemini_tts import GeminiTts
+
+    return GeminiTts(c.key, client, s.gemini_base_url, s.tts_model, s.tts_timeout_s, s.tts_style)

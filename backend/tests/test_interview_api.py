@@ -235,3 +235,68 @@ def test_turn_ignores_bad_vad_regions(make_client):
                     data={"state": json.dumps(STATE), "speech_regions": "not json"},
                     files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
     assert r.status_code == 200 and r.json()["transcript"]["words"][0]["start"] == 0.0
+
+
+def tts_handler(tts_status=200):
+    """Groq does STT + interviewer; Gemini streams two PCM chunks (SSE), or fails."""
+    base = provider_handler()
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith(":streamGenerateContent"):
+            if tts_status != 200:
+                return httpx.Response(tts_status, json={"error": {"message": "quota"}})
+            import base64 as b64
+            ev = lambda pcm: "data: " + json.dumps({"candidates": [{"content": {"parts": [
+                {"inlineData": {"mimeType": "audio/L16;rate=24000", "data": b64.b64encode(pcm).decode()}}]}}]}) + "\r\n\r\n"
+            return httpx.Response(200, text=ev(b"\x01\x00" * 4) + ev(b"\x02\x00" * 4),
+                                  headers={"content-type": "text/event-stream"})
+        return base(req)
+    return handler
+
+
+TTS_HEADERS = {"X-TTS-Provider": "gemini", "X-TTS-Key": "AIzaUnitTestKey1234567890"}
+
+
+def test_turn_streams_the_gemini_voice_after_the_json(make_client):
+    client, seen = make_client(tts_handler())
+    r = client.post("/v1/interview/turn",
+                    headers={**key_headers("stt", "live_llm", "live_llm_fallback"), **TTS_HEADERS},
+                    data={"state": json.dumps(STATE), "tts_voice": "en-in-advisor-6"},
+                    files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
+    assert r.status_code == 200 and r.headers["content-type"].startswith("application/x-ndjson")
+    lines = [json.loads(x) for x in r.text.splitlines()]
+    assert lines[0]["message"] and lines[0]["audio"] == {"format": "pcm_s16le", "sample_rate": 24000}
+    assert [list(x) for x in lines[1:]] == [["pcm"], ["pcm"], ["end"]]
+    g = next(x for x in seen if x.url.path.endswith(":streamGenerateContent"))
+    sent = json.loads(g.content)
+    assert sent["generationConfig"]["speechConfig"]["voiceConfig"]["voice"] == "en-in-advisor-6"
+    assert sent["contents"][0]["parts"][0]["text"] == lines[0]["message"]  # read verbatim
+    assert "gemini-3.8-flash-lite-tts" in g.url.path
+
+
+def test_tts_quota_error_tells_the_phone_to_use_its_own_voice(make_client):
+    client, _ = make_client(tts_handler(tts_status=429))
+    r = client.post("/v1/interview/turn",
+                    headers={**key_headers("stt", "live_llm", "live_llm_fallback"), **TTS_HEADERS},
+                    data={"state": json.dumps(STATE), "tts_voice": "en-in-advisor-6"},
+                    files={"audio": ("a.wav", wav_bytes(), "audio/wav")})
+    lines = [json.loads(x) for x in r.text.splitlines()]
+    assert lines[0]["message"]  # the interview goes on
+    assert lines[-1]["tts_error"]["code"] == "TTS_RATE_LIMITED"
+
+
+def test_no_voice_means_plain_json_as_before(make_client):
+    client, seen = make_client(tts_handler())
+    r = post_turn(client, {**key_headers("stt", "live_llm", "live_llm_fallback"), **TTS_HEADERS})
+    assert r.headers["content-type"].startswith("application/json")
+    assert not any(x.url.path.endswith(":streamGenerateContent") for x in seen)
+
+
+def test_voice_preview_streams_audio_and_needs_the_tts_key(make_client):
+    client, _ = make_client(tts_handler())
+    r = client.post("/v1/interview/voice-preview", headers=TTS_HEADERS,
+                    json={"voice": "en-in-advisor-6", "text": "Hi, I'm Ananya."})
+    lines = [json.loads(x) for x in r.text.splitlines()]
+    assert lines[0]["audio"]["sample_rate"] == 24000 and lines[-1] == {"end": True}
+    r = client.post("/v1/interview/voice-preview", json={"voice": "x", "text": "Hi"})
+    assert r.status_code == 401 and r.json()["error"]["code"] == "TTS_KEY_MISSING"

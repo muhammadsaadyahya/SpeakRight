@@ -11,7 +11,7 @@ import logging
 from typing import Literal
 
 # One per job the user brings a key for (TRD §6, header pairs X-<Cap>-Provider / X-<Cap>-Key).
-Capability = Literal["stt", "live_llm", "live_llm_fallback", "report_llm", "report_llm_fallback"]
+Capability = Literal["stt", "live_llm", "live_llm_fallback", "report_llm", "report_llm_fallback", "tts"]
 
 CAPABILITY_LABEL = {
     "stt": "transcription",
@@ -19,6 +19,7 @@ CAPABILITY_LABEL = {
     "live_llm_fallback": "backup interviewer",
     "report_llm": "report",
     "report_llm_fallback": "backup report",
+    "tts": "interviewer voice",
 }
 PROVIDER_LABEL = {"groq": "Groq", "gemini": "Gemini"}
 

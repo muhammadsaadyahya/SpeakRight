@@ -48,6 +48,8 @@ class TurnDetectorConfig {
     this.noAnswerTimeoutMs = 20000,
     this.maxAnswerMs = 180000,
     this.nearMaxWarningMs = 15000,
+    this.shortAnswerMinSpeechMs = 500,
+    this.shortAnswerExtraSilenceMs = 2000,
   });
 
   /// Probability >= this counts as speech (Silero's usual default).
@@ -63,6 +65,12 @@ class TurnDetectorConfig {
   final int maxAnswerMs;
   final int nearMaxWarningMs; // "15 s left" warning before the cap
 
+  /// Short answers (owner report 2026-11-30: "7.5 degrees" never ended): with at least
+  /// this much speech but less than [armAfterMs], the turn still ends after a LONGER
+  /// silence (silenceMs + [shortAnswerExtraSilenceMs]). Coughs stay below the minimum.
+  final int shortAnswerMinSpeechMs;
+  final int shortAnswerExtraSilenceMs;
+
   TurnDetectorConfig copyWith({int? silenceMs, int? maxAnswerMs}) =>
       TurnDetectorConfig(
         positiveThreshold: positiveThreshold,
@@ -72,6 +80,8 @@ class TurnDetectorConfig {
         noAnswerTimeoutMs: noAnswerTimeoutMs,
         maxAnswerMs: maxAnswerMs ?? this.maxAnswerMs,
         nearMaxWarningMs: nearMaxWarningMs,
+        shortAnswerMinSpeechMs: shortAnswerMinSpeechMs,
+        shortAnswerExtraSilenceMs: shortAnswerExtraSilenceMs,
       );
 }
 
@@ -87,6 +97,10 @@ class TurnDetector {
   int _elapsedMs = 0;
   int _speechMs = 0;
   int _silenceRunMs = 0;
+  // "Need time" (owner request 2026-11-30: the interview rushes while I think): while on,
+  // silence never ends the turn and the 20 s no-answer prompt waits. Done and the
+  // 3-minute cap still work.
+  bool _hold = false;
   TurnEndReason? _endReason;
   final List<TurnEvent> events = [];
   final List<(int, int)> _regions = [];
@@ -105,6 +119,18 @@ class TurnDetector {
   int get elapsedMs => _elapsedMs;
   int get speechMs => _speechMs;
   bool get inSpeech => _inSpeech;
+  bool get onHold => _hold;
+
+  /// Turn "Need time" on or off. Turning it off starts the silence count from zero.
+  void setHold(bool on) {
+    if (!isListening) return;
+    _hold = on;
+    _silenceRunMs = 0;
+    if (!on && _state == TurnState.waitingForSpeech && _speechMs >= config.armAfterMs) {
+      _state = TurnState.armed;
+    }
+  }
+
   bool get isListening =>
       _state == TurnState.waitingForSpeech || _state == TurnState.armed;
 
@@ -116,6 +142,7 @@ class TurnDetector {
     _elapsedMs = 0;
     _speechMs = 0;
     _silenceRunMs = 0;
+    _hold = false;
     _endReason = null;
     events.clear();
     _regions.clear();
@@ -146,9 +173,13 @@ class TurnDetector {
       out.add(_event(TurnEventType.firstSpeech));
     }
 
-    if (_state == TurnState.waitingForSpeech) {
+    if (_hold) {
+      if (_inSpeech) _speechMs += frameMs;
+      _silenceRunMs = 0;
+    } else if (_state == TurnState.waitingForSpeech) {
       if (_inSpeech) {
         _speechMs += frameMs;
+        _silenceRunMs = 0;
         if (_speechMs >= config.armAfterMs) {
           _state = TurnState.armed;
           _silenceRunMs = 0;
@@ -157,6 +188,13 @@ class TurnDetector {
       } else if (!_heardAnySpeech && _elapsedMs >= config.noAnswerTimeoutMs) {
         out.add(_end(TurnEndReason.noAnswer));
         return _record(out);
+      } else if (_heardAnySpeech) {
+        _silenceRunMs += frameMs;
+        if (_speechMs >= config.shortAnswerMinSpeechMs &&
+            _silenceRunMs >= config.silenceMs + config.shortAnswerExtraSilenceMs) {
+          out.add(_end(TurnEndReason.silence)); // a short answer, e.g. "7.5 degrees"
+          return _record(out);
+        }
       }
     } else if (_state == TurnState.armed) {
       if (_inSpeech) {

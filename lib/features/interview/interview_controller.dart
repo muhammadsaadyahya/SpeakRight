@@ -6,6 +6,8 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../app/providers.dart';
 import '../../core/api/api_client.dart';
+import '../../core/api/voice_stream.dart';
+import '../../providers/tts/pcm_voice_player.dart';
 import '../../core/api/key_headers.dart';
 import '../../core/db/session_repository.dart';
 import '../../core/permissions/mic_permission.dart';
@@ -33,6 +35,8 @@ class InterviewUiState {
     this.lengthMin = 15,
     this.lines = const [],
     this.currentQuestion = '',
+    this.coachNote,
+    this.onHold = false,
     this.elapsedMs = 0,
     this.prob = 0,
     this.turnState = TurnState.idle,
@@ -49,6 +53,12 @@ class InterviewUiState {
   final int lengthMin;
   final List<ChatLine> lines;
   final String currentQuestion;
+
+  /// "Take your time…" shown UNDER the question, so the question stays on screen.
+  final String? coachNote;
+
+  /// "Need time" is on: silence won't end the answer.
+  final bool onHold;
   final int elapsedMs;
   final double prob;
   final TurnState turnState;
@@ -72,6 +82,9 @@ class InterviewUiState {
     int? lengthMin,
     List<ChatLine>? lines,
     String? currentQuestion,
+    String? coachNote,
+    bool clearCoachNote = false,
+    bool? onHold,
     int? elapsedMs,
     double? prob,
     TurnState? turnState,
@@ -90,6 +103,8 @@ class InterviewUiState {
         lengthMin: lengthMin ?? this.lengthMin,
         lines: lines ?? this.lines,
         currentQuestion: currentQuestion ?? this.currentQuestion,
+        coachNote: clearCoachNote ? null : (coachNote ?? this.coachNote),
+        onHold: onHold ?? this.onHold,
         elapsedMs: elapsedMs ?? this.elapsedMs,
         prob: prob ?? this.prob,
         turnState: turnState ?? this.turnState,
@@ -155,6 +170,11 @@ class InterviewController extends Notifier<InterviewUiState> {
   bool _repeatRequested = false;
   // The last real question (not the "Take your time…" reprompt), so Repeat replays it.
   ({String text, String kind, String? type})? _asked;
+  // Premium Gemini voice (week 4): streamed with each reply; the phone voice is the fallback.
+  VoicePlayer? _voice;
+  StreamSubscription<TtsEvent>? _voiceSub;
+  bool _geminiOff = false; // turned off for this interview after a limit/key error
+  bool _lastAudioIsAsked = false; // the player's saved audio is the current question
   bool _ending = false;
   Future<RecordedAnswer>? _inFlight; // the answer being recorded right now
 
@@ -193,12 +213,17 @@ class InterviewController extends Notifier<InterviewUiState> {
     _mic = ref.read(micStreamFactoryProvider)();
     _rec = AnswerRecorder(_mic!);
     _ttsSub ??= _tts.events.listen(_onTtsEvent);
+    _voice = ref.read(voicePlayerProvider);
+    _voiceSub ??= _voice!.events.listen(_onTtsEvent);
     await ScreenAwake.set(true);
 
     final Map<String, dynamic> resp;
     try {
-      final headers = await _keys.forCaps([Capability.liveLlm, Capability.liveLlmFallback],
-          liveSpeed: _settings.interviewerSpeed);
+      final headers = await _keys.forCaps([
+        Capability.liveLlm,
+        Capability.liveLlmFallback,
+        if (_wantGemini) Capability.tts,
+      ], liveSpeed: _settings.interviewerSpeed);
       // No repeats across interviews: send what was asked in the last few sessions.
       final recent = await _repo.recentForRole(role);
       // Resume / JD / Real-interview modes: the pasted texts (read from the phone).
@@ -213,7 +238,9 @@ class InterviewController extends Notifier<InterviewUiState> {
             recentQuestions: recent.questions,
             mode: mode,
             cvText: cv,
-            jdText: jd),
+            jdText: jd,
+            ttsVoice: _wantGemini ? _settings.geminiVoice : '',
+            persona: _settings.interviewer),
         _mic!.open(),
       ]);
       resp = results[0] as Map<String, dynamic>;
@@ -236,18 +263,55 @@ class InterviewController extends Notifier<InterviewUiState> {
     state = state.copyWith(sessionId: _sessionId);
     _noteBackup(resp['llm']);
     _addLine(true, resp['message'] as String);
-    await _speakThenListen(resp['message'] as String, 'main', resp['question_type'] as String?);
+    await _speakThenListen(resp['message'] as String, 'main', resp['question_type'] as String?,
+        voice: resp['_voice'] as VoiceStream?);
+  }
+
+  bool get _wantGemini => _settings.usesGemini && !_geminiOff;
+
+  /// Speaks [message]: the streamed Gemini voice when it came with the reply, else (or if
+  /// no audio arrived) the phone's own voice. Completes when speech has finished.
+  Future<void> _say(String message, VoiceStream? voice, {bool asked = false}) async {
+    if (voice != null && _voice != null) {
+      final played = await _voice!.play(voice.pcm, sampleRate: voice.sampleRate);
+      final err = await voice.error;
+      if (played > 0) {
+        _lastAudioIsAsked = asked;
+        return;
+      }
+      if (err != null) {
+        _geminiOff = true; // e.g. the free tier's 10 a day: don't wait on it every turn
+        if (ref.mounted) {
+          state = state.copyWith(backupNote: err.contains('RATE_LIMITED')
+              ? "Gemini voice limit reached, so the phone's voice is speaking for the rest of this interview."
+              : "The Gemini voice isn't available right now, so the phone's voice is speaking.");
+        }
+      }
+    }
+    if (asked) _lastAudioIsAsked = false;
+    await _tts.speak(message, voice: _settings.voice, rate: _settings.ttsRate);
   }
 
   // ---------------------------------------------------------------- loop
-  Future<void> _speakThenListen(String message, String kind, String? questionType) async {
+  Future<void> _speakThenListen(String message, String kind, String? questionType,
+      {VoiceStream? voice, bool replay = false}) async {
     if (!_alive) return;
     _kind = kind;
     _questionType = questionType;
     if (kind != 'reprompt') _asked = (text: message, kind: kind, type: questionType);
-    state = state.copyWith(phase: InterviewPhase.interviewerSpeaking, currentQuestion: message,
+    // The "Take your time" prompt is spoken but the QUESTION stays on screen (owner report).
+    final reprompt = kind == 'reprompt' && _asked != null;
+    state = state.copyWith(
+        phase: InterviewPhase.interviewerSpeaking,
+        currentQuestion: reprompt ? _asked!.text : message,
+        coachNote: reprompt ? message : null,
+        clearCoachNote: !reprompt,
         nearMax: false);
-    await _tts.speak(message, rate: _settings.ttsRate); // mic open, frames dropped
+    // mic open, frames dropped while speaking. Repeat replays the saved Gemini audio
+    // (no new, paid/rate-limited call) when it is this question's.
+    if (!(replay && _lastAudioIsAsked && await (_voice?.replayLast() ?? Future.value(false)))) {
+      await _say(message, voice, asked: kind != 'reprompt');
+    }
     if (!_alive) return;
     await _listen();
   }
@@ -267,7 +331,7 @@ class InterviewController extends Notifier<InterviewUiState> {
     final rel = p.join('recordings', _sessionId!, '$turnId.wav');
     final path = p.join(_docsDir, rel);
     state = state.copyWith(phase: InterviewPhase.listening, prob: 0,
-        turnState: TurnState.waitingForSpeech);
+        turnState: TurnState.waitingForSpeech, onHold: false);
     unawaited(listeningHaptic(enabled: _settings.haptic));
     var frames = 0;
     final rec = await (_inFlight = _rec!.listen(
@@ -288,7 +352,7 @@ class InterviewController extends Notifier<InterviewUiState> {
         _repeatRequested = false;
         final q = _asked; // the question itself, never the reprompt message
         await _speakThenListen(q?.text ?? state.currentQuestion, q?.kind ?? _kind,
-            q?.type ?? _questionType);
+            q?.type ?? _questionType, replay: true);
       }
       return;
     }
@@ -309,10 +373,12 @@ class InterviewController extends Notifier<InterviewUiState> {
         if (!noAnswer) Capability.stt,
         Capability.liveLlm,
         Capability.liveLlmFallback,
+        if (_wantGemini) Capability.tts,
       ], liveSpeed: _settings.interviewerSpeed);
       resp = await _api.turn(state: _engineState, headers: headers,
           wavPath: noAnswer ? null : rec.path, noAnswer: noAnswer,
-          liveSpeed: _settings.interviewerSpeed, speechRegions: rec.speechRegions);
+          liveSpeed: _settings.interviewerSpeed, speechRegions: rec.speechRegions,
+          ttsVoice: _wantGemini ? _settings.geminiVoice : '');
     } on ApiException catch (e) {
       _latencyFrom = null;
       // Keep the recording: Retry resends the SAME audio (PRD US-3.6 AC2).
@@ -357,21 +423,33 @@ class InterviewController extends Notifier<InterviewUiState> {
     _addLine(true, message);
     if (resp['ended'] == true) {
       state = state.copyWith(phase: InterviewPhase.interviewerSpeaking, currentQuestion: message);
-      await _tts.speak(message, rate: _settings.ttsRate);
+      await _say(message, resp['_voice'] as VoiceStream?);
       await _finish(completed: true);
       return;
     }
     final action = resp['action'] as String?;
     final kind = switch (action) { 'follow_up' => 'follow_up', 'reprompt' => 'reprompt', _ => 'main' };
-    await _speakThenListen(message, kind, resp['question_type'] as String?);
+    await _speakThenListen(message, kind, resp['question_type'] as String?,
+        voice: resp['_voice'] as VoiceStream?);
   }
 
   // ---------------------------------------------------------------- user actions
   void done() => _rec?.done();
 
-  /// Hear the question again. Only before you've started answering.
+  /// Press and hold to think (owner request): while held, silence won't end the answer.
+  void setHold(bool on) {
+    if (state.phase != InterviewPhase.listening || _rec == null || state.onHold == on) return;
+    _rec!.setHold(on);
+    state = state.copyWith(onHold: on);
+  }
+
+  /// Hear the question again. Allowed until you've really started answering (about 1 s of
+  /// speech). Before, any noise blocked it while the button still looked tappable.
+  bool get canRepeat => state.phase == InterviewPhase.listening &&
+      state.turnState != TurnState.armed && !(_rec?.isArmed ?? true);
+
   void repeat() {
-    if (state.phase != InterviewPhase.listening || (_rec?.heardSpeech ?? true)) return;
+    if (!canRepeat) return;
     _repeatRequested = true;
     _rec?.cancel();
   }
@@ -435,6 +513,8 @@ class InterviewController extends Notifier<InterviewUiState> {
   void _cleanup() {
     _clock?.cancel();
     _ttsSub?.cancel();
+    _voiceSub?.cancel();
+    unawaited(_voice?.stop());
     final wasRunning = _mic != null;
     _rec?.cancel();
     unawaited(_mic?.close());

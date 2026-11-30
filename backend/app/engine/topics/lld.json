@@ -1,0 +1,208 @@
+[
+  {
+    "id": "lld_oop_basics",
+    "title": "OOP basics",
+    "hint": "encapsulation, inheritance, polymorphism, abstraction",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ]
+  },
+  {
+    "id": "lld_interfaces",
+    "title": "Interfaces vs abstract classes",
+    "hint": "contracts, default behaviour, when to use which",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ]
+  },
+  {
+    "id": "lld_uml",
+    "title": "Class relationships",
+    "hint": "association, aggregation, composition, UML class diagrams",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ]
+  },
+  {
+    "id": "lld_solid",
+    "title": "SOLID principles",
+    "hint": "single responsibility, open closed, Liskov, interface segregation, dependency inversion",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "lld_composition",
+    "title": "Composition vs inheritance",
+    "hint": "has-a vs is-a, flexibility, fragile base class",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "lld_library",
+    "title": "Design a library management system",
+    "hint": "books, members, loans, fines, classes and relationships",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ]
+  },
+  {
+    "id": "lld_snake_ladder",
+    "title": "Design snake and ladder",
+    "hint": "board, players, dice, game loop, extensibility",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ]
+  },
+  {
+    "id": "lld_parking_lot",
+    "title": "Design a parking lot",
+    "hint": "spots, vehicles, levels, allocation strategy, tickets",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "lld_creational",
+    "title": "Creational patterns",
+    "hint": "factory, builder, singleton and its pitfalls",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "lld_lru_cache",
+    "title": "Design an LRU cache",
+    "hint": "hash map plus doubly linked list, get and put in O(1), interface",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "lld_vending",
+    "title": "Design a vending machine",
+    "hint": "state pattern, inventory, payment, change",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "lld_logger",
+    "title": "Design a logging framework",
+    "hint": "log levels, appenders, formatters, chain of responsibility",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "lld_notification",
+    "title": "Design a notification module",
+    "hint": "observer pattern, channels, templates, retries",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid"
+    ]
+  },
+  {
+    "id": "lld_behavioral",
+    "title": "Behavioural patterns",
+    "hint": "strategy, observer, command, when each fits",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "lld_elevator",
+    "title": "Design an elevator system",
+    "hint": "elevator state, request scheduling, direction, multiple cars",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "lld_splitwise",
+    "title": "Design an expense-sharing app",
+    "hint": "users, groups, expenses, balances, simplifying debts",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "lld_chess",
+    "title": "Design a chess game",
+    "hint": "board, pieces, move validation, polymorphism, game state",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "lld_booking",
+    "title": "Design movie ticket booking",
+    "hint": "shows, seats, booking, seat locking, payment flow",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "lld_rate_limiter_class",
+    "title": "Design a rate limiter class",
+    "hint": "interface, token bucket class, thread safety, configuration",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  },
+  {
+    "id": "lld_concurrency",
+    "title": "Concurrency in object design",
+    "hint": "thread safety, locks, immutability, race conditions",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ]
+  }
+]

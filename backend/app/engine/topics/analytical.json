@@ -1,0 +1,248 @@
+[
+  {
+    "id": "pz_water_jugs",
+    "title": "Measure 4 litres with a 3-litre and a 5-litre jug",
+    "hint": "fill, pour, empty steps; state after each step",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ],
+    "solution": "Fill the 5 L jug and pour into the 3 L jug: 2 L stay in the 5 L jug. Empty the 3 L jug and pour the 2 L into it. Fill the 5 L jug again and top up the 3 L jug (only 1 L fits): exactly 4 L remain in the 5 L jug. (Another valid route: fill 3, pour into 5, fill 3, top up 5 leaving 1 L in the 3 L jug, empty 5, pour the 1 L in, fill 3 and pour: 4 L.)",
+    "statement": "You have a 3-litre jug and a 5-litre jug with no markings, and unlimited water. How do you measure exactly 4 litres?"
+  },
+  {
+    "id": "pz_burning_ropes",
+    "title": "Measure 45 minutes with two ropes that each burn in one hour unevenly",
+    "hint": "light one rope from both ends, the other from one end",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ],
+    "solution": "At the same moment light rope A at both ends and rope B at one end. Rope A burns out after 30 minutes; at that moment light the other end of rope B. B's remaining 30 minutes of rope now burns from both ends in 15 minutes: 30 + 15 = 45 minutes.",
+    "statement": "You have two ropes. Each takes exactly one hour to burn, but they burn unevenly, so half a rope doesn't mean half an hour. How do you measure exactly 45 minutes?"
+  },
+  {
+    "id": "pz_light_switches",
+    "title": "Three switches, one bulb in another room, one visit",
+    "hint": "use heat: leave one on, switch it off, check warm bulb",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ],
+    "solution": "Turn switch 1 on for a few minutes, then turn it off and turn switch 2 on. Go into the room: if the bulb is on it is switch 2; off but warm, switch 1; off and cold, switch 3.",
+    "statement": "Three switches outside a room control one light bulb inside. You can flip the switches as you like, then enter the room only once. How do you find which switch controls the bulb?"
+  },
+  {
+    "id": "pz_heavier_ball",
+    "title": "Find the heavier ball among 8 with two weighings",
+    "hint": "split into groups of 3, 3 and 2",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ],
+    "solution": "Split into 3, 3 and 2. Weigh 3 against 3. If they balance, the heavy ball is one of the remaining 2: weigh those two against each other and the heavier one is it. If they don't balance, take the heavier group of 3 and weigh 1 against 1: if those balance, the third ball is heavy; otherwise the heavier side is. Always exactly two weighings.",
+    "statement": "You have 8 identical-looking balls; one is slightly heavier. You can use a balance scale only twice. How do you find the heavy ball?"
+  },
+  {
+    "id": "pz_river_crossing",
+    "title": "Wolf, goat and cabbage river crossing",
+    "hint": "the goat goes first and comes back once",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ],
+    "solution": "Take the goat across and come back alone. Take the wolf across and bring the goat back. Take the cabbage across and come back alone. Take the goat across. Seven crossings; the wolf and goat, or goat and cabbage, are never left alone.",
+    "statement": "A farmer must cross a river with a wolf, a goat and a cabbage. The boat carries the farmer and one item. Left alone, the wolf eats the goat and the goat eats the cabbage. How does he get everything across?"
+  },
+  {
+    "id": "pz_hundred_doors",
+    "title": "100 doors toggled on 100 passes: which stay open",
+    "hint": "doors with an odd number of divisors, perfect squares",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ],
+    "solution": "Door n is toggled once for every divisor of n. Divisors come in pairs, except for perfect squares, which have an odd number of divisors, so only perfect-square doors stay open: 1, 4, 9, 16, 25, 36, 49, 64, 81, 100 (10 doors).",
+    "statement": "There are 100 closed doors in a row. On pass 1 you toggle every door, on pass 2 every second door, on pass 3 every third door, and so on up to pass 100. Which doors are open at the end?"
+  },
+  {
+    "id": "pz_missing_number",
+    "title": "Find the missing number from 1 to n in an array",
+    "hint": "sum formula or XOR, O(n) time, O(1) memory",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ],
+    "solution": "Expected sum n(n+1)/2 minus the actual sum of the array gives the missing number, in O(n) time and O(1) space. XOR of 1..n with all elements also works and avoids overflow.",
+    "statement": "An array holds n minus 1 distinct numbers from 1 to n, so exactly one number is missing. How do you find it in one pass with constant extra memory?"
+  },
+  {
+    "id": "pz_tower_of_hanoi",
+    "title": "Tower of Hanoi: how many moves for n disks",
+    "hint": "recursion, 2 to the power n minus 1",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior",
+      "mid"
+    ],
+    "solution": "2^n - 1 moves. Recursion: move n-1 disks to the spare peg, move the largest disk, then move the n-1 disks on top of it: T(n) = 2T(n-1) + 1, T(1) = 1.",
+    "statement": "In the Tower of Hanoi you move n disks from one peg to another using a third peg, one disk at a time, never putting a bigger disk on a smaller one. How many moves does it take, and why?"
+  },
+  {
+    "id": "pz_clock_angle",
+    "title": "Angle between clock hands at 3:15",
+    "hint": "hour hand moves half a degree per minute",
+    "type": "technical",
+    "levels": [
+      "intern",
+      "junior"
+    ],
+    "solution": "At 3:15 the minute hand is at 90 degrees. The hour hand moves 0.5 degrees per minute, so it is at 90 + 15 x 0.5 = 97.5 degrees. The angle is 7.5 degrees (not 0).",
+    "statement": "What is the angle between the hour hand and the minute hand of a clock at 3:15?"
+  },
+  {
+    "id": "pz_bridge_torch",
+    "title": "Four people cross a bridge at night with one torch (1, 2, 5, 10 minutes)",
+    "hint": "send the two slowest together, 17 minutes",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid"
+    ],
+    "solution": "1 and 2 cross (2 min), 1 returns (1), 5 and 10 cross together (10), 2 returns (2), 1 and 2 cross (2): total 17 minutes. Sending the two slowest together is the key idea.",
+    "statement": "Four people must cross a bridge at night. They have one torch, at most two can cross at a time, and anyone crossing needs the torch. They take 1, 2, 5 and 10 minutes, and a pair walks at the slower person's speed. What is the shortest total time?"
+  },
+  {
+    "id": "pz_chessboard",
+    "title": "Cover a chessboard with two opposite corners removed using dominoes",
+    "hint": "colouring argument, each domino covers one black and one white",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid",
+      "senior"
+    ],
+    "solution": "Impossible. Opposite corners have the same colour, so the board has 32 squares of one colour and 30 of the other. Every domino covers one black and one white square, so 31 dominoes would need 31 of each.",
+    "statement": "Two opposite corners are removed from an 8 by 8 chessboard. Can you cover the remaining 62 squares with 31 dominoes, each covering two neighbouring squares? Why or why not?"
+  },
+  {
+    "id": "pz_trailing_zeros",
+    "title": "Count the trailing zeros in 100 factorial",
+    "hint": "count factors of 5, 25 adds one more",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid"
+    ],
+    "solution": "Each trailing zero needs a factor 10 = 2 x 5 and fives are rarer, so count factors of 5: floor(100/5) + floor(100/25) = 20 + 4 = 24 trailing zeros.",
+    "statement": "How many zeros are at the end of 100 factorial?"
+  },
+  {
+    "id": "pz_cycle_detection",
+    "title": "Detect a cycle in a linked list without extra memory",
+    "hint": "Floyd's tortoise and hare, slow and fast pointers",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid",
+      "senior"
+    ],
+    "solution": "Floyd's tortoise and hare: slow moves 1 step, fast moves 2. If fast reaches null there is no cycle; if they meet there is a cycle. O(n) time, O(1) space. To find where the cycle starts, move one pointer back to the head and advance both one step at a time; they meet at the start.",
+    "statement": "How do you detect whether a singly linked list has a cycle, using only constant extra memory?"
+  },
+  {
+    "id": "pz_find_duplicate",
+    "title": "Find the duplicate in an array of n plus 1 numbers from 1 to n",
+    "hint": "constant memory, cycle detection on indices, or binary search on values",
+    "type": "technical",
+    "levels": [
+      "junior",
+      "mid",
+      "senior"
+    ],
+    "solution": "Treat each value as a pointer to an index: with n+1 values in 1..n there must be a cycle, and its entrance is the duplicate (Floyd's cycle detection, O(n) time, O(1) space, array not modified). Alternative: binary search on the value range, counting how many values are <= mid.",
+    "statement": "An array has n plus 1 numbers, each between 1 and n, so at least one number repeats. How do you find a duplicate without changing the array and with constant extra memory?"
+  },
+  {
+    "id": "pz_two_eggs",
+    "title": "Two eggs and 100 floors: find the highest safe floor",
+    "hint": "minimise worst-case drops, decreasing steps, 14 drops",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "solution": "Use decreasing steps so the worst case is the same everywhere: drop the first egg at 14, then 27, 39, 50, 60, 69, 77, 84, 90, 95, 99, 100. When it breaks, test floors one by one with the second egg from the last safe floor + 1. Worst case 14 drops, because 14 + 13 + ... + 1 = 105 >= 100.",
+    "statement": "You have two identical eggs and a 100-floor building. An egg breaks if dropped from a certain floor or higher. What strategy finds that floor with the fewest drops in the worst case?"
+  },
+  {
+    "id": "pz_25_horses",
+    "title": "Find the 3 fastest of 25 horses using a 5-lane track",
+    "hint": "no timer, 7 races, eliminate by group ranking",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "solution": "Race 5 groups of 5 (5 races). Race the 5 winners (race 6): the winner is the fastest overall. Rank groups A, B, C by their winner's place. Only A2, A3, B1, B2 and C1 can be 2nd or 3rd; race them (race 7) and take the top two. 7 races in total.",
+    "statement": "You have 25 horses and a track that races 5 at a time, with no timer: you only see the finishing order. What is the minimum number of races to find the 3 fastest horses?"
+  },
+  {
+    "id": "pz_poisoned_wine",
+    "title": "Find 1 poisoned bottle among 1000 with 10 testers in one round",
+    "hint": "binary encoding, each tester is one bit",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "solution": "Number the bottles 0 to 999 in binary (10 bits, up to 1023). Tester i drinks from every bottle whose bit i is 1. After one round, the testers who die spell out the poisoned bottle's number in binary.",
+    "statement": "One of 1000 wine bottles is poisoned. Anyone who drinks it shows symptoms after exactly 24 hours. You have 10 testers and only 24 hours. How do you find the poisoned bottle?"
+  },
+  {
+    "id": "pz_prisoner_hats",
+    "title": "Prisoners in a line guess their hat colours",
+    "hint": "the first one says the parity of what they see",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "solution": "With two colours and everyone seeing the hats in front: the last prisoner says 'red' if they see an odd number of red hats, otherwise 'blue' (50% chance for them). Each next prisoner counts the reds ahead plus the reds already announced behind and uses the parity to know their own colour. Everyone except the first is guaranteed right.",
+    "statement": "Prisoners stand in a line, each wearing a red or blue hat. Each one sees every hat in front, but not their own or those behind. Starting from the back, each says one colour aloud. What strategy saves the most prisoners?"
+  },
+  {
+    "id": "pz_pirates_gold",
+    "title": "Five pirates divide 100 gold coins",
+    "hint": "backward induction from two pirates",
+    "type": "technical",
+    "levels": [
+      "mid",
+      "senior"
+    ],
+    "solution": "Backward induction (a plan passes with at least half the votes, the proposer votes too). 2 pirates: D takes all 100. 3: C gives E 1 (99, 0, 1). 4: B gives D 1 (99, 0, 1, 0). 5: A gives C 1 and E 1, who would get nothing otherwise: A 98, B 0, C 1, D 0, E 1.",
+    "statement": "Five ranked pirates split 100 gold coins. The most senior proposes a split; if at least half vote yes it passes, otherwise he is thrown overboard and the next one proposes. They are perfectly logical and greedy. What should the most senior propose?"
+  },
+  {
+    "id": "pz_twelve_coins",
+    "title": "Find the fake coin among 12 (heavier or lighter) in 3 weighings",
+    "hint": "groups of 4, track which coins could be heavy or light",
+    "type": "technical",
+    "levels": [
+      "senior"
+    ],
+    "solution": "Weigh 4 vs 4. If balanced, the fake is in the other 4: weigh 3 of them against 3 genuine coins; if balanced, the 4th is fake (weigh it against a genuine coin to learn heavy or light); otherwise you know heavy or light, so weigh 2 of those 3 against each other. If the first weighing tips (left heavy), weigh H1 H2 L1 against H3 L2 G: balanced means H4, L3 or L4 (weigh L3 vs L4; the lighter is fake, balance means H4 heavy); left heavy means H1 or H2 heavy or L2 light (weigh H1 vs H2); left light means L1 light or H3 heavy (weigh L1 vs a genuine coin).",
+    "statement": "Among 12 coins one is fake: either heavier or lighter, and you don't know which. With a balance scale used three times, how do you find the fake coin and whether it is heavier or lighter?"
+  }
+]

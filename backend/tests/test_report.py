@@ -65,7 +65,7 @@ async def test_report_scores_fix_first_and_checks():
                answer("I would hash passwords with bcrypt and a salt so they can't be reversed.",
                       unclear="bcrypt", wps=1.0)]
     rep = await b.build_report(FallbackLlm(fake, None), "backend", "junior", answers)
-    assert rep["prompt_version"] == "report_v1" and rep["judged_by"] == ["fake-llm"]
+    assert rep["prompt_version"] == "report_v3" and rep["judged_by"] == ["fake-llm"]
     s = rep["scores"]
     assert all(0 <= s[k] <= 100 for k in ("overall", "answer", "delivery", "confidence"))
     a0, a1 = rep["answers"]
@@ -191,3 +191,114 @@ async def test_punctuation_only_turns_are_skipped():
     rep = await b.build_report(FallbackLlm(fake, None), "backend", "junior",
                                [answer("."), answer("I would hash passwords with bcrypt and a salt.")])
     assert len(rep["answers"]) == 1 and rep["answers"][0]["transcript"].startswith("I would")
+
+
+def retry_handler(text="I would hash passwords with bcrypt and a salt so they can't be reversed."):
+    def handler(req: httpx.Request) -> httpx.Response:
+        if req.url.path.endswith("/audio/transcriptions"):
+            words = [{"word": w, "start": i * 0.4, "end": i * 0.4 + 0.3} for i, w in enumerate(text.split())]
+            return httpx.Response(200, json={"text": text, "words": words, "duration": 6.0,
+                                             "segments": [{"text": text, "start": 0, "end": 6}]})
+        if req.url.host.startswith("generativelanguage"):
+            return httpx.Response(503, json={})
+        content = json.dumps({"answers": [judgement(0)]})
+        return httpx.Response(200, json={"choices": [{"message": {"content": content}}]})
+    return handler
+
+
+RETRY_HEADERS = {"X-STT-Provider": "groq", "X-STT-Key": "gsk_unitTestKey1234567890",
+                 "X-Report-LLM-Provider": "gemini", "X-Report-LLM-Key": "AIzaUnitTestKey1234567890",
+                 "X-Report-LLM-Fallback-Provider": "groq", "X-Report-LLM-Fallback-Key": "gsk_unitTestKey1234567890"}
+
+
+def test_evaluate_answer_returns_one_report_answer(make_client):
+    client, seen = make_client(retry_handler())
+    r = client.post("/v1/answers/evaluate", headers=RETRY_HEADERS,
+                    data={"question": "How should passwords be stored?", "question_type": "technical",
+                          "role": "backend", "level": "junior", "speech_regions": json.dumps([[0, 6000]])},
+                    files={"audio": ("a.wav", wav_tone(6.0), "audio/wav")})
+    assert r.status_code == 200, r.text
+    b_ = r.json()
+    a = b_["answer"]
+    assert a["transcript"].startswith("I would hash") and a["answer_score"] is not None
+    assert a["acoustic"]["pitch"]["median_hz"] == pytest.approx(180, abs=5)  # pitch ran too
+    assert b_["judged_by"] == ["groq (backup)"]
+    stt = next(x for x in seen if x.url.path.endswith("/audio/transcriptions"))
+    assert b"How should passwords be stored?" in stt.content  # question helps Whisper spell terms
+
+
+def test_evaluate_answer_needs_stt_and_report_keys(make_client):
+    client, _ = make_client(retry_handler())
+    h = {k: v for k, v in RETRY_HEADERS.items() if not k.startswith("X-STT")}
+    r = client.post("/v1/answers/evaluate", headers=h,
+                    data={"question": "Q?", "role": "backend", "level": "junior"},
+                    files={"audio": ("a.wav", wav_tone(), "audio/wav")})
+    assert r.status_code == 401 and r.json()["error"]["code"] == "STT_KEY_MISSING"
+
+
+def test_evaluate_answer_with_no_speech(make_client):
+    client, _ = make_client(retry_handler(text="."))
+    r = client.post("/v1/answers/evaluate", headers=RETRY_HEADERS,
+                    data={"question": "Q?", "role": "backend", "level": "junior"},
+                    files={"audio": ("a.wav", wav_tone(), "audio/wav")})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "NO_SPEECH"
+
+
+def test_practice_speech_returns_feedback_without_an_ai_judge(make_client):
+    long = " ".join(["so um the index helps the database find rows quickly"] * 8)
+    client, seen = make_client(retry_handler(text=long))
+    r = client.post("/v1/practice/speech", headers={"X-STT-Provider": "groq", "X-STT-Key": "gsk_unitTestKey1234567890"},
+                    data={"prompt": "Explain an index."},
+                    files={"audio": ("a.wav", wav_tone(4.0), "audio/wav")})
+    assert r.status_code == 200, r.text
+    b_ = r.json()
+    keys = {i["key"] for i in b_["feedback"]}
+    assert {"pace", "fillers", "pauses"} <= keys and b_["metrics"]["fillers"] == 8
+    assert not any("chat/completions" in str(x.url) or "generativelanguage" in str(x.url) for x in seen)
+
+
+def test_reading_accuracy_finds_skipped_and_changed_words():
+    from app.api.report import reading_accuracy
+    r = reading_accuracy("The quick brown fox jumps over the lazy dog.",
+                         "The um quick fox jumps over a lazy dog")
+    assert r["words"] == 9 and r["missed"] == ["brown"]
+    assert r["changed"] == ["the → a"] and r["accuracy"] == 78
+
+
+def test_reading_practice_does_not_prompt_whisper_with_the_text(make_client):
+    client, seen = make_client(retry_handler(text="The quick fox jumps over the lazy dog."))
+    r = client.post("/v1/practice/speech", headers={"X-STT-Provider": "groq", "X-STT-Key": "gsk_unitTestKey1234567890"},
+                    data={"reference_text": "The quick brown fox jumps over the lazy dog."},
+                    files={"audio": ("a.wav", wav_tone(3.0), "audio/wav")})
+    assert r.status_code == 200, r.text
+    assert r.json()["reading"]["missed"] == ["brown"]
+    stt = next(x for x in seen if x.url.path.endswith("/audio/transcriptions"))
+    assert b"brown fox" not in stt.content  # would hide skipped words
+
+
+def test_random_practice_question_comes_from_the_topic_banks(make_client):
+    import random as rnd
+    from app.engine.practice_questions import random_question
+    seen = {random_question("junior", rng=rnd.Random(i))["role"] for i in range(40)}
+    assert len(seen) >= 4  # spread across sections, not one bank
+    b_ = random_question("mid", "behavioural", rng=rnd.Random(1))
+    assert b_["question_type"] == "behavioural" and b_["role"] == "hr"
+    client, _ = make_client(lambda req: httpx.Response(500))
+    r = client.get("/v1/practice/random-question", params={"level": "senior", "role": "backend"})
+    assert r.status_code == 200 and r.json()["question"].endswith(("?", "."))
+
+
+def test_analytical_random_questions_are_puzzles_without_the_solution():
+    import random as rnd
+    from app.engine.practice_questions import random_question
+    for i in range(30):
+        q = random_question("mid", role="analytical", rng=rnd.Random(i))
+        if q["role"] != "analytical":
+            continue
+        assert "Think about" not in q["question"]  # the hint (solution) is never shown
+        assert q["question"].endswith(("out loud.", "step by step.", "three steps."))
+
+
+def test_report_prompt_v2_demands_the_real_answer():
+    text = b.PROMPT.read_text(encoding="utf-8")
+    assert "state the CORRECT answer" in text and "double-check any arithmetic" in text

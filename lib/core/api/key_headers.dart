@@ -6,7 +6,8 @@ enum Capability {
   liveLlm('X-Live-LLM', 'groq', ProviderKey.stt),
   liveLlmFallback('X-Live-LLM-Fallback', 'gemini', ProviderKey.llm),
   reportLlm('X-Report-LLM', 'gemini', ProviderKey.llm),
-  reportLlmFallback('X-Report-LLM-Fallback', 'groq', ProviderKey.stt); // week 3: Groq backup
+  reportLlmFallback('X-Report-LLM-Fallback', 'groq', ProviderKey.stt), // week 3: Groq backup
+  tts('X-TTS', 'gemini', ProviderKey.llm); // week 4: premium Gemini voice
 
   const Capability(this.headerPrefix, this.provider, this.key);
 

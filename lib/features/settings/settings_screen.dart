@@ -6,6 +6,10 @@ import '../../core/api/api_client.dart';
 import '../interview/turn_detector.dart';
 import '../onboarding/key_setup_screen.dart';
 import '../onboarding/privacy_screen.dart';
+import '../../app/theme.dart';
+import '../../app/widgets.dart';
+import 'voice_catalog.dart';
+import 'voice_picker_screen.dart';
 
 /// Interviewer options (value, title, description). Big models: responses can be VERY slow.
 const interviewerOptions = [
@@ -66,9 +70,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           }
           final ctl = ref.read(settingsProvider.notifier);
           return ListView(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(20, 4, 20, 24 + MediaQuery.paddingOf(context).bottom),
             children: [
-              Text('Server', style: Theme.of(context).textTheme.titleMedium),
+              const Eyebrow('Server'),
+              const SizedBox(height: 8),
               TextField(
                 controller: _url,
                 keyboardType: TextInputType.url,
@@ -91,7 +96,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onTap: () => Navigator.of(context)
                     .push(MaterialPageRoute(builder: (_) => const KeySetupScreen())),
               ),
-              const Divider(height: 32),
+              const SizedBox(height: 24),
+              const Eyebrow('Interview'),
+              const SizedBox(height: 8),
+              SrCard(
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                onTap: () => Navigator.of(context)
+                    .push(MaterialPageRoute(builder: (_) => const VoicePickerScreen())),
+                child: ListTile(
+                  leading: InterviewerAvatar(
+                      (interviewerById(s.interviewer) ?? interviewers.first).name, size: 38),
+                  title: const Text('Interviewer & voice'),
+                  subtitle: Text('${(interviewerById(s.interviewer) ?? interviewers.first).name} · '
+                      '${s.usesGemini ? 'Natural Gemini voice' : 'Phone voice'}'),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                ),
+              ),
+              const SizedBox(height: 16),
               Text('End-of-answer silence: ${(s.silenceMs / 1000).toStringAsFixed(1)} s'
                   '${s.silenceMs == defaultSilenceMs ? ' (recommended)' : ''}'),
               Slider(
@@ -105,17 +126,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               const Text('How long you can pause to think before your answer counts as finished. '
                   'You can always tap Done.'),
               const Divider(height: 32),
-              Text('Interviewer', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: 8),
-              for (final (value, title, desc) in interviewerOptions)
-                RadioListTile<String>(
-                  contentPadding: EdgeInsets.zero,
-                  value: value,
-                  groupValue: s.interviewerSpeed,
-                  onChanged: (v) => ctl.save(s.copyWith(interviewerSpeed: v)),
-                  title: Text(title),
-                  subtitle: Text(desc),
+              const Eyebrow('Interviewer model'),
+              const SizedBox(height: 8),
+              for (final (value, title, desc) in interviewerOptions) ...[
+                SelectTile(
+                  icon: switch (value) {
+                    'fast' => Icons.bolt_rounded,
+                    'deep' => Icons.psychology_rounded,
+                    'deep_gemini' => Icons.auto_awesome_rounded,
+                    _ => Icons.verified_rounded,
+                  },
+                  title: title,
+                  subtitle: desc,
+                  selected: s.interviewerSpeed == value,
+                  onTap: () => ctl.save(s.copyWith(interviewerSpeed: value)),
                 ),
+                const SizedBox(height: 10),
+              ],
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 title: const Text("Vibrate when it's my turn"),

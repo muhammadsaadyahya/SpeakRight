@@ -42,10 +42,13 @@ class ReportController extends AsyncNotifier<Map<String, dynamic>> {
         ? <String, dynamic>{}
         : Map<String, dynamic>.from(jsonDecode(session['engine_state'] as String) as Map);
     // The interviewer stored "did you mean X?" terms on each user answer in its state.
-    final unclear = [
+    final userItems = [
       for (final h in (engine['history'] as List? ?? const []))
-        if (h is Map && h['speaker'] == 'user') h['unclear_term'] as String?,
+        if (h is Map && h['speaker'] == 'user') h,
     ];
+    final unclear = [for (final h in userItems) h['unclear_term'] as String?];
+    // the topic each answer was about: puzzles get their verified solution in the report
+    final topics = [for (final h in userItems) h['topic'] as String?];
 
     final answers = <Map<String, dynamic>>[];
     var u = 0;
@@ -53,6 +56,7 @@ class ReportController extends AsyncNotifier<Map<String, dynamic>> {
       final text = (t['transcript_text'] as String? ?? '').trim();
       if (text.isEmpty) continue;
       answers.add({
+        'id': t['id'], // echoed back so a Retry is saved under this answer
         'question': t['question_text'],
         'question_type': t['question_type'] ?? 'technical',
         'transcript': {
@@ -63,6 +67,7 @@ class ReportController extends AsyncNotifier<Map<String, dynamic>> {
         },
         'acoustic': t['acoustic_json'] == null ? null : jsonDecode(t['acoustic_json'] as String),
         'unclear_term': u < unclear.length ? unclear[u] : null,
+        'topic_id': u < topics.length ? topics[u] : null,
       });
       u++;
     }

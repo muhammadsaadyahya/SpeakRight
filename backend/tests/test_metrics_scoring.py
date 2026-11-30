@@ -184,3 +184,18 @@ def test_pool_is_total_count_over_total_time():
     assert abs(p.speaking_min - (a.speaking_min + b.speaking_min)) < 1e-9
     assert abs(p.fpm - 1 / p.speaking_min) < 1e-9
     assert a.fpm > 2.5 and p.fpm < 1.1  # the short answer alone looks bad; pooled it's fine
+
+
+def test_short_answer_pace_is_converted_to_words_per_minute():
+    from app.report.speech_feedback import speech_feedback
+    # 33 words spoken evenly over ~15 s at 2.2 words/s ≈ 132 words/min
+    m = tm.compute(evenly(" ".join(["word"] * 33), wps=2.2))
+    item = next(i for i in speech_feedback(m, None, rates=False) if i["key"] == "pace")
+    assert "words/min" in item["value"] and item["status"] == "good"
+    # too fast in a short answer is judged too: 4 words/s = 240 words/min
+    fast = tm.compute(evenly(" ".join(["word"] * 30), wps=4.0))
+    item = next(i for i in speech_feedback(fast, None, rates=False) if i["key"] == "pace")
+    assert item["status"] == "work" and item["tip"]
+    # fillers stay counts on short answers
+    fill = next(i for i in speech_feedback(m, None, rates=False) if i["key"] == "fillers")
+    assert fill["status"] == "info"

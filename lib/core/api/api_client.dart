@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 
+import 'voice_stream.dart';
+
 /// Error from the backend in its standard format (TRD §6.4), or a network failure.
 class ApiException implements Exception {
   ApiException(this.code, this.message, {this.capability, this.status});
@@ -55,6 +57,29 @@ class ApiClient {
     }
   }
 
+  /// Like [_call], but when [voice] is set the reply is read as a stream: the reply map
+  /// comes first and the Gemini voice follows under "_voice" (see voice_stream.dart).
+  Future<Map<String, dynamic>> _callVoice(
+      Future<Response<dynamic>> Function(Options extra) send, bool voice) async {
+    if (!voice) {
+      return _call(() => send(Options()), (d) => Map<String, dynamic>.from(d as Map));
+    }
+    try {
+      final r = await send(Options(responseType: ResponseType.stream));
+      return readMaybeVoice(r.data as ResponseBody);
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      if (data is ResponseBody) {
+        // error bodies arrive as a stream too: decode them to the usual JSON first
+        try {
+          final text = await utf8.decodeStream(data.stream.cast<List<int>>());
+          e.response!.data = jsonDecode(text);
+        } catch (_) {}
+      }
+      throw _toApiException(e);
+    }
+  }
+
   static ApiException _toApiException(DioException e) {
     if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.receiveTimeout ||
@@ -97,9 +122,11 @@ class ApiClient {
     String mode = 'general',
     String cvText = '',
     String jdText = '',
+    String ttsVoice = '',
+    String persona = '',
   }) =>
-      _call(
-        () => _dio.post('/v1/interview/start',
+      _callVoice(
+        (extra) => _dio.post('/v1/interview/start',
             data: {
               'role': role,
               'level': level,
@@ -110,9 +137,11 @@ class ApiClient {
               'mode': mode,
               if (cvText.isNotEmpty) 'cv_text': cvText,
               if (jdText.isNotEmpty) 'jd_text': jdText,
+              if (ttsVoice.isNotEmpty) 'tts_voice': ttsVoice,
+              if (persona.isNotEmpty) 'persona': persona,
             },
-            options: Options(headers: headers, receiveTimeout: interviewTimeout)),
-        (d) => Map<String, dynamic>.from(d as Map),
+            options: extra.copyWith(headers: headers, receiveTimeout: interviewTimeout)),
+        ttsVoice.isNotEmpty,
       );
 
   /// One turn. Sends the WAV file (or no_answer=true) plus the interview state.
@@ -123,9 +152,11 @@ class ApiClient {
     bool noAnswer = false,
     String liveSpeed = 'thorough',
     List<List<int>>? speechRegions,
+    String ttsVoice = '',
   }) async {
     final form = FormData.fromMap({
       'state': jsonEncode(state),
+      if (ttsVoice.isNotEmpty) 'tts_voice': ttsVoice,
       if (speechRegions != null && speechRegions.isNotEmpty && !noAnswer)
         'speech_regions': jsonEncode(speechRegions),
       'no_answer': noAnswer ? 'true' : 'false',
@@ -134,9 +165,82 @@ class ApiClient {
         'audio': await MultipartFile.fromFile(wavPath,
             filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
     });
+    return _callVoice(
+      (extra) => _dio.post('/v1/interview/turn', data: form,
+          options: extra.copyWith(headers: headers, receiveTimeout: interviewTimeout)),
+      ttsVoice.isNotEmpty,
+    );
+  }
+
+  /// Hear a Gemini interviewer (Settings → Interviewer voice). Needs the TTS key.
+  Future<Map<String, dynamic>> voicePreview({
+    required String voice,
+    required String text,
+    required Map<String, String> headers,
+  }) =>
+      _callVoice(
+        (extra) => _dio.post('/v1/interview/voice-preview',
+            data: {'voice': voice, 'text': text},
+            options: extra.copyWith(headers: headers, receiveTimeout: interviewTimeout)),
+        true,
+      );
+
+  /// Learn > Voice training: how you spoke (pace, pauses, fillers…), no AI judge.
+  Future<Map<String, dynamic>> practiceSpeech({
+    required String wavPath,
+    required String prompt,
+    required Map<String, String> headers,
+    List<List<int>>? speechRegions,
+    String referenceText = '',
+  }) async {
+    final form = FormData.fromMap({
+      'prompt': prompt,
+      if (referenceText.isNotEmpty) 'reference_text': referenceText,
+      if (speechRegions != null && speechRegions.isNotEmpty)
+        'speech_regions': jsonEncode(speechRegions),
+      'audio': await MultipartFile.fromFile(wavPath,
+          filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
+    });
     return _call(
-      () => _dio.post('/v1/interview/turn', data: form,
-          options: Options(headers: headers, receiveTimeout: interviewTimeout)),
+      () => _dio.post('/v1/practice/speech', data: form,
+          options: Options(headers: headers, receiveTimeout: reportTimeout)),
+      (d) => Map<String, dynamic>.from(d as Map),
+    );
+  }
+
+  /// Learn randomizer: a random question from the interview topic banks (no keys).
+  Future<Map<String, dynamic>> randomQuestion({required String level, String kind = 'technical',
+      String? role}) =>
+      _call(
+        () => _dio.get('/v1/practice/random-question',
+            queryParameters: {'level': level, 'kind': kind, if (role != null) 'role': role}),
+        (d) => Map<String, dynamic>.from(d as Map),
+      );
+
+  /// Retry ONE answer (PRD F5): transcribe + judge it like in the report. Needs the STT
+  /// and report keys (TRD §6.1 POST /v1/answers/evaluate).
+  Future<Map<String, dynamic>> evaluateAnswer({
+    required String wavPath,
+    required String question,
+    required String questionType,
+    required String role,
+    required String level,
+    required Map<String, String> headers,
+    List<List<int>>? speechRegions,
+  }) async {
+    final form = FormData.fromMap({
+      'question': question,
+      'question_type': questionType,
+      'role': role,
+      'level': level,
+      if (speechRegions != null && speechRegions.isNotEmpty)
+        'speech_regions': jsonEncode(speechRegions),
+      'audio': await MultipartFile.fromFile(wavPath,
+          filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
+    });
+    return _call(
+      () => _dio.post('/v1/answers/evaluate', data: form,
+          options: Options(headers: headers, receiveTimeout: reportTimeout)),
       (d) => Map<String, dynamic>.from(d as Map),
     );
   }

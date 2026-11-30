@@ -55,6 +55,11 @@ class Settings(BaseSettings):
     # Report (week-3 decision): Gemini 3.5 Flash-Lite (3/3 reliable, 2.8 s in a benchmark;
     # bigger Gemini models failed or timed out on the free tier), Groq gpt-oss-120b as backup.
     report_llm_model: str = "gemini-3.5-flash-lite"
+    # Premium interviewer voice (week 4): streamed Gemini TTS, ~0.8 s to first sound.
+    # Free keys get only 10 requests/day per model, so it needs a key with billing.
+    tts_model: str = "gemini-3.8-flash-lite-tts"
+    tts_style: str = "warm, professional and friendly, natural intonation, moderate pace"
+    tts_timeout_s: float = 15.0
     report_llm_thinking_level: str = "low"
     report_llm_timeout_s: float = 45.0
     report_llm_fallback_model: str = "openai/gpt-oss-120b"

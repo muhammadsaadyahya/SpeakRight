@@ -6,6 +6,7 @@ import '../core/db/session_repository.dart';
 import '../core/storage/key_store.dart';
 import '../features/dev/mic_lab_screen.dart';
 import '../features/history/history_screen.dart';
+import '../features/learn/learn_screen.dart';
 import '../features/onboarding/key_setup_screen.dart';
 import '../features/onboarding/privacy_screen.dart';
 import '../features/report/report_screen.dart';
@@ -29,18 +30,21 @@ class _AppShellState extends ConsumerState<AppShell> {
     return Scaffold(
       body: IndexedStack(index: _tab, children: const [
         HomeScreen(),
+        LearnScreen(),
         HistoryScreen(),
         SettingsScreen(),
       ]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _tab,
         onDestinationSelected: (i) {
-          if (i != 2) ref.invalidate(historyProvider); // fresh scores after an interview
+          if (i == 0 || i == 2) ref.invalidate(historyProvider); // fresh scores after an interview
           setState(() => _tab = i);
         },
         destinations: const [
           NavigationDestination(
               icon: Icon(Icons.home_outlined), selectedIcon: Icon(Icons.home_rounded), label: 'Home'),
+          NavigationDestination(
+              icon: Icon(Icons.school_outlined), selectedIcon: Icon(Icons.school_rounded), label: 'Learn'),
           NavigationDestination(
               icon: Icon(Icons.history_rounded), selectedIcon: Icon(Icons.history_rounded),
               label: 'History'),

@@ -18,16 +18,17 @@ import re
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.analysis import text_metrics as tm
+from app.analysis.numbers import number_words, spell_numbers
 from app.engine.models import ROLE_LABEL
 from app.providers.base import Transcript
 from app.providers.fallback import FallbackLlm
 from app.scoring import formulas as f
 from app.report.speech_feedback import RATE_MIN_S, count_summary, pace_tip, speech_feedback
 
-PROMPT_VERSION = "report_v1"
+PROMPT_VERSION = "report_v3"  # v2 + clarifying questions are not mistakes
 PROMPT = Path(__file__).resolve().parents[1] / "prompts" / f"{PROMPT_VERSION}.md"
 CHUNK = 6
 PARALLEL_CHUNKS = 2
@@ -46,6 +47,8 @@ def _times(n: int) -> str:
 
 # ---------------------------------------------------------------- input / LLM shapes
 class AnswerIn(BaseModel):
+    id: str | None = Field(None, max_length=64)  # the app's turn id, echoed back (for retries)
+    topic_id: str | None = Field(None, max_length=80)  # puzzles: lets the judge see the solution
     question: str
     question_type: Literal["technical", "behavioural"] = "technical"
     transcript: Transcript
@@ -111,27 +114,45 @@ def strip_invented_numbers(better: str, transcript_text: str) -> str:
     """Numbers in the better version that the candidate never said become a placeholder,
     because a rewrite must not invent results ("cut latency by 80%")."""
     said = {n.strip().rstrip(".,") for n in _NUMBER.findall(transcript_text)}
+    # "five hundred" in the answer counts as saying 500 (owner report)
+    spoken = " " + " ".join(spell_numbers([tm.normalise(w) for w in transcript_text.split()])) + " "
     out, last = [], 0
     for m in _PLACEHOLDER.finditer(better):
-        out.append(_fix_numbers(better[last:m.start()], said))
+        out.append(_fix_numbers(better[last:m.start()], said, spoken))
         out.append(m.group(0))
         last = m.end()
-    out.append(_fix_numbers(better[last:], said))
+    out.append(_fix_numbers(better[last:], said, spoken))
     return "".join(out)
 
 
-def _fix_numbers(text: str, said: set[str]) -> str:
+def _fix_numbers(text: str, said: set[str], spoken: str) -> str:
     def repl(m: re.Match) -> str:
         n = m.group(0).strip().rstrip(".,")
-        return m.group(0) if n in said else "[add: your number] "
+        words = number_words(n.rstrip("%"))
+        if n in said or (words and f" {' '.join(words)} " in spoken):
+            return m.group(0)
+        return "[add: your number] "
     return _NUMBER.sub(repl, text)
 
 
 # ---------------------------------------------------------------- AI judgement
+def puzzle_solution(topic_id: str | None) -> str:
+    """The verified solution for an Analytical puzzle topic, or ""."""
+    if not topic_id or not topic_id.startswith("pz_"):
+        return ""
+    from app.engine.interview_engine import load_topics
+
+    return next((t.solution for t in load_topics("analytical") if t.id == topic_id), "")
+
+
 def _answers_prompt(answers: list[AnswerIn], offset: int) -> str:
     blocks = []
     for i, a in enumerate(answers):
         extra = f"\nPossibly misheard (don't penalise): {a.unclear_term}" if a.unclear_term else ""
+        ref = puzzle_solution(a.topic_id)
+        if ref:
+            extra += (f"\nReference solution (verified correct; judge against it and accept any "
+                      f"other valid route to a correct result): {ref}")
         blocks.append(f"[index {offset + i}] ({a.question_type}) Q: {a.question}\n"
                       f"A: {a.transcript.text.strip() or '(no answer)'}{extra}")
     return "\n\n".join(blocks)
@@ -173,7 +194,11 @@ async def build_report(llm: FallbackLlm, role: str, level: str, answers: list[An
     if not answers:
         return {"prompt_version": PROMPT_VERSION, "scores": None, "fix_first": None, "answers": []}
     judged, providers = await judge(llm, role, level, answers)
+    return assemble(answers, judged, providers)
 
+
+def assemble(answers: list[AnswerIn], judged: dict, providers: list[str]) -> dict:
+    """Metrics + scores + "Fix this first" from the AI judgements (no LLM call here)."""
     rows = []
     for i, a in enumerate(answers):
         m = tm.compute(a.transcript)
@@ -213,7 +238,10 @@ async def build_report(llm: FallbackLlm, role: str, level: str, answers: list[An
                 "structure": {"type": "star" if a.question_type == "behavioural" else "technical",
                               "parts": parts, "score": round(structure)},
                 "key_mistake": j.key_mistake.strip(),
-                "better_version": strip_invented_numbers(j.better_version, a.transcript.text),
+                # Only behavioural stories get invented numbers removed (their experience);
+                # technical and puzzle answers keep facts like "7.5 degrees" (owner report).
+                "better_version": (strip_invented_numbers(j.better_version, a.transcript.text)
+                                   if a.question_type == "behavioural" else j.better_version),
                 "answer_score": round(ans),
             }
         rows.append({"answer": a, "metrics": m, "subs": subs, "confidence": conf,
@@ -288,7 +316,7 @@ def _answer_out(i: int, r: dict) -> dict:
     a: AnswerIn = r["answer"]
     ac = a.acoustic or {}
     return {
-        "index": i, "question": a.question, "question_type": a.question_type,
+        "index": i, "id": a.id, "question": a.question, "question_type": a.question_type,
         "transcript": a.transcript.text.strip(),
         "metrics": r["metrics"].as_dict(),
         "acoustic": ac,

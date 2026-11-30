@@ -86,9 +86,15 @@ def speech_feedback(m: TextMetrics, acoustic: dict | None, rates: bool = True) -
         out.append(_item("pace", "Overall pace (includes pauses)", f"{m.wpm:.0f} words/min",
                          "130–160 words/min", _status(f.pace_score(m.wpm)), pace_tip(m.wpm, ar)))
     else:
+        # Pace is converted to a per-minute rate even for short answers (65 words in 30 s =
+        # 130 words/min), owner 2026-11-30. Unlike fillers it isn't a rare event, so a short
+        # clip still measures it; only tiny clips (< 3 s or < 6 words) are left unjudged.
+        n_words = round(m.wpm * m.speaking_min)
+        judged = m.duration_s >= 3 and n_words >= 6
         out.append(_item("pace", "Overall pace (includes pauses)",
-                         f"{m.wpm * m.speaking_min:.0f} words in {secs}", "130–160 words/min",
-                         "info", None))
+                         f"{n_words} words in {secs} ({m.wpm:.0f} words/min)", "130–160 words/min",
+                         _status(f.pace_score(m.wpm)) if judged else "info",
+                         pace_tip(m.wpm, ar)))
     if ar is not None:
         # Not a rate of rare events, so it's meaningful even in a short answer.
         out.append(_item(

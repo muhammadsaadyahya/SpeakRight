@@ -6,6 +6,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:speakright/core/storage/key_store.dart';
 import 'package:speakright/features/interview/mic/mic_stream.dart';
+import 'package:speakright/providers/tts/pcm_voice_player.dart';
 import 'package:speakright/providers/tts/tts_provider.dart';
 
 /// A mic you can push scripted frames into.
@@ -94,10 +95,48 @@ class FakeBackend implements HttpClientAdapter {
     if (route == null) return ResponseBody.fromString('{"error":{"code":"NOT_FOUND","message":"x"}}', 404,
         headers: {Headers.contentTypeHeader: ['application/json']});
     final (status, json) = route(o);
+    if (json is RawBody) { // e.g. NDJSON with a streamed voice
+      return ResponseBody.fromString(json.text, status,
+          headers: {Headers.contentTypeHeader: [json.contentType]});
+    }
     return ResponseBody.fromString(jsonEncode(json), status,
         headers: {Headers.contentTypeHeader: ['application/json']});
   }
 
   @override
   void close({bool force = false}) {}
+}
+
+
+/// A non-JSON body for [FakeBackend] (e.g. NDJSON lines).
+class RawBody {
+  const RawBody(this.text, {this.contentType = 'application/x-ndjson'});
+  final String text;
+  final String contentType;
+}
+
+/// Records what the streamed Gemini voice would play.
+class FakeVoicePlayer implements VoicePlayer {
+  final played = <int>[]; // bytes per play()
+  int replays = 0;
+  final _events = StreamController<TtsEvent>.broadcast();
+  @override
+  Stream<TtsEvent> get events => _events.stream;
+  @override
+  Future<int> play(Stream<Uint8List> pcm, {required int sampleRate}) async {
+    var n = 0;
+    await for (final c in pcm) {
+      if (n == 0) _events.add(const TtsEvent(TtsEventType.started));
+      n += c.length;
+    }
+    played.add(n);
+    return n;
+  }
+  @override
+  Future<bool> replayLast() async {
+    replays++;
+    return played.isNotEmpty && played.last > 0;
+  }
+  @override
+  Future<void> stop() async {}
 }

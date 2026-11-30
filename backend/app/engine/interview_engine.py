@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
+from app.engine.personas import PERSONAS, persona_block
 from app.engine.models import (
     ROLE_LABEL,
     START_DIFFICULTY,
@@ -46,7 +47,7 @@ log = logging.getLogger("speakright.engine")
 
 ENGINE_DIR = Path(__file__).parent
 PROMPT_DIR = ENGINE_DIR.parent / "prompts"
-PROMPT_VERSION = "interviewer_v5"
+PROMPT_VERSION = "interviewer_v7"  # v6 + clarifying questions answered (owner 2026-11-30)
 
 MAX_FOLLOWUPS = 2
 MAX_REDIRECTS = 1
@@ -75,6 +76,13 @@ LEVEL_GUIDE = {
 # Mix mode opens like a real interview, word for word (no LLM call needed).
 ABOUT_YOU_OPENING = ("Hi, I'm your interviewer today, thanks for joining. Let's start with you: "
                      "tell me a bit about yourself.")
+
+def about_you_opening(persona: str = "") -> str:
+    """Mix mode's fixed first line; a named interviewer introduces themselves."""
+    if persona in PERSONAS:
+        return ABOUT_YOU_OPENING.replace("I'm your interviewer", f"I'm {PERSONAS[persona][0]}, your interviewer")
+    return ABOUT_YOU_OPENING
+
 
 CLOSE_MESSAGE = ("That's all the questions I have for today. Thank you for your time; "
                  "your feedback report will be ready in a moment.")
@@ -170,6 +178,7 @@ def system_prompt(state: InterviewState) -> str:
     return system_prompt_template().format(
         level=state.level, role_label=ROLE_LABEL[state.role], difficulty=state.difficulty,
         recent=recent, level_guide=LEVEL_GUIDE[state.level],
+        persona=persona_block(state.persona),
     )
 
 
@@ -222,7 +231,35 @@ def _topic_line(t: Topic | None) -> str:
     if t.source == "jd":
         return (f"{t.title}, a requirement in the job description ({t.hint}). Test whether they "
                 f"can do it; usually a {t.type} question")
+    if t.statement:
+        return (f"{t.title}. Ask this puzzle COMPLETELY, with every number and rule, in your "
+                f"own words: \"{t.statement}\"")
     return f"{t.title} ({t.hint}); usually a {t.type} question"
+
+
+def _topic_words(t: Topic) -> set[str]:
+    text = f"{t.title} {t.hint} {t.statement}".lower()
+    return {w for w in re.findall(r"[a-z]{4,}", text)}
+
+
+def still_on_current(message: str, current: Topic | None, nxt: Topic) -> bool:
+    """True when a "next question" reply plainly talks about the CURRENT topic, not the next."""
+    if current is None:
+        return False
+    words = set(re.findall(r"[a-z]{4,}", message.lower()))
+    on_cur, on_next = len(words & _topic_words(current)), len(words & _topic_words(nxt))
+    return on_cur >= 2 and on_cur > on_next
+
+
+def _reference_line(s: InterviewState) -> str:
+    """Puzzle topics: the verified solution, so a correct answer is never marked wrong."""
+    t = topic_lookup(s).get(s.current_topic or "")
+    if t is None or not t.solution:
+        return ""
+    return ("Reference solution for the current puzzle (verified correct; use it ONLY to judge "
+            "the answer, never reveal or hint it): " + t.solution + "\n"
+            "If the candidate's approach reaches a correct result, it IS correct, even if worded "
+            "differently or by another valid route: say so plainly.\n")
 
 
 def _topic_title(state: InterviewState, topic_id: str | None) -> str:
@@ -272,7 +309,7 @@ def new_state(role: Role, level: Level, length_min: int, recent_topics: list[str
               recent_questions: list[str] | None = None,
               rng: random.Random | None = None, mode: str = "general",
               cv_topics: list[Topic] | None = None,
-              jd_topics: list[Topic] | None = None) -> InterviewState:
+              jd_topics: list[Topic] | None = None, persona: str = "") -> InterviewState:
     from app.engine.question_sources import build_plan  # avoids an import cycle
 
     order, extra = build_plan(mode, role, level, length_min, cv_topics or [], jd_topics or [],  # type: ignore[arg-type]
@@ -282,6 +319,7 @@ def new_state(role: Role, level: Level, length_min: int, recent_topics: list[str
         difficulty=START_DIFFICULTY[level], prompt_version=PROMPT_VERSION,
         topic_order=order, extra_topics=extra, mode=mode,  # type: ignore[arg-type]
         avoid_questions=[q[:300] for q in (recent_questions or [])][:20],
+        persona=persona if persona in PERSONAS else "",
     )
 
 
@@ -289,24 +327,26 @@ async def start(role: Role, level: Level, length_min: int, llm: FallbackLlm,
                 recent_topics: list[str] | None = None, recent_questions: list[str] | None = None,
                 rng: random.Random | None = None, mode: str = "general",
                 cv_topics: list[Topic] | None = None,
-                jd_topics: list[Topic] | None = None) -> EngineResult:
+                jd_topics: list[Topic] | None = None, persona: str = "") -> EngineResult:
     state = new_state(role, level, length_min, recent_topics, recent_questions, rng, mode,
-                      cv_topics, jd_topics)
+                      cv_topics, jd_topics, persona)
     topic = pick_next_topic(state)
     if topic is not None and topic.id == "about_you":
         state.topics_used.append(topic.id)
         state.current_topic = topic.id
         state.current_question_type = "behavioural"
-        state.history.append(HistoryItem(speaker="ai", text=ABOUT_YOU_OPENING, kind="main"))
-        return EngineResult(ABOUT_YOU_OPENING, "behavioural", None, "main", state, False, None)
+        state.history.append(HistoryItem(speaker="ai", text=about_you_opening(state.persona), kind="main"))
+        return EngineResult(about_you_opening(state.persona), "behavioural", None, "main", state, False, None)
     user = (
         "Open the interview. First a short, friendly greeting sentence such as "
-        "\"Hi, I'm your interviewer today, thanks for joining.\" (don't invent a name), "
-        f"then ask the first question in this style: {question_style()}.\n"
+        + (f"\"Hi, I'm {PERSONAS[state.persona][0]}, your interviewer today, thanks for joining.\" "
+           if state.persona in PERSONAS else
+           "\"Hi, I'm your interviewer today, thanks for joining.\" (don't invent a name), ")
+        + f"then ask the first question in this style: {question_style()}.\n"
         f"{_avoid_line(state)}"
         f"First topic: {_topic_line(topic)}"
     )
-    res = await _generate(llm, system_prompt(state), user, OpeningReply)
+    res = await _generate(llm, system_prompt(state), user, OpeningReply, needs_question=True)
     reply: OpeningReply = res.value  # type: ignore[assignment]
     reply.message = one_question(for_speech(reply.message))  # the opening is one question too
     if topic:
@@ -323,13 +363,30 @@ def is_complete(message: str) -> bool:
     return message.strip().rstrip("\"')]").endswith((".", "?", "!"))
 
 
-async def _generate(llm: FallbackLlm, system: str, user: str, schema):
-    """One live call; if the message is cut off, ask once more (seen in real use)."""
+_ASK_STARTS = ("tell me", "describe", "explain", "walk me", "talk me", "give me", "share",
+               "imagine", "say ", "suppose", "let's say", "think of", "name ", "list ")
+
+
+def asks_something(message: str) -> bool:
+    """Contains a question, or ends with a prompt like "Tell me about yourself." """
+    if "?" in message:
+        return True
+    last = re.split(r"(?<=[.!])\s+", message.strip())[-1].lower()
+    return last.startswith(_ASK_STARTS)
+
+
+async def _generate(llm: FallbackLlm, system: str, user: str, schema, needs_question: bool = False):
+    """One live call; ask once more if the message is cut off, or (when the interview goes
+    on) has no question at all: owner report 2026-11-30, "Right, that's the classic
+    two-pointer cycle detection." and then silence."""
     res = await llm.generate_json(system, user, schema, LIVE_MAX_TOKENS, LIVE_TEMPERATURE)
-    if not is_complete(res.value.message):  # type: ignore[attr-defined]
-        log.warning("interviewer message was cut off (%s, %d chars); asking again",
-                    res.provider, len(res.value.message))  # type: ignore[attr-defined]
-        res = await llm.generate_json(system, user, schema, LIVE_MAX_TOKENS, LIVE_TEMPERATURE)
+    msg = res.value.message  # type: ignore[attr-defined]
+    if not is_complete(msg) or (needs_question and not asks_something(msg)):
+        log.warning("interviewer message incomplete (%s, %d chars, asks=%s); asking again",
+                    res.provider, len(msg), asks_something(msg))
+        retry_user = user if asks_something(msg) else (
+            user + "\nYour reply MUST end with exactly one question for the candidate.")
+        res = await llm.generate_json(system, retry_user, schema, LIVE_MAX_TOKENS, LIVE_TEMPERATURE)
     return res
 
 
@@ -339,7 +396,7 @@ async def turn(state: InterviewState, answer_text: str, llm: FallbackLlm) -> Eng
     answer = answer_text.strip()
     last_question = _last_question(s)
     if answer:
-        s.history.append(HistoryItem(speaker="user", text=answer, kind="answer"))
+        s.history.append(HistoryItem(speaker="user", text=answer, kind="answer", topic=s.current_topic))
 
     # 1. Time checks. Owner feedback: the old fixed close ignored the last answer and
     # felt rushed, so the closing now reacts to it first (one LLM call).
@@ -365,7 +422,7 @@ async def turn(state: InterviewState, answer_text: str, llm: FallbackLlm) -> Eng
 
     # 3. One LLM call
     user = build_turn_prompt(s, allowed, next_topic, last_question, answer)
-    res = await _generate(llm, system_prompt(s), user, TurnReply)
+    res = await _generate(llm, system_prompt(s), user, TurnReply, needs_question=True)
     reply: TurnReply = res.value  # type: ignore[assignment]
     reply.message = one_question(for_speech(reply.message))
 
@@ -376,11 +433,20 @@ async def turn(state: InterviewState, answer_text: str, llm: FallbackLlm) -> Eng
         action = "next_question"
     if reply.assessment in ("stuck", "off_topic") and action == "follow_up" and too_short:
         action = "next_question"
+    if (action == "next_question" and next_topic is not None and "follow_up" in allowed
+            and still_on_current(reply.message, topic_lookup(s).get(s.current_topic or ""), next_topic)):
+        # Seen 2026-11-30: "next_question" while still asking about the bridge puzzle, so the
+        # app moved to the next topic and tagged the answers with the wrong puzzle.
+        log.info("reply is still about the current topic; treating it as a follow-up")
+        action = "follow_up"
     unclear_term = reply.unclear_term.strip()[:80]
     clarifying = reply.assessment == "unclear" and bool(unclear_term) and action == "follow_up"
     if clarifying and s.clarified_on_current >= MAX_CLARIFY:
         log.info("already asked to clarify a misheard word on this question")
-    missed = not clarifying and (
+    asked_back = reply.assessment == "question"  # the candidate asked a clarifying question
+    if asked_back and "follow_up" in allowed:
+        action = "follow_up"  # answer it and let them continue; never "move on"
+    missed = not clarifying and not asked_back and (
         reply.assessment in ("wrong", "off_topic") or not reply.answered_the_question)
     if missed and action == "follow_up" and s.redirects_on_current >= MAX_REDIRECTS:
         log.info("already redirected once on this question; moving on")
@@ -398,6 +464,8 @@ async def turn(state: InterviewState, answer_text: str, llm: FallbackLlm) -> Eng
     if action == "follow_up":
         if clarifying and s.clarified_on_current < MAX_CLARIFY:
             s.clarified_on_current += 1  # the first clarification doesn't use up a follow-up
+        elif asked_back:
+            pass  # answering their question isn't a follow-up of ours
         else:
             s.followups_on_current += 1  # ...any further one does, so the 2-follow-up cap holds
         if missed:
@@ -448,6 +516,7 @@ def build_turn_prompt(s: InterviewState, allowed: list[str], next_topic: Topic |
     return (
         f"Allowed actions: {', '.join(allowed)}\n"
         f"Current topic: {_topic_title(s, s.current_topic)}\n"
+        f"{_reference_line(s)}"
         f"If you choose next_question, your question MUST be about this topic: "
         f"{_topic_line(next_topic)}\n"
         f"{_avoid_line(s) if 'next_question' in allowed else ''}"
@@ -466,7 +535,8 @@ async def _close_with_reaction(s: InterviewState, last_question: str, answer: st
         return _close(s)
     system = (PROMPT_DIR / "closing_v1.md").read_text(encoding="utf-8").format(
         level=s.level, role_label=ROLE_LABEL[s.role])
-    user = f"Your last question: {last_question}\nCandidate's last answer: {_trim(answer)}"
+    user = (f"{_reference_line(s)}Your last question: {last_question}\n"
+            f"Candidate's last answer: {_trim(answer)}")
     try:
         res = await _generate(llm, system, user, ClosingReply)
     except Exception:  # noqa: BLE001 - any failure: still end the interview politely

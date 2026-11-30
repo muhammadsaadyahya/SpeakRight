@@ -54,6 +54,7 @@ dependencies:
   # Upgrade together with Flutter later.
   permission_handler: ^12.0.1
   flutter_svg: ^2.3.0
+  flutter_pcm_sound: 3.3.3
 
 dev_dependencies:
   flutter_test:

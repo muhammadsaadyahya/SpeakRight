@@ -131,6 +131,8 @@ void main() {
     final startReq = backend.requests.firstWhere((r) => r.path == '/v1/interview/start');
     expect(startReq.headers.containsKey('X-STT-Key'), isFalse);
     expect((startReq.data as Map).containsKey('recent_questions'), isTrue);
+    expect((startReq.data as Map)['persona'], 'ananya'); // the interviewer's personality
+    expect((startReq.data as Map).containsKey('tts_voice'), isFalse); // phone voice
 
     // Saved on the phone: one turn with transcript, audio path and latency.
     final turns = await db.query('turns');
@@ -206,6 +208,10 @@ void main() {
     for (var i = 0; i < 300 && container.read(interviewControllerProvider).phase != InterviewPhase.listening; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 10));
     }
+    // the question stays on screen; the prompt is a note under it (owner report)
+    final shown = container.read(interviewControllerProvider);
+    expect(shown.currentQuestion, 'Hi, I am your interviewer today. What makes an API RESTful?');
+    expect(shown.coachNote, reprompt);
     ctl.repeat();
     for (var i = 0; i < 300 && tts.spoken.length < 3; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 10));
@@ -218,4 +224,88 @@ void main() {
     await ctl.endInterview();
     sub.close();
   });
+
+  group('Gemini voice', () {
+    String ndjson(Map<String, dynamic> body, {bool fail = false}) => [
+          jsonEncode({...body, 'audio': {'format': 'pcm_s16le', 'sample_rate': 24000}}),
+          if (!fail) jsonEncode({'pcm': base64Encode(List.filled(8, 1))}),
+          jsonEncode(fail ? {'tts_error': {'code': 'TTS_RATE_LIMITED', 'message': 'x'}} : {'end': true}),
+        ].join('\n');
+
+    late FakeVoicePlayer voice;
+    late ProviderContainer c;
+    setUp(() {
+      voice = FakeVoicePlayer();
+      c = ProviderContainer(overrides: [
+        settingsProvider.overrideWith(GeminiSettings.new),
+        apiClientProvider.overrideWith(
+            (ref) async => ApiClient('http://laptop:8000', dio: Dio()..httpClientAdapter = backend)),
+        sessionRepositoryProvider.overrideWith((ref) async => SessionRepository(db)),
+        keyHeadersProvider.overrideWithValue(
+            KeyHeaders(MemoryKeyStore({ProviderKey.stt: 'gsk_test', ProviderKey.llm: 'AIza_test'}))),
+        ttsProvider.overrideWithValue(tts),
+        voicePlayerProvider.overrideWithValue(voice),
+        micStreamFactoryProvider.overrideWithValue(() => mic),
+        recordingsDirProvider.overrideWithValue(() async => tmp.path),
+        micPermissionProvider.overrideWithValue(() async => MicPermissionResult.granted),
+      ]);
+    });
+    tearDown(() async {
+      await c.read(analysisQueueProvider).idle();
+      c.dispose();
+    });
+
+    const opening = {
+      'message': 'Hi, I am your interviewer today. What makes an API RESTful?',
+      'question_type': 'technical', 'action': 'main', 'state': engineState, 'ended': false,
+      'llm': {'provider': 'groq', 'used_fallback': false, 'warning': null},
+    };
+
+    test('the streamed Gemini voice speaks instead of the phone, with the TTS key sent', () async {
+      backend.routes['/v1/interview/start'] = (_) => (200, RawBody(ndjson(opening)));
+      final sub = c.listen(interviewControllerProvider, (_, __) {});
+      final listening = Completer<void>();
+      mic.onResume = () { if (!listening.isCompleted) listening.complete(); };
+      unawaited(c.read(interviewControllerProvider.notifier).start(role: 'backend', level: 'junior', lengthMin: 5));
+      await listening.future.timeout(const Duration(seconds: 5));
+      expect(voice.played, [8]);
+      expect(tts.spoken, isEmpty); // the phone voice stayed quiet
+      final req = backend.requests.firstWhere((r) => r.path == '/v1/interview/start');
+      expect(req.headers['X-TTS-Key'], 'AIza_test');
+      expect((req.data as Map)['tts_voice'], 'en-in-advisor-6');
+
+      // Repeat replays the saved audio: no new Gemini call, no phone voice
+      final starts = backend.requests.length;
+      c.read(interviewControllerProvider.notifier).repeat();
+      for (var i = 0; i < 100 && voice.replays == 0; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+      expect(voice.replays, 1);
+      expect(tts.spoken, isEmpty);
+      expect(backend.requests.length, starts);
+      await c.read(interviewControllerProvider.notifier).endInterview();
+      sub.close();
+    });
+
+    test('a Gemini limit falls back to the phone voice and says why', () async {
+      backend.routes['/v1/interview/start'] = (_) => (200, RawBody(ndjson(opening, fail: true)));
+      final sub = c.listen(interviewControllerProvider, (_, __) {});
+      final listening = Completer<void>();
+      mic.onResume = () { if (!listening.isCompleted) listening.complete(); };
+      unawaited(c.read(interviewControllerProvider.notifier).start(role: 'backend', level: 'junior', lengthMin: 5));
+      await listening.future.timeout(const Duration(seconds: 5));
+      expect(tts.spoken, [opening['message']]); // same line, phone voice
+      expect(c.read(interviewControllerProvider).backupNote, contains('Gemini voice limit'));
+      await c.read(interviewControllerProvider.notifier).endInterview();
+      sub.close();
+    });
+  });
+}
+
+class GeminiSettings extends SettingsController {
+  @override
+  Future<AppSettings> build() async => const AppSettings(backendUrl: 'http://laptop:8000',
+      silenceMs: 1000, privacyAccepted: true, geminiVoice: 'en-in-advisor-6');
+  @override
+  Future<void> save(AppSettings s) async => state = AsyncData(s);
 }

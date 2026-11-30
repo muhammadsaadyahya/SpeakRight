@@ -162,6 +162,61 @@ class SessionRepository {
     );
   }
 
+  /// Retries kept per answer (PRD F5 AC5): the newest replaces the oldest.
+  static const maxRetries = 3;
+
+  /// Saves a retry under its original answer and returns the audio paths of retries that
+  /// were dropped (the caller deletes those files).
+  Future<List<String>> saveRetry({
+    required String turnId,
+    required String? audioPath,
+    required String transcriptText,
+    required Map<String, dynamic> result,
+  }) async {
+    final t = _now();
+    await _db.insert('retries', {
+      'id': _uuid.v4(),
+      'turn_id': turnId,
+      'created_at': t,
+      'updated_at': t,
+      'audio_path': audioPath,
+      'transcript_text': transcriptText,
+      'result_json': jsonEncode(result),
+    });
+    final rows = await _db.query('retries',
+        where: 'turn_id = ?', whereArgs: [turnId], orderBy: 'created_at DESC');
+    final dropped = rows.skip(maxRetries).toList();
+    for (final r in dropped) {
+      await _db.delete('retries', where: 'id = ?', whereArgs: [r['id']]);
+    }
+    return [for (final r in dropped) if (r['audio_path'] != null) r['audio_path'] as String];
+  }
+
+  /// Retries of one answer, newest first: the per-answer result object for each.
+  Future<List<Map<String, dynamic>>> retriesOf(String turnId) async {
+    final rows = await _db.query('retries',
+        where: 'turn_id = ?', whereArgs: [turnId], orderBy: 'created_at DESC');
+    return [
+      for (final r in rows)
+        {
+          ...Map<String, dynamic>.from(jsonDecode(r['result_json'] as String) as Map),
+          'retry_id': r['id'],
+          'created_at': r['created_at'],
+        },
+    ];
+  }
+
+  /// The turn behind a report answer. Reports saved before answers carried their turn id
+  /// are matched on the question text.
+  Future<String?> turnIdFor(String sessionId, Map<String, dynamic> answer) async {
+    final id = answer['id'] as String?;
+    if (id != null) return id;
+    final rows = await _db.query('turns', columns: ['id'],
+        where: 'session_id = ? AND question_text = ?', whereArgs: [sessionId, answer['question']],
+        orderBy: 'idx DESC', limit: 1);
+    return rows.isEmpty ? null : rows.first['id'] as String;
+  }
+
   /// Past interviews for History and Home, newest first (PRD F6 AC1). Interviews with no
   /// answers at all are left out. `focus` = the report's "Fix this first" text, if any.
   Future<List<SessionSummary>> history({int limit = 100}) async {
