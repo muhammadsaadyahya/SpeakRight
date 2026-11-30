@@ -105,7 +105,8 @@ async def test_question_style_is_chosen_in_code_mostly_direct():
 
 async def test_empty_answer_reprompts_once_then_moves_on():
     s = (await started()).state
-    fake = FakeLlm([reply(action="follow_up", assessment="stuck")])
+    fake = FakeLlm([reply(action="follow_up", assessment="stuck"),
+                    reply(action="next_question", msg="Okay. What is a cache?")])
     r1 = await engine.turn(s, "", FallbackLlm(fake, None))
     assert r1.action == "reprompt" and fake.calls == []
     r2 = await engine.turn(r1.state, "uh", FallbackLlm(fake, None))
@@ -120,7 +121,8 @@ async def test_max_two_followups_then_forced_next_question():
         assert res.action == "follow_up"
         s = res.state
     assert s.followups_on_current == 2
-    fake = FakeLlm([reply(action="follow_up")])  # LLM ignores the rule...
+    fake = FakeLlm([reply(action="follow_up"),  # LLM ignores the rule...
+                    reply(action="next_question", msg="Got it. What is idempotency?")])
     res = await engine.turn(s, "and status codes like 404", FallbackLlm(fake, None))
     assert "Allowed actions: next_question" in fake.calls[0]["user"]
     assert res.action == "next_question"  # ...engine enforces it
@@ -234,7 +236,8 @@ async def test_recent_acknowledgements_are_listed_to_avoid():
     s = (await started()).state
     for msg in ("Got it. Why?", "I see. And how?"):
         s = (await engine.turn(s, "a long enough answer here", llm(reply(msg=msg)))).state
-    fake = FakeLlm([reply()])
+    # 3rd follow-up is over the limit, so the engine asks once more for a new-topic question
+    fake = FakeLlm([reply(), reply(action="next_question", msg="Okay. What is caching?")])
     await engine.turn(s, "another long enough answer", FallbackLlm(fake, None))
     assert 'never reuse these recent openings: "I see", "Got it"' in fake.calls[0]["system"]
 
@@ -422,3 +425,23 @@ async def test_system_design_interview_starts():
                              rng=random.Random(1), persona="vikram")
     assert res.state.role == "system_design" and res.state.persona == "vikram"
     assert res.state.current_topic.startswith("sd_")
+
+
+
+async def test_forced_topic_change_asks_a_fresh_question_about_the_new_topic():
+    s = (await started()).state
+    s.followups_on_current = engine.MAX_FOLLOWUPS  # only next_question is allowed now
+    fake = FakeLlm([
+        reply(action="follow_up", msg="Which parts would you skim?"),  # disallowed
+        reply(action="next_question", msg="Fair. How would you design a REST API for orders?"),
+    ])
+    res = await engine.turn(s, "I would read the docs that matter for the project.", FallbackLlm(fake, None))
+    assert res.action == "next_question" and res.message.startswith("Fair. How would you design")
+    assert len(fake.calls) == 2 and "You must now move on" in fake.calls[1]["user"]
+
+
+def test_turn_prompt_forbids_repeating_the_last_question():
+    import random as rnd
+    s = engine.new_state("hr", "junior", 15, rng=rnd.Random(1))
+    p = engine.build_turn_prompt(s, ["follow_up"], None, "Which parts would you skim?", "CRUD and queries")
+    assert "Never repeat your last question" in p

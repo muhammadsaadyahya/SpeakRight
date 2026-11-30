@@ -431,6 +431,14 @@ async def turn(state: InterviewState, answer_text: str, llm: FallbackLlm) -> Eng
     if action not in allowed:
         log.warning("LLM chose disallowed action %s (allowed %s); overriding", action, allowed)
         action = "next_question"
+        if next_topic is not None:
+            # Seen 2026-11-30: the kept follow-up got glued to the new topic ("Which sections
+            # of a post-mortem…"). Ask once more for a real question about the new topic.
+            retry_user = (user + "\nYou must now move on: react in a few words, then ask ONE "
+                          "new question about this topic only: " + _topic_line(next_topic))
+            res = await _generate(llm, system_prompt(s), retry_user, TurnReply, needs_question=True)
+            reply = res.value  # type: ignore[assignment]
+            reply.message = one_question(for_speech(reply.message))
     if reply.assessment in ("stuck", "off_topic") and action == "follow_up" and too_short:
         action = "next_question"
     if (action == "next_question" and next_topic is not None and "follow_up" in allowed
@@ -521,7 +529,9 @@ def build_turn_prompt(s: InterviewState, allowed: list[str], next_topic: Topic |
         f"{_topic_line(next_topic)}\n"
         f"{_avoid_line(s) if 'next_question' in allowed else ''}"
         f"{style_line}"
-        f"Summary so far: {_summary(s)}\n\n"
+        f"Summary so far: {_summary(s)}\n"
+        f"Never repeat your last question in other words. If the candidate already gave an "
+        f"example or answered it, build on what they said or move on.\n\n"
         f"Your last question: {last_question}\n"
         f"Candidate's last answer: {_trim(answer) if answer else '(no answer)'}"
     )
