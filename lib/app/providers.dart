@@ -9,6 +9,7 @@ import '../core/db/session_repository.dart';
 import '../core/settings/app_settings.dart';
 import '../core/storage/document_store.dart';
 import '../core/storage/key_store.dart';
+import '../core/storage/recording_cleaner.dart';
 import '../features/interview/mic/mic_stream.dart';
 import '../providers/tts/flutter_tts_provider.dart';
 import '../providers/tts/pcm_voice_player.dart';
@@ -68,3 +69,9 @@ final historyProvider = FutureProvider.autoDispose<List<SessionSummary>>(
 
 /// Plays the streamed Gemini interviewer voice (premium); overridden in tests.
 final voicePlayerProvider = Provider<VoicePlayer>((ref) => PcmVoicePlayer());
+
+/// Deletes old answer recordings (PRD F7 AC4/AC5); overridden in tests.
+final recordingCleanerProvider = FutureProvider<RecordingCleaner>((ref) async => RecordingCleaner(
+      await ref.watch(databaseProvider.future),
+      (await getApplicationDocumentsDirectory()).path,
+    ));

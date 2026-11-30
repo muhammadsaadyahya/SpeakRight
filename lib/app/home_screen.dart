@@ -25,6 +25,22 @@ class AppShell extends ConsumerStatefulWidget {
 
 class _AppShellState extends ConsumerState<AppShell> {
   int _tab = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _cleanUpRecordings();
+  }
+
+  /// Auto-delete old recordings, at most once a day (PRD F7 AC4). Never blocks the UI and
+  /// never fails the app: a missing file or a locked one is simply skipped next time.
+  Future<void> _cleanUpRecordings() async {
+    try {
+      final s = await ref.read(settingsProvider.future);
+      final cleaner = await ref.read(recordingCleanerProvider.future);
+      await cleaner.runDaily(s.autoDeleteDays);
+    } catch (_) {}
+  }
   @override
   Widget build(BuildContext context) {
     return Scaffold(

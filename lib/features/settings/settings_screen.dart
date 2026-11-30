@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/providers.dart';
+import '../../core/settings/app_settings.dart';
 import '../../core/api/api_client.dart';
 import '../interview/turn_detector.dart';
 import '../onboarding/key_setup_screen.dart';
@@ -52,6 +53,27 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     } on ApiException catch (e) {
       setState(() => _testMsg = '❌ ${e.isNetwork ? 'Not reachable. Is the backend running? Same Wi-Fi? '
           'Windows Firewall allowing port 8000? VPN off for LAN?' : e.message}');
+    }
+  }
+
+  Future<void> _deleteAllRecordings() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Delete all recordings?'),
+        content: const Text('Every answer recording on this phone is deleted. Your reports, '
+            'transcripts and scores stay. This cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final n = await (await ref.read(recordingCleanerProvider.future)).deleteAll();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(n == 0 ? 'No recordings to delete.' : 'Deleted $n ${n == 1 ? 'recording' : 'recordings'}.')));
     }
   }
 
@@ -149,6 +171,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 title: const Text("Vibrate when it's my turn"),
                 value: s.haptic,
                 onChanged: (v) => ctl.save(s.copyWith(haptic: v)),
+              ),
+              const SizedBox(height: 16),
+              const Eyebrow('Recordings'),
+              const SizedBox(height: 6),
+              Text('Your answer recordings stay only on this phone. Reports and transcripts are '
+                  'kept when recordings are deleted.', style: context.tt.bodySmall),
+              const SizedBox(height: 10),
+              Text('Delete recordings after', style: context.tt.titleSmall),
+              const SizedBox(height: 8),
+              Wrap(spacing: 8, runSpacing: 8, children: [
+                for (final d in AppSettings.autoDeleteOptions)
+                  ChoiceChip(
+                    label: Text(d == 0 ? 'Never' : '$d ${d == 1 ? 'day' : 'days'}'),
+                    selected: s.autoDeleteDays == d,
+                    onSelected: (_) => ctl.save(s.copyWith(autoDeleteDays: d)),
+                  ),
+              ]),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: _deleteAllRecordings,
+                icon: const Icon(Icons.delete_sweep_rounded),
+                label: const Text('Delete all recordings now'),
               ),
               const Divider(height: 32),
               ListTile(

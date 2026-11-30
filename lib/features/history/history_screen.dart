@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/home_screen.dart';
 import '../../app/providers.dart';
+import '../../core/db/session_repository.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../report/report_screen.dart';
@@ -28,7 +29,8 @@ class HistoryScreen extends ConsumerWidget {
             children: [
               Text('History', style: context.tt.headlineMedium),
               const SizedBox(height: 4),
-              Text('Your past interviews. Reports open offline.', style: context.tt.bodySmall),
+              Text('Your past interviews. Reports open offline. Long-press one to delete it.',
+                  style: context.tt.bodySmall),
               const SizedBox(height: 18),
               if (items.isEmpty) ...[
                 const SizedBox(height: 24),
@@ -40,7 +42,9 @@ class HistoryScreen extends ConsumerWidget {
                     style: context.tt.bodySmall, textAlign: TextAlign.center),
               ],
               for (final h in items) ...[
-                SrCard(
+                GestureDetector(
+                  onLongPress: () => _confirmDelete(context, ref, h),
+                  child: SrCard(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   onTap: () => Navigator.of(context)
                       .push(MaterialPageRoute(builder: (_) => ReportScreen(sessionId: h.id)))
@@ -65,6 +69,7 @@ class HistoryScreen extends ConsumerWidget {
                     Icon(Icons.chevron_right_rounded, color: context.sr.muted),
                   ]),
                 ),
+                ),
                 const SizedBox(height: 10),
               ],
             ],
@@ -72,6 +77,31 @@ class HistoryScreen extends ConsumerWidget {
         ),
       ),
     );
+  }
+}
+
+/// PRD F6 AC3: long-press → "Delete session" (with confirmation) removes its rows and
+/// recording files.
+Future<void> _confirmDelete(BuildContext context, WidgetRef ref, SessionSummary h) async {
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (c) => AlertDialog(
+      title: const Text('Delete this interview?'),
+      content: Text('${roles[h.role] ?? h.role} · ${levels[h.level] ?? h.level}, '
+          '${relativeDay(h.createdAt).toLowerCase()}. Its report, answers and recordings are '
+          'removed from this phone. This cannot be undone.'),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+        FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete')),
+      ],
+    ),
+  );
+  if (ok != true) return;
+  await (await ref.read(recordingCleanerProvider.future)).deleteSessionFiles(h.id);
+  await (await ref.read(sessionRepositoryProvider.future)).deleteSession(h.id);
+  ref.invalidate(historyProvider);
+  if (context.mounted) {
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Interview deleted.')));
   }
 }
 

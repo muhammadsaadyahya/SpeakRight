@@ -20,6 +20,7 @@ class AppSettings {
     this.ttsVoiceLocale = '',
     this.geminiVoice = '',
     this.interviewer = 'ananya',
+    this.autoDeleteDays = 7,
   });
 
   /// Set at build time: flutter run --dart-define=BACKEND_URL=http://192.168.1.7:8000
@@ -56,6 +57,10 @@ class AppSettings {
   /// The interviewer's personality (voice_catalog.dart): changes how questions are asked.
   final String interviewer;
 
+  /// Delete answer recordings older than this many days; 0 = never (PRD F7 AC4).
+  final int autoDeleteDays;
+  static const autoDeleteOptions = [1, 3, 7, 30, 0];
+
   TtsVoice? get voice =>
       ttsVoice.isEmpty ? null : TtsVoice(name: ttsVoice, locale: ttsVoiceLocale);
 
@@ -74,6 +79,7 @@ class AppSettings {
     String? ttsVoiceLocale,
     String? geminiVoice,
     String? interviewer,
+    int? autoDeleteDays,
   }) =>
       AppSettings(
         backendUrl: backendUrl ?? this.backendUrl,
@@ -90,6 +96,7 @@ class AppSettings {
         ttsVoiceLocale: ttsVoiceLocale ?? this.ttsVoiceLocale,
         geminiVoice: geminiVoice ?? this.geminiVoice,
         interviewer: interviewer ?? this.interviewer,
+        autoDeleteDays: autoDeleteDays ?? this.autoDeleteDays,
       );
 
   Map<String, String> toRows() => {
@@ -107,6 +114,7 @@ class AppSettings {
         'tts_voice_locale': ttsVoiceLocale,
         'gemini_voice': geminiVoice,
         'interviewer': interviewer,
+        'auto_delete_days': '$autoDeleteDays',
       };
 
   static AppSettings fromRows(Map<String, String> r) {
@@ -128,6 +136,9 @@ class AppSettings {
       ttsVoiceLocale: r['tts_voice_locale'] ?? '',
       geminiVoice: r['gemini_voice'] ?? '',
       interviewer: r['interviewer'] ?? d.interviewer,
+      autoDeleteDays: autoDeleteOptions.contains(int.tryParse(r['auto_delete_days'] ?? ''))
+          ? int.parse(r['auto_delete_days']!)
+          : d.autoDeleteDays,
       ttsRate: (double.tryParse(r['tts_rate'] ?? '') ?? d.ttsRate).clamp(0.8, 1.2),
     );
   }

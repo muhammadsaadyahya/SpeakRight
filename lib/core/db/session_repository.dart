@@ -253,6 +253,11 @@ class SessionRepository {
     }
   }
 
+  /// Deletes an interview: its turns and retries go with it (ON DELETE CASCADE). The
+  /// recording files must be deleted first (RecordingCleaner.deleteSessionFiles).
+  Future<void> deleteSession(String id) =>
+      _db.delete('sessions', where: 'id = ?', whereArgs: [id]);
+
   Future<List<Map<String, Object?>>> turnsOf(String sessionId) =>
       _db.query('turns', where: 'session_id = ?', whereArgs: [sessionId], orderBy: 'idx');
 }

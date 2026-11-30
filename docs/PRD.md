@@ -171,6 +171,8 @@ For each answer, the report shows:
 
 ### F6. History (simple list)
 
+*✅ Built in week 4, including long-press → delete (rows + recordings).*
+
 **US-6.1** As a user, I want a list of my past sessions, so that I can reopen reports.
 - AC1: Newest first: date, role, level, length, Overall score, status (Completed / Unfinished).
 - AC2: Tapping a session opens its report.
@@ -178,6 +180,8 @@ For each answer, the report shows:
 - *(Charts and trends over time come in v2.)*
 
 ### F7. Settings
+
+*✅ Week 4: auto-delete recordings (1/3/7/30 days or never, default 7; runs at app start at most once a day; reports and transcripts kept) and "Delete all recordings now"; keys screen shows each key's status with "Re-check my keys".*
 
 **US-7.1** As a user, I want to control the app's behaviour, so that it fits my phone and habits.
 - AC1: **API keys:** status (valid / not set), re-verify, "Delete my key" (US-1.4).

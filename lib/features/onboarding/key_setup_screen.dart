@@ -113,6 +113,23 @@ class _KeySetupScreenState extends ConsumerState<KeySetupScreen> {
     }
   }
 
+  Widget _statusRow(String name, bool saved, bool? ok) {
+    final (icon, text) = !saved
+        ? ('⚪', 'Not set')
+        : ok == true
+            ? ('✅', 'Saved · works')
+            : ok == false
+                ? ('❌', 'Saved · rejected, add a new key')
+                : ('🔑', 'Saved · tap Re-check to test it');
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(children: [
+        SizedBox(width: 70, child: Text(name, style: const TextStyle(fontWeight: FontWeight.w600))),
+        Text('$icon  $text'),
+      ]),
+    );
+  }
+
   Widget _keyField({
     required String label,
     required TextEditingController c,
@@ -128,6 +145,7 @@ class _KeySetupScreenState extends ConsumerState<KeySetupScreen> {
       children: [
         TextField(
           controller: c,
+          onChanged: (_) => setState(() {}),
           obscureText: !show,
           autocorrect: false,
           enableSuggestions: false,
@@ -161,6 +179,19 @@ class _KeySetupScreenState extends ConsumerState<KeySetupScreen> {
         children: [
           Text('SpeakRight is free: you use your own free API keys.', style: t.titleMedium),
           const SizedBox(height: 12),
+          // PRD US-1.4: each key's status at a glance (never the key itself)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(14),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('Status', style: t.titleSmall),
+                const SizedBox(height: 6),
+                _statusRow('Groq', _haveGroq, _groqOk),
+                _statusRow('Gemini', _haveGemini, _geminiOk),
+              ]),
+            ),
+          ),
+          const SizedBox(height: 12),
           const _GuideStep('1', 'Groq (transcription + interviewer):', 'https://console.groq.com/keys',
               'Sign in → Create API Key → copy it (starts with gsk_).'),
           const _GuideStep('2', 'Google Gemini (report + backup interviewer):',
@@ -192,7 +223,9 @@ class _KeySetupScreenState extends ConsumerState<KeySetupScreen> {
             onPressed: _busy ? null : _verifyAndSave,
             child: _busy
                 ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                : const Text('Verify and save'),
+                : Text(_haveGroq && _haveGemini && _groq.text.isEmpty && _gemini.text.isEmpty
+                    ? 'Re-check my keys'
+                    : 'Verify and save'),
           ),
           if (_generalMsg != null)
             Padding(padding: const EdgeInsets.only(top: 12), child: Text('❌ $_generalMsg')),
