@@ -171,7 +171,7 @@ For each answer, the report shows:
 
 ### F6. History (simple list)
 
-*✅ Built in week 4, including long-press → delete (rows + recordings).*
+*✅ Built in week 4: long-press to select one or several interviews, then Delete (rows + recordings); "Delete all history" in Settings. Each report answer has "Listen to your answer" while its recording exists (the reason recordings are kept for N days).*
 
 **US-6.1** As a user, I want a list of my past sessions, so that I can reopen reports.
 - AC1: Newest first: date, role, level, length, Overall score, status (Completed / Unfinished).

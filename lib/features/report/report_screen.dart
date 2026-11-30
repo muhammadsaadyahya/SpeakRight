@@ -7,6 +7,7 @@ import '../../app/widgets.dart';
 import '../../core/api/api_client.dart';
 import '../retry/retry_controller.dart';
 import '../retry/retry_screen.dart';
+import 'listen_to_answer.dart';
 import 'report_controller.dart';
 
 /// The feedback report (PRD F4), in the approved design (docs/design/mockups.html).
@@ -244,6 +245,7 @@ class _AnswerCard extends StatelessWidget {
           ),
           children: [
             _RetrySection(sessionId: sessionId, answer: answer),
+            ListenToAnswer(sessionId: sessionId, answer: answer),
             section('What you said', [
               HighlightedTranscript(text: '${answer['transcript']}'),
               const SizedBox(height: 6),

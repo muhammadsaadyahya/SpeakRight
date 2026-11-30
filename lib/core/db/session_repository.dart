@@ -253,6 +253,20 @@ class SessionRepository {
     }
   }
 
+  /// The answer's recording (relative path), or null if it was never saved or has been
+  /// auto-deleted. For "Listen to your answer" in the report.
+  Future<({String? path, bool deleted})> recordingOf(String turnId) async {
+    final rows = await _db.query('turns', columns: ['audio_path', 'audio_deleted_at'],
+        where: 'id = ?', whereArgs: [turnId]);
+    if (rows.isEmpty || rows.first['audio_path'] == null) return (path: null, deleted: false);
+    final deleted = rows.first['audio_deleted_at'] != null;
+    return (path: deleted ? null : rows.first['audio_path'] as String, deleted: deleted);
+  }
+
+  /// Every interview id (for "Delete all history").
+  Future<List<String>> allSessionIds() async =>
+      [for (final r in await _db.query('sessions', columns: ['id'])) r['id'] as String];
+
   /// Deletes an interview: its turns and retries go with it (ON DELETE CASCADE). The
   /// recording files must be deleted first (RecordingCleaner.deleteSessionFiles).
   Future<void> deleteSession(String id) =>

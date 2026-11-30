@@ -9,6 +9,7 @@ import '../onboarding/key_setup_screen.dart';
 import '../onboarding/privacy_screen.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
+import '../history/history_screen.dart' show deleteInterviews;
 import 'voice_catalog.dart';
 import 'voice_picker_screen.dart';
 
@@ -74,6 +75,29 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(n == 0 ? 'No recordings to delete.' : 'Deleted $n ${n == 1 ? 'recording' : 'recordings'}.')));
+    }
+  }
+
+  /// "Delete all history" (owner 2026-11-30): every interview, report and recording.
+  Future<void> _deleteAllHistory() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Delete all history?'),
+        content: const Text('Every interview, report and recording on this phone is deleted. '
+            'Your keys, settings and Learn progress stay. This cannot be undone.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Delete everything')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    final ids = await (await ref.read(sessionRepositoryProvider.future)).allSessionIds();
+    await deleteInterviews(ref, ids);
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(ids.isEmpty ? 'No history to delete.' : 'History deleted.')));
     }
   }
 
@@ -193,6 +217,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onPressed: _deleteAllRecordings,
                 icon: const Icon(Icons.delete_sweep_rounded),
                 label: const Text('Delete all recordings now'),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: _deleteAllHistory,
+                style: OutlinedButton.styleFrom(foregroundColor: context.sr.bad),
+                icon: const Icon(Icons.delete_forever_rounded),
+                label: const Text('Delete all history'),
               ),
               const Divider(height: 32),
               ListTile(
