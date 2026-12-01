@@ -66,3 +66,8 @@ mic_lab.tar
 
 # Gradle build reports inside android/
 android/build/
+
+# Local reference files
+docs/Syllabus/
+# Old two-topic draft, replaced by the generated docs/tech_prep/<area>.md files
+docs/tech_prep/sample_topics.md

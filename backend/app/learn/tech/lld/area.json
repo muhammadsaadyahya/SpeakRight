@@ -1,7 +1,7 @@
 {
  "id": "lld",
  "title": "Low Level Design",
- "source": "Drafted for SpeakRight (owner review pending): LLD approach, UML, design patterns, concurrency and classic machine-coding case studies.",
+ "description": "Low level design: how to approach it, UML, design patterns, concurrency and classic machine-coding problems.",
  "modules": [
   {
    "id": "m1",

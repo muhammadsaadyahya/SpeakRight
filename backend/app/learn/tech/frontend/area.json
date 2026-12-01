@@ -1,7 +1,7 @@
 {
  "id": "frontend",
  "title": "Frontend",
- "source": "Drafted for SpeakRight (owner review pending): web fundamentals, JavaScript, React, performance and security, plus Flutter.",
+ "description": "How the web works, JavaScript, React, performance, security and rendering strategies, plus Flutter.",
  "modules": [
   {
    "id": "m1",

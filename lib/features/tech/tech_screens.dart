@@ -190,7 +190,7 @@ class TechAreaScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
         children: [
-          Text(area['source'] as String? ?? '', style: context.tt.bodySmall),
+          Text(area['description'] as String? ?? '', style: context.tt.bodySmall),
           if (weak > 0) ...[
             const SizedBox(height: 14),
             SrCard(

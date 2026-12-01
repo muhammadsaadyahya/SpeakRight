@@ -1,7 +1,7 @@
 {
  "id": "db",
  "title": "Databases",
- "source": "Drafted for SpeakRight (owner review pending): relational databases, SQL, transactions, indexing and NoSQL at interview depth.",
+ "description": "Relational databases and SQL, transactions and isolation, indexing and performance, and NoSQL.",
  "modules": [
   {
    "id": "m1",

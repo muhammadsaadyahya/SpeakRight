@@ -1,7 +1,7 @@
 {
  "id": "oop",
  "title": "OOP",
- "source": "Drafted for SpeakRight (owner review pending): object-oriented programming concepts and design principles (Java/Python/Dart examples).",
+ "description": "Object-oriented programming: the four pillars, composition, SOLID and clean design.",
  "modules": [
   {
    "id": "m1",

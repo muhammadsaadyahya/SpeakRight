@@ -2,7 +2,7 @@
 
 _Generated from `backend/app/learn/tech/oop/` (edit the JSON, then re-run `scripts/tech_bank_md.py`)._
 
-Source: Drafted for SpeakRight (owner review pending): object-oriented programming concepts and design principles (Java/Python/Dart examples).
+Object-oriented programming: the four pillars, composition, SOLID and clean design.
 
 10 topics, 120 questions. Each question: depth, type, and the points a good answer covers (the judge's checklist).
 

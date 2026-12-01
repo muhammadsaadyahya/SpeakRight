@@ -2,7 +2,7 @@
 
 Modular on purpose (owner request: "easily changeable"):
 
-  app/learn/tech/<area>/area.json      the area: title, source, modules in order (topic ids)
+  app/learn/tech/<area>/area.json      the area: title, description, modules in order (topic ids)
   app/learn/tech/<area>/<topic>.json   ONE topic: key points + 10-16 questions
 
 To change a question, edit that topic's file. To add a topic, drop in a new file and list
@@ -69,7 +69,8 @@ class TechModule(BaseModel):
 class TechArea(BaseModel):
     id: str
     title: str
-    source: str  # where the syllabus comes from (shown in the app)
+    # Shown in the app under the area title: what the area covers. No names or credits here.
+    description: str
     modules: list[TechModule]
 
 
@@ -117,7 +118,7 @@ def area_index() -> list[dict]:
                 "id": m.id, "title": m.title, "ai_specific": m.ai_specific,
                 "topics": [_topic_summary(la.topics[tid]) for tid in m.topics],
             })
-        result.append({"id": la.area.id, "title": la.area.title, "source": la.area.source,
+        result.append({"id": la.area.id, "title": la.area.title, "description": la.area.description,
                        "modules": modules})
     return result
 

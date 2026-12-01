@@ -2,7 +2,7 @@
 
 _Generated from `backend/app/learn/tech/aiml/` (edit the JSON, then re-run `scripts/tech_bank_md.py`)._
 
-Source: Drafted for SpeakRight (owner review pending): classic machine learning, deep learning and MLOps, interview depth.
+Classic machine learning, deep learning and running models in production, at interview depth.
 
 12 topics, 143 questions. Each question: depth, type, and the points a good answer covers (the judge's checklist).
 

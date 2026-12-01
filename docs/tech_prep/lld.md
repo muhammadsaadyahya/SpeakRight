@@ -2,7 +2,7 @@
 
 _Generated from `backend/app/learn/tech/lld/` (edit the JSON, then re-run `scripts/tech_bank_md.py`)._
 
-Source: Drafted for SpeakRight (owner review pending): LLD approach, UML, design patterns, concurrency and classic machine-coding case studies.
+Low level design: how to approach it, UML, design patterns, concurrency and classic machine-coding problems.
 
 12 topics, 144 questions. Each question: depth, type, and the points a good answer covers (the judge's checklist).
 

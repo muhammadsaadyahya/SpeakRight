@@ -1,7 +1,7 @@
 {
  "id": "os",
  "title": "Operating Systems",
- "source": "Drafted for SpeakRight (owner review pending): OS concepts asked in software engineering interviews.",
+ "description": "Operating system concepts asked in software interviews: processes, scheduling, concurrency, memory, files and Linux basics.",
  "modules": [
   {
    "id": "m1",

@@ -2,7 +2,7 @@
 
 _Generated from `backend/app/learn/tech/backend/` (edit the JSON, then re-run `scripts/tech_bank_md.py`)._
 
-Source: Drafted for SpeakRight (owner review pending): backend engineering for web/mobile apps (FastAPI and Node.js examples).
+Building backends for web and mobile apps: APIs, auth, databases, caching, background jobs, testing, security and scaling.
 
 11 topics, 132 questions. Each question: depth, type, and the points a good answer covers (the judge's checklist).
 

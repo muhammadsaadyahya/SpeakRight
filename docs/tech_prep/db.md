@@ -2,7 +2,7 @@
 
 _Generated from `backend/app/learn/tech/db/` (edit the JSON, then re-run `scripts/tech_bank_md.py`)._
 
-Source: Drafted for SpeakRight (owner review pending): relational databases, SQL, transactions, indexing and NoSQL at interview depth.
+Relational databases and SQL, transactions and isolation, indexing and performance, and NoSQL.
 
 11 topics, 132 questions. Each question: depth, type, and the points a good answer covers (the judge's checklist).
 

@@ -24,7 +24,7 @@ def area_md(area_id: str) -> str:
     lines = [f"# Technical prep: {la.area.title}", "",
              f"_Generated from `backend/app/learn/tech/{area_id}/` (edit the JSON, then re-run "
              f"`scripts/tech_bank_md.py`)._", "",
-             f"Source: {la.area.source}", "",
+             la.area.description, "",
              f"{len(la.topics)} topics, {n_q} questions. Each question: depth, type, and the points "
              f"a good answer covers (the judge's checklist).", "", "## Contents", ""]
     for m in la.area.modules:

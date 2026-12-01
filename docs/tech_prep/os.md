@@ -2,7 +2,7 @@
 
 _Generated from `backend/app/learn/tech/os/` (edit the JSON, then re-run `scripts/tech_bank_md.py`)._
 
-Source: Drafted for SpeakRight (owner review pending): OS concepts asked in software engineering interviews.
+Operating system concepts asked in software interviews: processes, scheduling, concurrency, memory, files and Linux basics.
 
 10 topics, 120 questions. Each question: depth, type, and the points a good answer covers (the judge's checklist).
 

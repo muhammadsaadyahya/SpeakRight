@@ -1,7 +1,7 @@
 {
  "id": "aiml",
  "title": "AI / ML",
- "source": "Drafted for SpeakRight (owner review pending): classic machine learning, deep learning and MLOps, interview depth.",
+ "description": "Classic machine learning, deep learning and running models in production, at interview depth.",
  "modules": [
   {
    "id": "m1",

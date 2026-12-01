@@ -2,7 +2,7 @@
 
 _Generated from `backend/app/learn/tech/frontend/` (edit the JSON, then re-run `scripts/tech_bank_md.py`)._
 
-Source: Drafted for SpeakRight (owner review pending): web fundamentals, JavaScript, React, performance and security, plus Flutter.
+How the web works, JavaScript, React, performance, security and rendering strategies, plus Flutter.
 
 11 topics, 132 questions. Each question: depth, type, and the points a good answer covers (the judge's checklist).
 

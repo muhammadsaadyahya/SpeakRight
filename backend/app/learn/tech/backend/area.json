@@ -1,7 +1,7 @@
 {
  "id": "backend",
  "title": "Backend",
- "source": "Drafted for SpeakRight (owner review pending): backend engineering for web/mobile apps (FastAPI and Node.js examples).",
+ "description": "Building backends for web and mobile apps: APIs, auth, databases, caching, background jobs, testing, security and scaling.",
  "modules": [
   {
    "id": "m1",
