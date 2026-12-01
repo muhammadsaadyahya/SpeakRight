@@ -1,0 +1,159 @@
+{
+ "id": "db_query_optimisation",
+ "title": "Query optimisation",
+ "lecture": "DB-7",
+ "summary": "Finding slow queries, avoiding SELECT *, N+1, pagination, statistics, denormalised reads, caching",
+ "key_points": [
+  "Find slow queries with slow query logs, pg_stat_statements and APM traces before optimising.",
+  "Read the plan: look for sequential scans on big tables, bad row estimates, nested loops over many rows, sorts on disk.",
+  "Common fixes: right indexes, select only needed columns, avoid N+1 queries, keyset pagination instead of large OFFSET, batch writes.",
+  "Keep statistics updated (ANALYZE); avoid functions on indexed columns in WHERE.",
+  "Bigger levers: caching, read replicas, materialised views, denormalised read models."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you find which queries are slow?",
+   "covers": [
+    "slow query log",
+    "pg_stat_statements / performance schema",
+    "APM traces",
+    "measure, don't guess"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why avoid SELECT *?",
+   "covers": [
+    "fetches unnecessary data",
+    "more I/O and network",
+    "prevents covering index use",
+    "breaks when columns change"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain query optimisation with a daily-life example.",
+   "covers": [
+    "shopping with a list organised by aisle instead of walking every aisle",
+    "you only pick what you need",
+    "fewer trips",
+    "the store map is the index"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the N+1 query problem?",
+   "covers": [
+    "one query for a list, then one per item",
+    "many round trips",
+    "fix with joins or batched IN queries",
+    "common with ORMs"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why is OFFSET pagination slow on deep pages, and what's the alternative?",
+   "covers": [
+    "database still reads and skips the offset rows",
+    "OFFSET 100000 reads 100k rows",
+    "keyset pagination: WHERE id > last_id LIMIT n",
+    "uses the index"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why can wrong row estimates produce bad plans?",
+   "covers": [
+    "planner picks join type and order from estimates",
+    "stale statistics mislead it",
+    "run ANALYZE",
+    "extended statistics for correlated columns"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A dashboard query aggregates 50 million rows on every page load. What do you do?",
+   "covers": [
+    "precompute with a materialised view or summary table",
+    "refresh periodically",
+    "cache the result",
+    "move analytics to a warehouse"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Batch inserts vs row-by-row inserts?",
+   "covers": [
+    "row-by-row: one round trip each",
+    "batch/multi-row insert or COPY is much faster",
+    "fewer transactions",
+    "use bulk APIs for imports"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do joins affect performance?",
+   "covers": [
+    "join type: nested loop, hash, merge",
+    "indexes on join keys",
+    "join order matters",
+    "too many joins may need denormalisation"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a materialised view?",
+   "covers": [
+    "stored result of a query",
+    "fast reads",
+    "must be refreshed",
+    "good for expensive aggregates"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A query is fast in development but slow in production. What could be different?",
+   "covers": [
+    "data size and distribution",
+    "missing indexes in production",
+    "stale statistics",
+    "concurrent load and locks"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "When should you move a workload out of the main database?",
+   "covers": [
+    "heavy analytics: data warehouse",
+    "full-text search: Elasticsearch",
+    "caching hot reads: Redis",
+    "queues/logs: specialised stores"
+   ]
+  }
+ ]
+}

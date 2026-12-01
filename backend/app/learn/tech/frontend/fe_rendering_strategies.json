@@ -1,0 +1,159 @@
+{
+ "id": "fe_rendering_strategies",
+ "title": "Rendering strategies: CSR, SSR, SSG",
+ "lecture": "FE-10",
+ "summary": "Client-side rendering, server-side rendering, static generation, incremental regeneration, hydration, SEO, Next.js",
+ "key_points": [
+  "CSR: browser downloads JS and renders everything (SPA). Simple hosting, slower first paint, weaker SEO.",
+  "SSR: server renders HTML per request; fast first paint and SEO; more server work; hydration makes it interactive.",
+  "SSG: HTML built at build time; fastest and cheapest (CDN); stale until rebuilt. ISR rebuilds pages in the background.",
+  "Hydration attaches JavaScript to server-rendered HTML; too much JS still delays interactivity.",
+  "Next.js mixes strategies per page; React Server Components render parts only on the server."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is client-side rendering (an SPA)?",
+   "covers": [
+    "server sends a mostly empty HTML + JS bundle",
+    "browser builds the UI",
+    "fast navigation after the first load",
+    "slow first paint and SEO challenges"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is server-side rendering?",
+   "covers": [
+    "server generates HTML for each request",
+    "user sees content quickly",
+    "good for SEO",
+    "more server load; needs hydration"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain CSR vs SSR vs SSG with a daily-life example.",
+   "covers": [
+    "CSR: flat-pack furniture you assemble at home",
+    "SSR: furniture assembled by the shop when you order",
+    "SSG: ready-made furniture waiting in the warehouse",
+    "trade-offs in speed, effort and freshness"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is static site generation?",
+   "covers": [
+    "pages rendered at build time",
+    "served from a CDN",
+    "very fast and cheap",
+    "content updates need a rebuild (or ISR)"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is hydration?",
+   "covers": [
+    "JavaScript attaches event handlers to server-rendered HTML",
+    "makes the page interactive",
+    "costly with large bundles",
+    "partial/progressive hydration reduces it"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Which rendering strategy for (a) a blog, (b) a logged-in dashboard, (c) an e-commerce product page?",
+   "covers": [
+    "blog: SSG",
+    "dashboard: CSR (private, interactive)",
+    "product page: SSR or ISR for SEO and freshness",
+    "mix per page"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why does SEO care about rendering strategy?",
+   "covers": [
+    "crawlers want content in the HTML",
+    "CSR content may be indexed late or poorly",
+    "SSR/SSG provide ready HTML",
+    "meta tags per page"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is incremental static regeneration (ISR)?",
+   "covers": [
+    "static pages regenerated in the background after a time or on demand",
+    "fast like SSG",
+    "reasonably fresh",
+    "Next.js feature"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are the costs of SSR?",
+   "covers": [
+    "server compute per request",
+    "higher time to first byte if slow data",
+    "caching complexity",
+    "hydration mismatch bugs"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are React Server Components?",
+   "covers": [
+    "components rendered only on the server",
+    "their code isn't sent to the browser",
+    "fetch data directly on the server",
+    "client components for interactivity"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a hydration mismatch, and what causes it?",
+   "covers": [
+    "server HTML differs from the first client render",
+    "dates, random values, browser-only APIs",
+    "React warns and may re-render",
+    "render consistent output, use effects for client-only data"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your marketing site is SSR and slow under traffic. What would you change?",
+   "covers": [
+    "move pages to SSG/ISR",
+    "cache rendered HTML at the CDN",
+    "reduce server data fetching",
+    "edge rendering"
+   ]
+  }
+ ]
+}

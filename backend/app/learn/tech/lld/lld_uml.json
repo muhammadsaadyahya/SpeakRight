@@ -1,0 +1,159 @@
+{
+ "id": "lld_uml",
+ "title": "UML and class relationships",
+ "lecture": "LLD-2",
+ "summary": "Class diagrams, association, aggregation, composition, inheritance, dependency, multiplicity, sequence diagrams",
+ "key_points": [
+  "Class diagrams show classes (name, fields, methods), and relationships between them.",
+  "Association: a class uses/knows another. Aggregation (hollow diamond): whole-part, parts live independently. Composition (filled diamond): part dies with the whole.",
+  "Inheritance (hollow triangle arrow) and interface realisation (dashed arrow). Dependency: temporary use (dashed arrow).",
+  "Multiplicity: 1, 0..1, *, 1..* on each end.",
+  "Sequence diagrams show the order of calls between objects for one use case."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a UML class diagram?",
+   "covers": [
+    "shows classes with fields and methods",
+    "relationships between classes",
+    "multiplicity",
+    "blueprint of the code structure"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Aggregation vs composition?",
+   "covers": [
+    "both are has-a",
+    "aggregation: part can exist without the whole (team-player)",
+    "composition: part's life tied to the whole (order-order items)",
+    "hollow vs filled diamond"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give daily-life examples of aggregation and composition.",
+   "covers": [
+    "aggregation: a university and its professors (professors exist without it)",
+    "composition: a house and its rooms (rooms don't exist alone)",
+    "ownership strength differs",
+    "affects deletion logic"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is multiplicity?",
+   "covers": [
+    "how many objects participate in a relationship",
+    "1, 0..1, *, 1..*",
+    "e.g. one Order has 1..* OrderItems",
+    "guides collections in code"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a sequence diagram used for?",
+   "covers": [
+    "shows interactions over time for a scenario",
+    "objects and the messages between them",
+    "clarifies flows like 'book a ticket'",
+    "helps spot missing responsibilities"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Association vs dependency?",
+   "covers": [
+    "association: long-lived link (field)",
+    "dependency: temporary use (method parameter/local)",
+    "dependency is weaker",
+    "both shown with arrows"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Draw (describe) the class relationships for an online shopping cart.",
+   "covers": [
+    "User has one Cart (composition)",
+    "Cart has many CartItems (composition)",
+    "CartItem references a Product (association)",
+    "Order created from Cart"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do relationships translate into code?",
+   "covers": [
+    "association/aggregation: field references",
+    "composition: owner creates and manages the part",
+    "inheritance: extends",
+    "multiplicity: lists/sets"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Do you need perfect UML in interviews?",
+   "covers": [
+    "no, clear simple diagrams are enough",
+    "show classes, key fields/methods, relationships",
+    "communicate structure",
+    "boxes and arrows with labels work"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does composition affect object deletion and persistence?",
+   "covers": [
+    "deleting the whole deletes the parts",
+    "cascade deletes in databases",
+    "aggregation parts survive",
+    "important for data integrity"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Use a sequence diagram (in words) to describe 'user books a movie seat'.",
+   "covers": [
+    "User -> BookingService: selectSeats",
+    "BookingService -> SeatLockManager: lock seats",
+    "User -> PaymentService: pay",
+    "BookingService confirms and releases/finalises seats"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a state diagram, and when is it useful in LLD?",
+   "covers": [
+    "shows states and transitions of an object",
+    "e.g. order: created -> paid -> shipped -> delivered",
+    "clarifies allowed transitions",
+    "maps to the State pattern or enums"
+   ]
+  }
+ ]
+}

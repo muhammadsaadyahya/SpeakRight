@@ -1,0 +1,159 @@
+{
+ "id": "oop_solid",
+ "title": "SOLID principles",
+ "lecture": "OOP-7",
+ "summary": "Single responsibility, open/closed, Liskov substitution, interface segregation, dependency inversion",
+ "key_points": [
+  "S - Single responsibility: a class has one reason to change.",
+  "O - Open/closed: open for extension, closed for modification (add new classes instead of editing old ones).",
+  "L - Liskov substitution: subclasses must be usable wherever the parent is, without surprises.",
+  "I - Interface segregation: many small interfaces beat one fat interface.",
+  "D - Dependency inversion: high-level code depends on abstractions; dependencies are injected."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does SOLID stand for?",
+   "covers": [
+    "Single responsibility",
+    "Open/closed",
+    "Liskov substitution",
+    "Interface segregation, Dependency inversion"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain the single responsibility principle.",
+   "covers": [
+    "a class should have one reason to change",
+    "one job",
+    "e.g. separate report generation from report saving",
+    "smaller, focused classes"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain single responsibility with a daily-life example.",
+   "covers": [
+    "a restaurant: chef cooks, waiter serves, cashier bills",
+    "if the chef also did billing, a tax change would affect cooking",
+    "each role changes for its own reasons",
+    "easier to replace one person"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain the open/closed principle.",
+   "covers": [
+    "add behaviour by adding code, not editing working code",
+    "use abstractions/polymorphism",
+    "e.g. new payment type = new class",
+    "less risk of breaking things"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain Liskov substitution with an example of a violation.",
+   "covers": [
+    "subtype must honour the parent's contract",
+    "Square extending Rectangle breaks setWidth expectations",
+    "or a ReadOnlyList that throws on add",
+    "violations cause surprising bugs"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain interface segregation.",
+   "covers": [
+    "clients shouldn't depend on methods they don't use",
+    "split fat interfaces",
+    "e.g. Printer vs Scanner instead of MultiFunctionDevice",
+    "smaller, focused contracts"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain dependency inversion.",
+   "covers": [
+    "high-level modules depend on abstractions, not concrete classes",
+    "details implement the abstractions",
+    "inject dependencies (constructor injection)",
+    "swap implementations and test easily"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A class 'UserService' validates input, saves to the DB, sends emails and logs. Which principle does it break, and how do you fix it?",
+   "covers": [
+    "single responsibility",
+    "split into validator, repository, email sender, logger",
+    "UserService coordinates them",
+    "each testable alone"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Every time a new notification channel is added, you edit a big if/else in NotificationService. Which principle and fix?",
+   "covers": [
+    "open/closed",
+    "Channel interface with send()",
+    "register channels",
+    "new channel = new class"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is dependency injection, and how does it relate to dependency inversion?",
+   "covers": [
+    "DI: dependencies provided from outside (constructor, provider)",
+    "DIP is the principle, DI is a technique",
+    "frameworks/containers (Riverpod providers, FastAPI Depends)",
+    "enables testing with fakes"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Can you over-apply SOLID?",
+   "covers": [
+    "too many tiny classes and interfaces",
+    "indirection hurts readability",
+    "apply where change is likely",
+    "balance with simplicity (KISS, YAGNI)"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How do SOLID principles show up in a Flutter + FastAPI project like an interview coach?",
+   "covers": [
+    "providers depend on interfaces (LlmProvider, TtsProvider)",
+    "repositories separate data access",
+    "new providers added without editing callers",
+    "dependencies injected (Riverpod, Depends)"
+   ]
+  }
+ ]
+}

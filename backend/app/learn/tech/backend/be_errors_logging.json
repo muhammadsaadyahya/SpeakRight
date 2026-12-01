@@ -1,0 +1,159 @@
+{
+ "id": "be_errors_logging",
+ "title": "Error handling, logging and observability",
+ "lecture": "BE-7",
+ "summary": "Exception handling, error responses, structured logs, log levels, correlation ids, metrics, tracing, redacting secrets",
+ "key_points": [
+  "Handle errors at boundaries: convert exceptions into clean API errors; never leak stack traces or secrets to clients.",
+  "Structured logs (JSON) with levels (DEBUG, INFO, WARNING, ERROR) and a request/correlation id.",
+  "Never log passwords, tokens, API keys or full personal data; redact them.",
+  "Metrics (rate, errors, duration) feed dashboards and alerts; traces follow a request across services.",
+  "Timeouts and fallbacks for every external call."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why shouldn't you return stack traces to API clients?",
+   "covers": [
+    "reveal internal code and libraries",
+    "security risk",
+    "confusing for users",
+    "log internally, return a clean message"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are log levels, and when do you use each?",
+   "covers": [
+    "DEBUG: detailed development info",
+    "INFO: normal events",
+    "WARNING: unexpected but handled",
+    "ERROR: failures needing attention"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain logging with a daily-life example.",
+   "covers": [
+    "a ship's logbook or a flight black box",
+    "records what happened and when",
+    "read when something goes wrong",
+    "useless if too vague or full of noise"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What must never be logged?",
+   "covers": [
+    "passwords and tokens",
+    "API keys and secrets",
+    "full card numbers",
+    "unnecessary personal data"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is structured logging?",
+   "covers": [
+    "logs as JSON key-value fields",
+    "easy to search and filter",
+    "consistent fields (request id, user id, latency)",
+    "works with log tools (ELK, Loki)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a correlation (request) id?",
+   "covers": [
+    "unique id per request",
+    "included in every log line",
+    "passed to downstream services",
+    "lets you follow one request"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Users report random 500 errors. How do you investigate?",
+   "covers": [
+    "find errors in logs by time and endpoint",
+    "trace a failing request",
+    "check recent deploys and dependencies",
+    "reproduce, fix, add a test and alert"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are the RED metrics?",
+   "covers": [
+    "Rate: requests per second",
+    "Errors: failed requests",
+    "Duration: latency percentiles",
+    "per endpoint/service"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How should a backend handle errors from external providers?",
+   "covers": [
+    "timeouts",
+    "retry transient errors with backoff",
+    "map to clear error codes",
+    "fallback provider or graceful message"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How do you make sure API keys sent in headers never end up in logs or error traces?",
+   "covers": [
+    "redaction filter on logs",
+    "don't log raw headers",
+    "scrub exception messages",
+    "tests that check logs for key patterns"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Logs vs metrics vs traces: which answers which question?",
+   "covers": [
+    "metrics: is something wrong, how much",
+    "traces: where in the request",
+    "logs: what exactly happened",
+    "together for debugging"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What makes a good alert?",
+   "covers": [
+    "based on user impact (error rate, latency SLO)",
+    "actionable",
+    "not noisy",
+    "has a runbook"
+   ]
+  }
+ ]
+}

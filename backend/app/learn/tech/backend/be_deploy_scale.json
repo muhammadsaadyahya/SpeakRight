@@ -1,0 +1,159 @@
+{
+ "id": "be_deploy_scale",
+ "title": "Deploying and scaling backends",
+ "lecture": "BE-10",
+ "summary": "Docker, environments and config, CI/CD, reverse proxies, horizontal scaling, health checks, zero-downtime deploys",
+ "key_points": [
+  "Package the app in a Docker image; configure it with environment variables per environment (dev, staging, prod).",
+  "Run behind a reverse proxy / load balancer (Nginx, cloud LB) with HTTPS; multiple stateless instances for scale and availability.",
+  "CI/CD: test -> build image -> deploy; rolling or blue-green deploys with health checks; quick rollback.",
+  "Scale: profile first, cache, optimise queries, move work to queues, then add instances; the database is often the bottleneck.",
+  "Graceful shutdown, readiness/liveness checks, and backups."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why containerise a backend with Docker?",
+   "covers": [
+    "same environment everywhere",
+    "includes runtime and dependencies",
+    "easy to deploy and scale",
+    "isolated from the host"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why use environment variables for configuration?",
+   "covers": [
+    "same code in dev/staging/prod",
+    "secrets not in code",
+    "twelve-factor app practice",
+    "easy to change without rebuilding"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain horizontal scaling with a daily-life example.",
+   "covers": [
+    "a bank opens more counters when the queue grows",
+    "each counter serves customers independently",
+    "a manager directs people (load balancer)",
+    "any counter can serve any customer (stateless)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a reverse proxy like Nginx used for?",
+   "covers": [
+    "TLS termination (HTTPS)",
+    "load balancing across instances",
+    "serving static files, compression",
+    "rate limiting, buffering"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is CI/CD?",
+   "covers": [
+    "continuous integration: test every change automatically",
+    "continuous delivery/deployment: release automatically",
+    "faster, safer releases",
+    "pipelines with build and deploy stages"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Liveness vs readiness checks?",
+   "covers": [
+    "liveness: is the process alive (restart if not)",
+    "readiness: can it serve traffic now (e.g. DB connected)",
+    "load balancer only sends traffic to ready instances",
+    "avoid restart loops"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How do you deploy a new version without users noticing?",
+   "covers": [
+    "rolling update across instances",
+    "readiness checks before traffic",
+    "backwards-compatible DB changes",
+    "fast rollback"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why must app servers be stateless to scale horizontally?",
+   "covers": [
+    "any instance can serve any request",
+    "sessions/files in shared stores",
+    "instances can be added/removed freely",
+    "no sticky sessions needed"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your backend runs on a laptop for development. What changes before real users use it?",
+   "covers": [
+    "proper hosting with HTTPS",
+    "secrets management",
+    "database backups and monitoring",
+    "logging, error tracking, CI/CD"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Traffic grew 10x and the API is slow. How do you find and fix the bottleneck?",
+   "covers": [
+    "measure: APM, slow query logs, CPU/memory",
+    "database: indexes, caching, replicas",
+    "move slow work to queues",
+    "then scale instances"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is graceful shutdown, and why does it matter?",
+   "covers": [
+    "stop taking new requests",
+    "finish in-flight requests",
+    "close connections cleanly",
+    "prevents errors during deploys"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "PaaS vs VPS vs Kubernetes for a small team?",
+   "covers": [
+    "PaaS (Render, Railway, Fly): easiest, less control",
+    "VPS: cheap, full control, you manage everything",
+    "Kubernetes: powerful, complex",
+    "small teams start with PaaS"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "ml_features_data",
+ "title": "Data preparation and feature engineering",
+ "lecture": "ML-6",
+ "summary": "Missing values, outliers, encoding categoricals, scaling, feature creation, imbalanced data, pipelines",
+ "key_points": [
+  "Garbage in, garbage out: most ML work is data cleaning and features.",
+  "Missing values: drop, impute (mean/median/mode, model-based), or add a 'missing' flag.",
+  "Categoricals: one-hot (few categories), target/ordinal encoding, embeddings (many categories). Scale numeric features for distance/gradient models.",
+  "Feature engineering: ratios, dates (day of week), aggregations, text features, domain knowledge.",
+  "Imbalanced classes: class weights, resampling (SMOTE/undersampling), threshold tuning. Fit preprocessing on training data only (pipelines)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you handle missing values?",
+   "covers": [
+    "drop rows/columns if few or useless",
+    "impute with mean/median/mode",
+    "model-based imputation",
+    "add a 'was missing' indicator"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is one-hot encoding, and when is it a bad idea?",
+   "covers": [
+    "one binary column per category",
+    "fine for few categories",
+    "explodes with many categories (e.g. city names)",
+    "use target encoding or embeddings then"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of feature engineering.",
+   "covers": [
+    "predicting traffic: raw timestamp is less useful than 'is rush hour' or 'is Friday'",
+    "you create meaningful signals from raw data",
+    "domain knowledge matters",
+    "better features beat fancier models"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Normalisation vs standardisation?",
+   "covers": [
+    "normalisation: scale to 0-1 (min-max)",
+    "standardisation: mean 0, std 1",
+    "standardisation is robust for most models",
+    "needed for KNN, SVM, neural nets, not for trees"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why must preprocessing be fit only on the training data?",
+   "covers": [
+    "fitting on all data leaks test information",
+    "e.g. mean used for scaling includes test rows",
+    "overly optimistic scores",
+    "use pipelines fitted on train, applied to test"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you handle outliers?",
+   "covers": [
+    "check if they are errors or real rare events",
+    "remove errors",
+    "cap/winsorise or log-transform",
+    "use robust models/metrics"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Only 2% of your examples are positive. What can you do?",
+   "covers": [
+    "class weights in the loss",
+    "oversample positives (SMOTE) or undersample negatives",
+    "tune the decision threshold",
+    "evaluate with PR-AUC/recall"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "What features would you build to predict food delivery time?",
+   "covers": [
+    "distance and route time",
+    "restaurant prep time history",
+    "time of day, weather, order size",
+    "current rider availability"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is target encoding, and its risk?",
+   "covers": [
+    "replace a category with the average target for it",
+    "handles many categories",
+    "leaks target information if not done with folds",
+    "use out-of-fold encoding and smoothing"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is feature selection, and why do it?",
+   "covers": [
+    "keep only useful features",
+    "reduces overfitting and cost",
+    "filter methods (correlation), wrapper (RFE), embedded (L1, tree importance)",
+    "simpler, faster models"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your training data comes from one city; you'll deploy nationwide. What data risks do you see?",
+   "covers": [
+    "distribution shift between cities",
+    "missing categories at inference",
+    "biased model behaviour",
+    "collect representative data, monitor per region"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why use ML pipelines (e.g. scikit-learn Pipeline)?",
+   "covers": [
+    "same preprocessing in training and serving",
+    "prevents leakage in cross-validation",
+    "reproducible",
+    "easy to deploy as one object"
+   ]
+  }
+ ]
+}

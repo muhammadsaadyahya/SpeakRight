@@ -1,0 +1,159 @@
+{
+ "id": "lld_lru_cache",
+ "title": "Design an LRU cache and a rate limiter (class level)",
+ "lecture": "LLD-11",
+ "summary": "Data structure + class design: LRU with hash map + doubly linked list, generic interfaces, eviction policies, token bucket class",
+ "key_points": [
+  "LRU cache: get and put in O(1) using a hash map (key -> node) and a doubly linked list (most recent at the head).",
+  "On get: move the node to the head. On put: insert at head; if over capacity, remove the tail.",
+  "Design for extensibility: Cache<K,V> interface, EvictionPolicy strategy (LRU, LFU, FIFO), storage separate from policy.",
+  "Thread safety: lock around operations or use concurrent structures.",
+  "Rate limiter class: RateLimiter interface; TokenBucket keeps tokens and last refill time per key."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does an LRU cache do?",
+   "covers": [
+    "fixed capacity",
+    "evicts the least recently used item when full",
+    "get and put",
+    "keeps hot items"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Which data structures give O(1) get and put for LRU?",
+   "covers": [
+    "hash map: key to node",
+    "doubly linked list ordered by recency",
+    "move to head on access",
+    "remove tail on eviction"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain LRU eviction with a daily-life example.",
+   "covers": [
+    "a small bookshelf next to your bed",
+    "when full, you remove the book you haven't touched longest",
+    "recently read books stay",
+    "limited space forces choices"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why a doubly linked list instead of a singly linked list?",
+   "covers": [
+    "remove a node from the middle in O(1)",
+    "needs the previous pointer",
+    "moving to head is O(1)",
+    "tail removal O(1)"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How would you make the eviction policy pluggable?",
+   "covers": [
+    "EvictionPolicy interface: keyAccessed, keyAdded, evictKey",
+    "LRU, LFU, FIFO implementations",
+    "Cache uses the policy",
+    "strategy pattern"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you make the cache thread-safe?",
+   "covers": [
+    "lock around get/put",
+    "or segmented locks",
+    "read-write lock (but get modifies order)",
+    "concurrent structures"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does an LFU cache differ in design?",
+   "covers": [
+    "track frequency per key",
+    "evict the least frequently used (ties by LRU)",
+    "frequency -> linked list buckets",
+    "O(1) with careful structures"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Add a TTL (expiry) to cache entries. What changes?",
+   "covers": [
+    "store expiry time per entry",
+    "check on get (lazy)",
+    "background cleanup",
+    "clock abstraction for tests"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Design a RateLimiter class for an API (per user).",
+   "covers": [
+    "RateLimiter interface: allow(userId)",
+    "TokenBucket per user: capacity, refill rate, tokens, last refill",
+    "refill based on elapsed time",
+    "map of user -> bucket, thread-safe"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How would you test the LRU cache?",
+   "covers": [
+    "capacity eviction order",
+    "get updates recency",
+    "update existing key",
+    "concurrency and edge cases (capacity 1)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Fixed window vs sliding window vs token bucket at class level?",
+   "covers": [
+    "fixed window: counter per time window, simple",
+    "sliding log/window: smoother, more memory",
+    "token bucket: allows bursts",
+    "strategy to choose"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where are LRU caches used in real systems?",
+   "covers": [
+    "CPU caches and OS page replacement (approximations)",
+    "database buffer pools",
+    "image caches in apps",
+    "Redis allkeys-lru eviction"
+   ]
+  }
+ ]
+}

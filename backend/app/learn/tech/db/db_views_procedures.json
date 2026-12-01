@@ -1,0 +1,159 @@
+{
+ "id": "db_views_procedures",
+ "title": "Views, stored procedures, triggers and functions",
+ "lecture": "DB-10",
+ "summary": "Views, materialised views, stored procedures, triggers, user-defined functions, when to use logic in the database",
+ "key_points": [
+  "A view is a saved query that acts like a table; it simplifies queries and can restrict columns for security.",
+  "A materialised view stores the result for speed and must be refreshed.",
+  "Stored procedures/functions run logic inside the database: fewer round trips, but logic is harder to version, test and scale.",
+  "Triggers run automatically on insert/update/delete (audit logs, updated_at); hidden side effects make debugging harder.",
+  "Most modern apps keep business logic in the application and use the database for data integrity."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a view?",
+   "covers": [
+    "a stored SELECT query",
+    "queried like a table",
+    "no data stored (normal view)",
+    "simplifies and secures access"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a stored procedure?",
+   "covers": [
+    "a named program stored in the database",
+    "takes parameters, runs SQL and logic",
+    "called by applications",
+    "fewer round trips"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain a database trigger with a daily-life example.",
+   "covers": [
+    "a doorbell camera that records automatically whenever the door opens",
+    "you don't press record",
+    "it reacts to an event",
+    "but surprises if you forgot it exists"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a trigger used for?",
+   "covers": [
+    "run code automatically on insert/update/delete",
+    "audit logs",
+    "maintain updated_at or derived columns",
+    "enforce complex rules"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "View vs materialised view?",
+   "covers": [
+    "view: query runs each time, always fresh",
+    "materialised: stored result, fast, may be stale",
+    "refresh on schedule or demand",
+    "choose by freshness vs speed"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are the downsides of putting business logic in stored procedures?",
+   "covers": [
+    "harder to version and test",
+    "vendor lock-in",
+    "scaling the database is harder than scaling app servers",
+    "logic split across places"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You need an audit trail of every change to the salaries table. How?",
+   "covers": [
+    "trigger writing old/new values to an audit table",
+    "or application-level auditing",
+    "or change data capture",
+    "store who and when"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How can views help security?",
+   "covers": [
+    "expose only certain columns/rows",
+    "grant access to the view, not the table",
+    "hide sensitive data",
+    "simplify for analysts"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why can triggers make debugging hard?",
+   "covers": [
+    "hidden side effects",
+    "cascading triggers",
+    "performance cost on every write",
+    "document and use sparingly"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "When would you still choose a stored procedure?",
+   "covers": [
+    "heavy data processing close to the data",
+    "many round trips otherwise",
+    "batch jobs inside the database",
+    "legacy systems"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is row-level security?",
+   "covers": [
+    "database policies filter rows per user",
+    "e.g. tenant_id = current user's tenant",
+    "enforced in the database",
+    "used by Supabase/PostgreSQL apps"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is change data capture (CDC)?",
+   "covers": [
+    "streaming row changes from the database log",
+    "feeds search indexes, caches, warehouses",
+    "no app changes needed",
+    "Debezium with PostgreSQL/MySQL"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "ml_transformers_nlp",
+ "title": "Sequence models, attention and transformers",
+ "lecture": "ML-10",
+ "summary": "Text representation, RNN/LSTM limits, attention, self-attention, transformer architecture, BERT vs GPT, pre-training",
+ "key_points": [
+  "Text becomes tokens and then embeddings (vectors). Early models used bag-of-words/TF-IDF, then word2vec.",
+  "RNNs/LSTMs read sequences step by step: slow to train, struggle with long-range dependencies.",
+  "Attention lets each token look at all others and weigh their relevance; self-attention computes queries, keys and values.",
+  "Transformers stack self-attention + feed-forward layers with residuals and layer norm; positional encodings give word order. Fully parallel training.",
+  "BERT (encoder, bidirectional, good for understanding/classification) vs GPT (decoder, left-to-right, good for generation). Pre-train on huge text, then fine-tune/instruct-tune."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do computers represent text for ML?",
+   "covers": [
+    "split into tokens",
+    "map tokens to numbers / embeddings",
+    "older: bag-of-words, TF-IDF",
+    "modern: learned contextual embeddings"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is attention, in simple words?",
+   "covers": [
+    "each word decides which other words matter for it",
+    "weights based on relevance",
+    "combines information from relevant words",
+    "handles long-range relationships"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain attention with a daily-life example.",
+   "covers": [
+    "reading 'The animal didn't cross the street because it was tired'",
+    "to understand 'it' you look back at 'animal'",
+    "you focus on the relevant words, not all equally",
+    "attention does this with weights"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why did transformers replace RNNs?",
+   "covers": [
+    "RNNs process one step at a time: slow",
+    "transformers process all tokens in parallel",
+    "better at long-range dependencies",
+    "scale to huge data and models"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain queries, keys and values in self-attention.",
+   "covers": [
+    "each token produces a query, key and value vector",
+    "score = query of one token . key of another",
+    "softmax of scores gives attention weights",
+    "output = weighted sum of values"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is multi-head attention?",
+   "covers": [
+    "several attention operations in parallel",
+    "each head can focus on different relationships",
+    "outputs concatenated and projected",
+    "richer representations"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why do transformers need positional encodings?",
+   "covers": [
+    "attention alone ignores word order",
+    "positional information added to embeddings",
+    "sinusoidal, learned or rotary (RoPE)",
+    "so 'dog bites man' differs from 'man bites dog'"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "BERT vs GPT: what's the difference?",
+   "covers": [
+    "BERT: encoder, sees both directions, masked language modelling",
+    "GPT: decoder, predicts the next token left to right",
+    "BERT for classification/search embeddings",
+    "GPT for generation"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You need to classify customer reviews as positive/negative. Would you use a fine-tuned BERT or an LLM API?",
+   "covers": [
+    "small fine-tuned encoder: cheap, fast, accurate with labelled data",
+    "LLM API: no training, flexible, higher cost per call",
+    "volume and latency decide",
+    "try zero-shot LLM first, distil later"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why is attention O(n^2) in sequence length, and why does it matter?",
+   "covers": [
+    "every token attends to every other",
+    "memory and compute grow quadratically",
+    "limits context windows",
+    "efficient attention variants, KV cache, chunking"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How are LLMs trained from scratch to chat assistants?",
+   "covers": [
+    "pre-training: next-token prediction on huge text",
+    "supervised fine-tuning on instructions",
+    "preference tuning (RLHF/DPO) for helpfulness and safety",
+    "evaluation and red teaming"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is an encoder-decoder transformer, and where is it used?",
+   "covers": [
+    "encoder reads the input, decoder generates output attending to it",
+    "translation, summarisation (T5, original Transformer)",
+    "speech recognition (Whisper)",
+    "decoder-only models now dominate general use"
+   ]
+  }
+ ]
+}

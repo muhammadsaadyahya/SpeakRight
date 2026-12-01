@@ -1,0 +1,159 @@
+{
+ "id": "lld_structural",
+ "title": "Structural patterns",
+ "lecture": "LLD-4",
+ "summary": "Adapter, decorator, facade, proxy, composite: wrapping and combining objects",
+ "key_points": [
+  "Structural patterns compose classes and objects into larger structures.",
+  "Adapter: converts one interface to another (wrap a third-party SDK to match your interface).",
+  "Decorator: adds behaviour by wrapping an object with the same interface (logging, caching, retries).",
+  "Facade: a simple interface over a complex subsystem. Proxy: a stand-in controlling access (lazy loading, caching, access checks).",
+  "Composite: treat individual objects and groups the same way (files and folders, UI trees)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the adapter pattern?",
+   "covers": [
+    "converts an interface into one the client expects",
+    "wraps an incompatible class",
+    "no change to either side",
+    "e.g. adapting different payment SDKs"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain adapter and facade with daily-life examples.",
+   "covers": [
+    "adapter: a travel plug adapter for a foreign socket",
+    "facade: a hotel reception desk handling rooms, food and taxis for you",
+    "adapter converts, facade simplifies",
+    "both hide complexity"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the decorator pattern?",
+   "covers": [
+    "wrap an object to add behaviour",
+    "same interface as the wrapped object",
+    "stack several decorators",
+    "alternative to subclassing"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the facade pattern?",
+   "covers": [
+    "one simple interface to a complex subsystem",
+    "clients don't deal with many classes",
+    "reduces coupling",
+    "e.g. VideoConverter facade over codecs"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the proxy pattern, and what kinds exist?",
+   "covers": [
+    "object standing in for another",
+    "virtual proxy: lazy loading",
+    "protection proxy: access control",
+    "caching/remote proxies"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You want logging, caching and retries around an LLM provider without changing it. Which pattern?",
+   "covers": [
+    "decorator",
+    "LoggingProvider, CachingProvider, RetryProvider wrap the real one",
+    "all implement LlmProvider",
+    "compose in any order"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the composite pattern?",
+   "covers": [
+    "tree of objects where leaves and groups share an interface",
+    "client treats them uniformly",
+    "files and folders: size()",
+    "UI widget trees"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Decorator vs inheritance for adding features?",
+   "covers": [
+    "inheritance fixed at compile time, class explosion for combinations",
+    "decorators combine at runtime",
+    "single responsibility per decorator",
+    "more objects"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Two payment gateways have different APIs. How do you integrate them cleanly?",
+   "covers": [
+    "define your PaymentGateway interface",
+    "adapter per gateway",
+    "rest of the app uses the interface",
+    "swap or add gateways easily"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Decorator vs proxy: what's the difference?",
+   "covers": [
+    "both wrap with the same interface",
+    "decorator adds behaviour",
+    "proxy controls access/lifecycle",
+    "intent differs more than structure"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Where does the composite pattern appear in Flutter or the DOM?",
+   "covers": [
+    "widget tree: single widgets and multi-child widgets",
+    "DOM nodes with children",
+    "operations recurse over the tree",
+    "uniform treatment"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "An app calls a slow image API. Which structural pattern helps, and how?",
+   "covers": [
+    "caching proxy",
+    "same interface as the real client",
+    "returns cached images or fetches",
+    "transparent to callers"
+   ]
+  }
+ ]
+}

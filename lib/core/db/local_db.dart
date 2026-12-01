@@ -25,12 +25,22 @@ class LocalDb {
         onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
         onCreate: (db, version) async {
           final batch = db.batch();
-          for (final sql in schemaV1) {
+          for (final sql in [...schemaV1, ...schemaV2]) {
             batch.execute(sql);
           }
           await batch.commit(noResult: true);
         },
-        // Future versions: onUpgrade runs plain-SQL migrations step by step.
+        // Existing installs: run each missing version's plain-SQL steps in order, so
+        // saved interviews are kept.
+        onUpgrade: (db, from, to) async {
+          final batch = db.batch();
+          if (from < 2) {
+            for (final sql in schemaV2) {
+              batch.execute(sql);
+            }
+          }
+          await batch.commit(noResult: true);
+        },
       ),
     );
   }

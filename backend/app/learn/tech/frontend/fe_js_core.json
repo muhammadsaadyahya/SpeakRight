@@ -1,0 +1,159 @@
+{
+ "id": "fe_js_core",
+ "title": "JavaScript core concepts",
+ "lecture": "FE-3",
+ "summary": "var/let/const, scope and hoisting, closures, this, prototypes, == vs ===, value vs reference",
+ "key_points": [
+  "let/const are block-scoped; var is function-scoped and hoisted (undefined before assignment). Prefer const.",
+  "Closures: a function remembers variables from where it was created; used for private state, callbacks, factories.",
+  "this depends on how a function is called (object method, new, call/apply/bind); arrow functions take this from their surrounding scope.",
+  "Objects inherit through prototypes; classes are syntax over prototypes.",
+  "=== compares without type coercion; objects and arrays are compared by reference."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the difference between var, let and const?",
+   "covers": [
+    "var: function-scoped, hoisted, can be redeclared",
+    "let: block-scoped, reassignable",
+    "const: block-scoped, can't be reassigned (object contents can change)",
+    "prefer const, then let"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "== vs ===?",
+   "covers": [
+    "== converts types before comparing",
+    "=== compares value and type",
+    "'0' == 0 is true, '0' === 0 is false",
+    "use ==="
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain closures with a daily-life example.",
+   "covers": [
+    "a backpack a function carries with it",
+    "contains variables from where it was created",
+    "still available when the function runs later elsewhere",
+    "e.g. a counter remembering its count"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is hoisting?",
+   "covers": [
+    "declarations moved to the top of their scope",
+    "var is initialised to undefined",
+    "let/const are in a temporal dead zone until declared",
+    "function declarations are fully hoisted"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How is 'this' determined in JavaScript?",
+   "covers": [
+    "method call: the object before the dot",
+    "new: the new object",
+    "call/apply/bind: set explicitly",
+    "arrow functions: inherit this from the outer scope"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is prototypal inheritance?",
+   "covers": [
+    "objects link to a prototype object",
+    "property lookup walks the prototype chain",
+    "classes are syntax sugar over prototypes",
+    "methods shared via the prototype"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Value vs reference types?",
+   "covers": [
+    "primitives copied by value",
+    "objects/arrays copied by reference",
+    "mutating a shared object affects all references",
+    "spread/structuredClone to copy"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A loop with var creates buttons whose click handlers all show the last index. Why, and how do you fix it?",
+   "covers": [
+    "var is function-scoped: one shared variable",
+    "handlers run after the loop finished",
+    "use let (new binding per iteration)",
+    "or a closure capturing the value"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are higher-order functions? Give examples.",
+   "covers": [
+    "functions that take or return functions",
+    "map, filter, reduce",
+    "callbacks, debounce",
+    "enable reusable logic"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are debounce and throttle, and when do you use each?",
+   "covers": [
+    "debounce: run after events stop for X ms (search input)",
+    "throttle: at most once per X ms (scroll, resize)",
+    "reduce work and network calls",
+    "implemented with closures and timers"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What causes memory leaks in JavaScript apps?",
+   "covers": [
+    "forgotten event listeners and timers",
+    "closures holding big objects",
+    "detached DOM nodes still referenced",
+    "growing global caches"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the difference between shallow and deep copy?",
+   "covers": [
+    "shallow: top level copied, nested objects shared",
+    "deep: everything copied",
+    "spread/Object.assign are shallow",
+    "structuredClone for deep copies"
+   ]
+  }
+ ]
+}

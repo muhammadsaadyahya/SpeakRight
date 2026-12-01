@@ -1,0 +1,159 @@
+{
+ "id": "ml_neural_nets",
+ "title": "Neural network fundamentals",
+ "lecture": "ML-8",
+ "summary": "Neurons, layers, activations, forward pass, loss, backpropagation, optimisers, batch size and epochs",
+ "key_points": [
+  "A neural network stacks layers of neurons: each computes a weighted sum + bias, then a non-linear activation (ReLU, sigmoid, softmax).",
+  "Training: forward pass -> loss -> backpropagation computes gradients via the chain rule -> optimiser (SGD, Adam) updates weights.",
+  "Without non-linear activations, many layers collapse into one linear model.",
+  "Epoch = one pass over the data; batch size = examples per update. Learning rate is the most important hyperparameter.",
+  "Problems: vanishing/exploding gradients (fix with ReLU, normalisation, residual connections, good initialisation), overfitting (dropout, augmentation)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a neural network?",
+   "covers": [
+    "layers of connected neurons",
+    "each computes a weighted sum and an activation",
+    "learns weights from data",
+    "can model complex non-linear patterns"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why do we need activation functions?",
+   "covers": [
+    "add non-linearity",
+    "without them, stacked layers are just one linear function",
+    "ReLU, sigmoid, tanh, softmax",
+    "choice affects training"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain how a neural network learns with a daily-life example.",
+   "covers": [
+    "learning to throw darts",
+    "throw (forward pass), see how far you missed (loss)",
+    "adjust your arm a little (gradient update)",
+    "repeat many times"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are epochs, batch size and learning rate?",
+   "covers": [
+    "epoch: one full pass over the training data",
+    "batch size: examples per weight update",
+    "learning rate: step size of updates",
+    "all affect speed and quality of training"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain backpropagation in simple words.",
+   "covers": [
+    "compute the loss after the forward pass",
+    "use the chain rule to find each weight's contribution to the error",
+    "from the output layer back to the input",
+    "optimiser updates weights using these gradients"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why is ReLU popular?",
+   "covers": [
+    "simple: max(0, x)",
+    "doesn't saturate for positive values: less vanishing gradient",
+    "fast to compute",
+    "can 'die' (always 0): leaky ReLU fixes that"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the vanishing gradient problem?",
+   "covers": [
+    "gradients shrink through many layers",
+    "early layers barely learn",
+    "caused by sigmoid/tanh saturation and deep stacks",
+    "fixes: ReLU, batch/layer norm, residual connections"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "SGD vs Adam: what's the difference?",
+   "covers": [
+    "SGD: same learning rate for all weights (+ momentum)",
+    "Adam: adapts learning rate per weight using gradient history",
+    "Adam converges faster with less tuning",
+    "SGD sometimes generalises better"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your training loss isn't going down at all. What do you check?",
+   "covers": [
+    "learning rate too high/low",
+    "bugs in data/labels",
+    "can it overfit a tiny batch?",
+    "gradients, activations and normalisation"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What does batch normalisation (or layer normalisation) do?",
+   "covers": [
+    "normalises activations within a batch/layer",
+    "stabilises and speeds up training",
+    "allows higher learning rates",
+    "layer norm is used in transformers"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are residual (skip) connections, and why do they help?",
+   "covers": [
+    "add the layer's input to its output",
+    "gradients flow directly through the shortcut",
+    "enables very deep networks (ResNet, transformers)",
+    "layers learn small corrections"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Softmax + cross-entropy: why are they used together for classification?",
+   "covers": [
+    "softmax turns scores into probabilities summing to 1",
+    "cross-entropy compares with the true class",
+    "simple, stable gradients together",
+    "standard for multi-class output"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "id": "ml_basics",
+ "title": "Machine learning basics",
+ "lecture": "ML-1",
+ "summary": "Supervised, unsupervised, reinforcement learning; features and labels; train/validation/test; the ML workflow",
+ "key_points": [
+  "ML learns patterns from data instead of hand-written rules.",
+  "Supervised: labelled examples (classification, regression). Unsupervised: no labels (clustering, dimensionality reduction). Reinforcement: an agent learns from rewards.",
+  "Split data into train (fit), validation (tune), test (final, untouched) sets; never leak test data into training.",
+  "Workflow: define the problem and metric -> collect/clean data -> features -> baseline -> train -> evaluate -> deploy -> monitor."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is machine learning, and how is it different from traditional programming?",
+   "covers": [
+    "learns rules from data",
+    "traditional: humans write rules",
+    "ML: data + answers -> model",
+    "useful when rules are too complex to write"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain supervised, unsupervised and reinforcement learning with one example each.",
+   "covers": [
+    "supervised: labelled data, e.g. spam detection",
+    "unsupervised: find structure, e.g. customer segments",
+    "reinforcement: learn from rewards, e.g. game playing",
+    "different data needs"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of supervised learning.",
+   "covers": [
+    "a child learning fruit names from a parent pointing and naming",
+    "examples with correct labels",
+    "later recognises new fruits",
+    "mistakes are corrected (loss)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why split data into training, validation and test sets?",
+   "covers": [
+    "train: fit the model",
+    "validation: tune hyperparameters and choose models",
+    "test: final unbiased estimate",
+    "prevents fooling yourself"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is data leakage? Give an example.",
+   "covers": [
+    "information from outside training (or the future) leaks into features",
+    "e.g. scaling with statistics from the whole dataset including test",
+    "or a feature that's only known after the outcome",
+    "results look great but fail in production"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Classification vs regression: what's the difference?",
+   "covers": [
+    "classification predicts a category",
+    "regression predicts a number",
+    "different losses and metrics",
+    "e.g. spam/not spam vs house price"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You need to predict which customers will cancel their subscription. Walk through the ML workflow.",
+   "covers": [
+    "define churn and the metric (recall/precision)",
+    "gather features: usage, payments, support tickets",
+    "baseline (logistic regression), then better models",
+    "evaluate, deploy, monitor and retrain"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why should you always start with a simple baseline?",
+   "covers": [
+    "sets a reference score",
+    "tells if complex models are worth it",
+    "fast to build and debug",
+    "sometimes good enough"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is cross-validation, and when do you use it?",
+   "covers": [
+    "split data into k folds, train k times holding out each fold",
+    "average the scores",
+    "better estimate with small data",
+    "costs k times the training"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your model is 99% accurate at detecting fraud, but useless. How is that possible?",
+   "covers": [
+    "fraud is rare (e.g. 1%)",
+    "predicting 'not fraud' always gives 99% accuracy",
+    "use precision, recall, PR-AUC",
+    "handle imbalance: resampling, class weights, thresholds"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "When should you NOT use machine learning?",
+   "covers": [
+    "simple rules work",
+    "no or too little data",
+    "errors are unacceptable and unexplainable",
+    "cost of building and maintaining is higher than the benefit"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the difference between a parameter and a hyperparameter?",
+   "covers": [
+    "parameters are learned from data (weights)",
+    "hyperparameters are set before training (learning rate, depth)",
+    "tuned on validation data",
+    "grid/random/Bayesian search"
+   ]
+  }
+ ]
+}

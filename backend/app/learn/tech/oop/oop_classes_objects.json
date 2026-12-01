@@ -1,0 +1,159 @@
+{
+ "id": "oop_classes_objects",
+ "title": "Classes and objects",
+ "lecture": "OOP-1",
+ "summary": "Class vs object, fields and methods, constructors, instance vs static members, why OOP",
+ "key_points": [
+  "A class is a blueprint (fields + methods); an object is an instance with its own state.",
+  "Constructors initialise objects; overloading/named constructors give alternatives.",
+  "Instance members belong to each object; static members belong to the class (shared).",
+  "OOP organises code around data and the behaviour that works on it; the four pillars are encapsulation, abstraction, inheritance and polymorphism.",
+  "Alternatives: procedural and functional programming; most modern languages mix styles."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the difference between a class and an object?",
+   "covers": [
+    "class: blueprint/template",
+    "object: concrete instance with its own data",
+    "many objects from one class",
+    "objects live in memory at runtime"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the four pillars of OOP?",
+   "covers": [
+    "encapsulation",
+    "abstraction",
+    "inheritance",
+    "polymorphism"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain classes and objects with a daily-life example.",
+   "covers": [
+    "a car model's design (class) vs actual cars on the road (objects)",
+    "each car has its own colour and mileage (state)",
+    "all can start, brake, accelerate (methods)",
+    "built from the same blueprint"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a constructor?",
+   "covers": [
+    "special method that runs when an object is created",
+    "initialises fields",
+    "can be overloaded or named",
+    "ensures objects start in a valid state"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Static vs instance members?",
+   "covers": [
+    "instance: per object",
+    "static: shared by the class",
+    "static methods can't use instance fields",
+    "use static for utilities and constants"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why use OOP instead of procedural code?",
+   "covers": [
+    "groups data with behaviour",
+    "models real-world entities",
+    "reuse via composition/inheritance",
+    "easier to maintain large codebases"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does 'this' (or 'self') refer to?",
+   "covers": [
+    "the current object",
+    "access its fields and methods",
+    "distinguish fields from parameters",
+    "pass the object to others"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Model a 'BankAccount' class. What fields and methods would it have?",
+   "covers": [
+    "fields: account number, owner, balance (private)",
+    "methods: deposit, withdraw, getBalance",
+    "validation (no negative deposits, no overdraft)",
+    "constructor sets initial state"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is method overloading?",
+   "covers": [
+    "same method name with different parameters",
+    "resolved at compile time",
+    "e.g. add(int, int) and add(double, double)",
+    "Python/Dart use default/optional parameters instead"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "When is OOP a poor fit, and what alternatives exist?",
+   "covers": [
+    "simple scripts and data pipelines",
+    "heavy data transformations: functional style",
+    "deep class hierarchies become rigid",
+    "mix paradigms as needed"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is an immutable object, and why is it useful?",
+   "covers": [
+    "state can't change after creation",
+    "thread-safe by default",
+    "easier to reason about",
+    "e.g. String, Dart const objects, records"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are equality vs identity for objects?",
+   "covers": [
+    "identity: same object in memory",
+    "equality: same value by definition",
+    "override equals/hashCode (Java) or == (Dart)",
+    "must be consistent for hash maps"
+   ]
+  }
+ ]
+}

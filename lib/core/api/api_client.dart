@@ -245,6 +245,44 @@ class ApiClient {
     );
   }
 
+  /// Technical prep: areas -> modules -> topic summaries (no keys).
+  Future<List<Map<String, dynamic>>> techAreas() => _call(
+        () => _dio.get('/v1/tech/areas'),
+        (d) => [for (final a in (d as Map)['areas'] as List) Map<String, dynamic>.from(a as Map)],
+      );
+
+  /// Technical prep: one topic with key points and all questions (no keys).
+  Future<Map<String, dynamic>> techTopic(String areaId, String topicId) => _call(
+        () => _dio.get('/v1/tech/topics/$areaId/$topicId'),
+        (d) => Map<String, dynamic>.from(d as Map),
+      );
+
+  /// Technical prep: check one spoken answer against the question's checklist.
+  /// Needs the STT and report keys (like Retry).
+  Future<Map<String, dynamic>> techAnswer({
+    required String wavPath,
+    required String areaId,
+    required String topicId,
+    required String questionId,
+    required Map<String, String> headers,
+    List<List<int>>? speechRegions,
+  }) async {
+    final form = FormData.fromMap({
+      'area_id': areaId,
+      'topic_id': topicId,
+      'question_id': questionId,
+      if (speechRegions != null && speechRegions.isNotEmpty)
+        'speech_regions': jsonEncode(speechRegions),
+      'audio': await MultipartFile.fromFile(wavPath,
+          filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
+    });
+    return _call(
+      () => _dio.post('/v1/tech/answer', data: form,
+          options: Options(headers: headers, receiveTimeout: reportTimeout)),
+      (d) => Map<String, dynamic>.from(d as Map),
+    );
+  }
+
   /// Pitch, volume, trailing off for ONE answer. No API key needed (runs on our server only).
   Future<Map<String, dynamic>> analyseAcoustic({
     required String wavPath,

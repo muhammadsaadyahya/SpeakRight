@@ -1,0 +1,159 @@
+{
+ "id": "fe_flutter",
+ "title": "Flutter fundamentals",
+ "lecture": "FE-11",
+ "summary": "Widgets, Stateless vs Stateful, build method, widget/element/render trees, state management (Riverpod), async UI, performance",
+ "key_points": [
+  "Everything in Flutter is a widget: an immutable description of part of the UI. build() returns widgets for the current state.",
+  "StatelessWidget has no mutable state; StatefulWidget keeps a State object; setState triggers a rebuild of that subtree.",
+  "Three trees: widgets (configuration), elements (instances in the tree), render objects (layout and paint). Rebuilding widgets is cheap.",
+  "State management (Riverpod, Provider, Bloc) separates business logic from UI and shares state; FutureBuilder/AsyncValue for async data.",
+  "Performance: const constructors, ListView.builder for long lists, avoid heavy work in build, keep work off the UI isolate (compute/isolates)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a widget in Flutter?",
+   "covers": [
+    "immutable description of part of the UI",
+    "composed into a tree",
+    "build() returns widgets",
+    "everything is a widget: layout, padding, text"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "StatelessWidget vs StatefulWidget?",
+   "covers": [
+    "stateless: depends only on its inputs",
+    "stateful: has a State object that can change",
+    "setState triggers a rebuild",
+    "use stateless when possible"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain Flutter's widget rebuild with a daily-life example.",
+   "covers": [
+    "a restaurant menu reprinted when prices change",
+    "the menu is a cheap description",
+    "the kitchen (render objects) doesn't get rebuilt",
+    "only what changed is updated"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does the build method do, and when is it called?",
+   "covers": [
+    "returns the widget tree for the current state",
+    "called after setState, when parents rebuild, or dependencies change",
+    "must be fast and side-effect free",
+    "can be called many times"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain the widget, element and render object trees.",
+   "covers": [
+    "widgets: immutable configuration",
+    "elements: live instances that hold state and link widgets to render objects",
+    "render objects: layout and paint",
+    "Flutter reuses elements/render objects when the widget type and key match"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why use a state management solution like Riverpod?",
+   "covers": [
+    "share state across screens",
+    "separate logic from UI",
+    "testable providers",
+    "handles async state (loading/error/data)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why are const constructors good for performance?",
+   "covers": [
+    "const widgets are created once",
+    "Flutter can skip rebuilding them",
+    "less garbage",
+    "use const where inputs don't change"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A list of 5,000 history items scrolls badly. How do you fix it?",
+   "covers": [
+    "ListView.builder builds only visible items",
+    "avoid heavy widgets per row",
+    "cache images",
+    "paginate data loading"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you show loading, error and data states from an API call?",
+   "covers": [
+    "FutureBuilder/StreamBuilder or Riverpod AsyncValue",
+    "show a spinner while loading",
+    "error message with retry",
+    "data view when ready"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are keys in Flutter, and when are they needed?",
+   "covers": [
+    "help Flutter match widgets to elements across rebuilds",
+    "needed when reordering/removing stateful items in lists",
+    "ValueKey, ObjectKey, GlobalKey",
+    "wrong/missing keys move state to the wrong item"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is an isolate, and when do you use one?",
+   "covers": [
+    "separate thread with its own memory",
+    "for CPU-heavy work (parsing big JSON, image processing)",
+    "keeps the UI at 60 fps",
+    "communicate by messages (compute())"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you structure a medium-size Flutter app (like an interview coach)?",
+   "covers": [
+    "feature folders (interview, report, learn)",
+    "providers/controllers for logic, widgets for UI",
+    "repositories for data (SQLite, API)",
+    "tests for controllers and widgets"
+   ]
+  }
+ ]
+}

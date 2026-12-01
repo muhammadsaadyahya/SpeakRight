@@ -1,0 +1,159 @@
+{
+ "id": "ml_metrics",
+ "title": "Model evaluation metrics",
+ "lecture": "ML-5",
+ "summary": "Confusion matrix, accuracy, precision, recall, F1, ROC-AUC vs PR-AUC, regression metrics (MAE, RMSE, R^2), choosing metrics",
+ "key_points": [
+  "Confusion matrix: true positives, false positives, true negatives, false negatives.",
+  "Precision = TP / (TP + FP): of predicted positives, how many are right. Recall = TP / (TP + FN): of actual positives, how many we found. F1 = their harmonic mean.",
+  "Accuracy misleads on imbalanced data. ROC-AUC measures ranking across thresholds; PR-AUC is better when positives are rare.",
+  "Regression: MAE (average absolute error, robust), RMSE (punishes big errors), R^2 (variance explained).",
+  "Pick the metric from the business cost of each error type."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a confusion matrix?",
+   "covers": [
+    "table of predicted vs actual classes",
+    "TP, FP, TN, FN",
+    "basis for precision, recall, accuracy",
+    "shows which mistakes the model makes"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Define precision and recall.",
+   "covers": [
+    "precision: TP / (TP + FP), how many predicted positives are correct",
+    "recall: TP / (TP + FN), how many actual positives were found",
+    "trade-off via the threshold",
+    "F1 combines both"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain precision vs recall with a daily-life example.",
+   "covers": [
+    "a fishing net",
+    "recall: how many of the fish in the lake you caught",
+    "precision: how much of your catch is actually fish (not boots)",
+    "a huge net raises recall but catches junk"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why is accuracy a bad metric for imbalanced data?",
+   "covers": [
+    "predicting the majority class gives high accuracy",
+    "model can miss every rare case",
+    "use precision/recall/F1/PR-AUC",
+    "balanced accuracy also helps"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "For spam filtering and for cancer screening, would you favour precision or recall? Why?",
+   "covers": [
+    "spam: precision, don't lose real emails",
+    "cancer screening: recall, don't miss patients",
+    "depends on the cost of each error",
+    "tune the threshold accordingly"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is ROC-AUC, intuitively?",
+   "covers": [
+    "plots true positive rate vs false positive rate over thresholds",
+    "AUC = probability a random positive is ranked above a random negative",
+    "0.5 random, 1.0 perfect",
+    "threshold-independent"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "When is PR-AUC better than ROC-AUC?",
+   "covers": [
+    "when positives are rare",
+    "ROC can look good because true negatives are huge",
+    "PR focuses on the positive class",
+    "fraud, rare disease detection"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Compare MAE and RMSE.",
+   "covers": [
+    "MAE: average absolute error, easy to explain, robust to outliers",
+    "RMSE: squares errors, punishes big mistakes",
+    "RMSE >= MAE",
+    "pick by whether big errors are especially bad"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is F1 score, and why harmonic mean?",
+   "covers": [
+    "2PR / (P + R)",
+    "harmonic mean is low if either is low",
+    "balances precision and recall",
+    "F-beta weights recall more or less"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What does R^2 tell you, and what are its pitfalls?",
+   "covers": [
+    "share of variance explained by the model",
+    "1 perfect, 0 = predicting the mean",
+    "can be negative on test data",
+    "rises with more features: use adjusted R^2 or validation"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A model for loan approval: which metrics would you report to the business?",
+   "covers": [
+    "precision/recall at the chosen threshold",
+    "expected cost/profit of decisions",
+    "calibration of probabilities",
+    "fairness metrics across groups"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is model calibration?",
+   "covers": [
+    "predicted probabilities match real frequencies",
+    "70% predictions should be right 70% of the time",
+    "check with reliability curves",
+    "fix with Platt scaling or isotonic regression"
+   ]
+  }
+ ]
+}

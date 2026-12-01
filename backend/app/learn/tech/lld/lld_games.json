@@ -1,0 +1,159 @@
+{
+ "id": "lld_games",
+ "title": "Design a game: Tic-tac-toe / Snake and ladder",
+ "lecture": "LLD-12",
+ "summary": "Board, players, moves, turn management, win detection, extensibility to N x N or new rules",
+ "key_points": [
+  "Classes: Game, Board, Cell/Piece, Player, Move, and a GameStatus enum.",
+  "Game loop: current player makes a move -> validate -> apply -> check win/draw -> next player (a queue/deque of players).",
+  "Tic-tac-toe win detection in O(1) per move using row/column/diagonal counters; Snake and ladder uses a map of jumps and a Dice.",
+  "Extensibility: N x N boards, more players, different win rules (strategy), bots (Player interface with HumanPlayer/BotPlayer).",
+  "Undo with the command pattern; keep rendering separate from game logic."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Which classes would you design for tic-tac-toe?",
+   "covers": [
+    "Game, Board",
+    "Player, Piece (X/O)",
+    "Move",
+    "GameStatus"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you manage turns between players?",
+   "covers": [
+    "queue/deque of players",
+    "take the front, play, push to the back",
+    "or index modulo the number of players",
+    "supports more players"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Describe a board game you played as a child and its objects in code.",
+   "covers": [
+    "e.g. Snake and ladder: board of 100 cells",
+    "snakes and ladders as jumps",
+    "dice and players with positions",
+    "first to reach 100 wins"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you validate a move?",
+   "covers": [
+    "inside the board",
+    "cell empty (tic-tac-toe)",
+    "correct player's turn",
+    "game not finished"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you check for a win in tic-tac-toe in O(1) per move?",
+   "covers": [
+    "counters for each row, column and the two diagonals per player",
+    "increment on move",
+    "win when a counter reaches N",
+    "no full board scan"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How would you model snakes and ladders?",
+   "covers": [
+    "map from start cell to end cell",
+    "after moving, apply the jump",
+    "Dice class (random, testable)",
+    "win at the last cell"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Make the game support an N x N board and k players.",
+   "covers": [
+    "board size as a parameter",
+    "win condition uses N",
+    "player list instead of two fixed players",
+    "pieces per player"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How would you add a computer player?",
+   "covers": [
+    "Player interface with nextMove(board)",
+    "HumanPlayer reads input",
+    "BotPlayer uses a strategy (random, minimax)",
+    "game code unchanged"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you implement undo?",
+   "covers": [
+    "command pattern: Move with execute/undo",
+    "stack of executed moves",
+    "undo pops and reverts",
+    "redo stack"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you keep game logic testable?",
+   "covers": [
+    "no I/O inside the game classes",
+    "inject Dice/random source",
+    "deterministic tests",
+    "UI separate"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Turn the game into an online multiplayer game. What changes?",
+   "covers": [
+    "game state on a server",
+    "moves sent over WebSockets",
+    "server validates moves (never trust clients)",
+    "handle disconnects and timeouts"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Which design patterns appear in game design?",
+   "covers": [
+    "strategy: bot behaviour, win rules",
+    "command: moves and undo",
+    "observer: UI updates on state change",
+    "state: game phases"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "lld_elevator",
+ "title": "Design an elevator system",
+ "lecture": "LLD-8",
+ "summary": "Elevators, requests, directions, scheduling algorithms, states, controller, extensibility",
+ "key_points": [
+  "Requirements: N elevators, M floors, hall calls (up/down buttons) and car calls (floor buttons), doors, capacity, emergency.",
+  "Classes: ElevatorController (dispatcher), Elevator (current floor, direction, state, request queue), Request, Door, Button/Panel.",
+  "States: idle, moving up, moving down, doors open, maintenance (State pattern).",
+  "Scheduling: assign a hall call to the best elevator (nearest moving in the same direction); serve requests in the current direction first (SCAN/LOOK).",
+  "Strategy pattern for dispatching; observer for displays."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the requirements of an elevator system?",
+   "covers": [
+    "multiple elevators and floors",
+    "hall calls and in-car requests",
+    "doors and capacity",
+    "efficient scheduling"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Which classes would you design?",
+   "covers": [
+    "ElevatorController",
+    "Elevator",
+    "Request",
+    "Door, Panel/Button, Display"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Describe how a real elevator decides where to go next.",
+   "covers": [
+    "keeps moving in its current direction while there are requests ahead",
+    "stops at requested floors on the way",
+    "then reverses",
+    "picks up people going the same way"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What states can an elevator be in?",
+   "covers": [
+    "idle",
+    "moving up / moving down",
+    "doors open",
+    "maintenance/emergency"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain the SCAN/LOOK scheduling idea for one elevator.",
+   "covers": [
+    "serve all requests in the current direction",
+    "reverse at the last request (LOOK)",
+    "like a disk head",
+    "avoids zigzagging"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How does the controller choose an elevator for a hall call?",
+   "covers": [
+    "strategy: nearest suitable elevator",
+    "prefer one moving toward the floor in the same direction",
+    "else nearest idle",
+    "consider load"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How would you store pending requests in an elevator?",
+   "covers": [
+    "two sorted sets/heaps: up stops and down stops",
+    "min-heap for up, max-heap for down",
+    "current direction decides which to use",
+    "duplicates ignored"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why use the state pattern here?",
+   "covers": [
+    "behaviour differs by state (buttons ignored while in maintenance)",
+    "transitions explicit",
+    "avoids big switch statements",
+    "easy to add states"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Add a VIP/fire-emergency mode. What changes?",
+   "covers": [
+    "new state (Emergency) for all elevators",
+    "go to the ground floor, doors open",
+    "controller broadcasts the mode",
+    "normal requests paused"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you handle concurrency between button presses and the elevator loop?",
+   "covers": [
+    "requests added to thread-safe queues",
+    "elevator thread processes them",
+    "controller dispatching synchronised",
+    "events for state changes"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you optimise scheduling for a 50-floor office at 9 am?",
+   "covers": [
+    "peak traffic from the lobby upward",
+    "zone elevators (low/high floors)",
+    "destination dispatch: users enter floor in the lobby",
+    "group passengers by destination"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How would you test the elevator design?",
+   "covers": [
+    "unit test the scheduling strategy",
+    "simulate requests and check order of stops",
+    "state transition tests",
+    "deterministic time/clock"
+   ]
+  }
+ ]
+}

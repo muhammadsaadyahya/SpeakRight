@@ -1,0 +1,36 @@
+{
+ "id": "backend",
+ "title": "Backend",
+ "source": "Drafted for SpeakRight (owner review pending): backend engineering for web/mobile apps (FastAPI and Node.js examples).",
+ "modules": [
+  {
+   "id": "m1",
+   "title": "1. APIs and frameworks",
+   "topics": [
+    "be_rest_api",
+    "be_frameworks"
+   ]
+  },
+  {
+   "id": "m2",
+   "title": "2. Data and auth",
+   "topics": [
+    "be_db_access",
+    "be_auth",
+    "be_caching"
+   ]
+  },
+  {
+   "id": "m3",
+   "title": "3. Async work, reliability and quality",
+   "topics": [
+    "be_async_jobs",
+    "be_errors_logging",
+    "be_testing",
+    "be_security",
+    "be_deploy_scale",
+    "be_concurrency"
+   ]
+  }
+ ]
+}

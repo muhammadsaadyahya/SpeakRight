@@ -11,6 +11,7 @@ import '../../core/api/api_client.dart';
 import 'learn_content.dart';
 import 'learn_progress.dart';
 import 'practice_screen.dart';
+import '../tech/tech_screens.dart';
 
 /// Learn tab (owner design 2026-11-27): step-by-step tracks of 5 levels, each level a
 /// different kind of exercise, plus a randomizer per track.
@@ -55,12 +56,24 @@ class LearnScreen extends ConsumerWidget {
           ),
           const SizedBox(height: 12),
           SrCard(
-            border: false,
-            color: context.sr.surface2,
+            onTap: () => open(const TechAreasScreen()),
             child: Row(children: [
-              Icon(Icons.code_rounded, color: context.sr.muted),
-              const SizedBox(width: 12),
-              Expanded(child: Text('Technical topic lessons are coming later.', style: context.tt.bodySmall)),
+              Container(
+                width: 52, height: 52,
+                decoration: BoxDecoration(gradient: SrColors.ai, borderRadius: BorderRadius.circular(16)),
+                child: const Icon(Icons.code_rounded, color: Colors.white, size: 26),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Technical prep', style: context.tt.titleMedium),
+                  const SizedBox(height: 2),
+                  Text('System design, AI engineering, DSA and more: topic by topic, '
+                      'fundamentals to advanced.', style: context.tt.bodySmall),
+                ]),
+              ),
+              const SizedBox(width: 6),
+              Icon(Icons.chevron_right_rounded, color: context.sr.muted),
             ]),
           ),
         ],

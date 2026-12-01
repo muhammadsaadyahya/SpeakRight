@@ -1,0 +1,159 @@
+{
+ "id": "oop_memory_lifecycle",
+ "title": "Object lifecycle, memory and errors",
+ "lecture": "OOP-9",
+ "summary": "Stack vs heap, references, garbage collection, object lifetime, exceptions and error handling in OO code",
+ "key_points": [
+  "Local variables/references usually live on the stack; objects live on the heap.",
+  "Garbage collectors free objects no longer reachable; reference cycles are handled by tracing GCs (Java, Dart), Python uses reference counting + a cycle collector.",
+  "Memory leaks still happen when references are kept unintentionally (listeners, caches, static collections).",
+  "Exceptions separate error handling from normal flow; throw specific exceptions, catch where you can handle them, clean up with finally/try-with-resources.",
+  "Dispose resources explicitly (streams, controllers, file handles)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Where do objects live in memory, stack or heap?",
+   "covers": [
+    "objects on the heap",
+    "references/local variables on the stack",
+    "stack frames removed when functions return",
+    "heap managed by the GC"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is garbage collection?",
+   "covers": [
+    "automatic freeing of unreachable objects",
+    "no manual free/delete",
+    "pauses or background work",
+    "Java, Dart, Python, JavaScript"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain garbage collection with a daily-life example.",
+   "covers": [
+    "a cleaner who removes items nobody is using any more",
+    "items still linked to someone stay",
+    "you don't throw things away yourself",
+    "but hoarding (keeping references) defeats the cleaner"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is an exception?",
+   "covers": [
+    "an object representing an error",
+    "thrown to stop normal flow",
+    "caught by a handler",
+    "carries a message and stack trace"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How can memory leaks happen in garbage-collected languages?",
+   "covers": [
+    "references kept unintentionally",
+    "listeners and subscriptions not removed",
+    "growing static caches",
+    "closures holding large objects"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "When should you catch an exception, and when let it propagate?",
+   "covers": [
+    "catch where you can handle or add context",
+    "don't swallow exceptions silently",
+    "let it propagate to a boundary that reports it",
+    "catch specific types"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "In Flutter, why must you dispose controllers (TextEditingController, AnimationController, streams)?",
+   "covers": [
+    "they hold resources and listeners",
+    "not disposing causes leaks",
+    "dispose in State.dispose()",
+    "or use widgets/providers that auto-dispose"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Checked vs unchecked exceptions (Java)?",
+   "covers": [
+    "checked: must be declared or caught (IOException)",
+    "unchecked: runtime errors (NullPointerException)",
+    "checked force handling",
+    "many modern languages only use unchecked"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the purpose of finally / try-with-resources / context managers?",
+   "covers": [
+    "code that always runs",
+    "release resources (files, connections)",
+    "even on exceptions",
+    "Python 'with', Java try-with-resources"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Reference counting vs tracing garbage collection?",
+   "covers": [
+    "reference counting frees when count hits zero, immediate",
+    "can't free cycles alone",
+    "tracing GC marks reachable objects from roots",
+    "Python uses both"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are custom exceptions, and when are they useful?",
+   "covers": [
+    "your own exception types",
+    "express domain errors (InsufficientFunds)",
+    "callers catch precisely",
+    "carry extra information"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "An app's memory keeps growing during a long session. How do you investigate?",
+   "covers": [
+    "memory profiler / DevTools heap snapshots",
+    "compare snapshots over time",
+    "find retained objects and who holds them",
+    "fix listeners, caches, disposals"
+   ]
+  }
+ ]
+}

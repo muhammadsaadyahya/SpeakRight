@@ -1,0 +1,159 @@
+{
+ "id": "db_relational_model",
+ "title": "The relational model and keys",
+ "lecture": "DB-1",
+ "summary": "Tables, rows, columns, primary/foreign/candidate/composite keys, constraints, ER modelling",
+ "key_points": [
+  "A relational database stores data in tables (relations) of rows (tuples) and columns (attributes) with a schema.",
+  "Primary key uniquely identifies a row; candidate keys could have been primary; composite keys use several columns; surrogate keys (auto id/UUID) vs natural keys (email).",
+  "Foreign keys link tables and enforce referential integrity (ON DELETE CASCADE/RESTRICT).",
+  "Constraints: NOT NULL, UNIQUE, CHECK, DEFAULT protect data quality at the database level.",
+  "ER diagrams model entities, attributes and relationships (1-1, 1-many, many-many via a junction table)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a relational database?",
+   "covers": [
+    "data in tables with rows and columns",
+    "fixed schema",
+    "relationships via keys",
+    "queried with SQL"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a primary key, and what is a foreign key?",
+   "covers": [
+    "primary key: unique identifier of a row, not null",
+    "foreign key: column referencing another table's primary key",
+    "links tables",
+    "enforces referential integrity"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain primary and foreign keys with a daily-life example.",
+   "covers": [
+    "your CNIC number uniquely identifies you (primary key)",
+    "a bank account record stores your CNIC to link to you (foreign key)",
+    "the bank can't link an account to a non-existent person",
+    "one person, many accounts"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you model a many-to-many relationship?",
+   "covers": [
+    "junction (bridge) table",
+    "holds foreign keys to both tables",
+    "e.g. student_courses(student_id, course_id)",
+    "can hold extra data (grade)"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Surrogate key vs natural key: trade-offs?",
+   "covers": [
+    "natural: meaningful (email) but can change",
+    "surrogate: auto id/UUID, stable",
+    "natural keys may be long/composite",
+    "usually surrogate PK + unique constraint on natural key"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does ON DELETE CASCADE do, and when is it dangerous?",
+   "covers": [
+    "deleting a parent deletes its children automatically",
+    "good for owned data (order items)",
+    "dangerous for shared data (deleting a user deletes payments)",
+    "RESTRICT or soft deletes as alternatives"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why enforce constraints in the database, not only in the application?",
+   "covers": [
+    "several apps/scripts may write data",
+    "bugs bypass app checks",
+    "database is the last line of defence",
+    "consistent under concurrency"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Design tables for a college: students, courses, teachers, enrolments.",
+   "covers": [
+    "students, courses, teachers tables",
+    "courses.teacher_id foreign key",
+    "enrolments junction (student_id, course_id, grade)",
+    "unique (student_id, course_id)"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "UUID vs auto-increment ids?",
+   "covers": [
+    "auto-increment: small, ordered, reveals counts, needs one source",
+    "UUID: generated anywhere, good for sync/distributed",
+    "UUIDs bigger and random (index locality)",
+    "UUIDv7 time-ordered helps"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a soft delete, and what are its trade-offs?",
+   "covers": [
+    "mark deleted_at instead of removing",
+    "can undo and audit",
+    "queries must filter deleted rows",
+    "unique constraints and storage grow"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a weak entity?",
+   "covers": [
+    "can't be identified without its owner",
+    "key includes the owner's key",
+    "e.g. order line within an order",
+    "composition relationship"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "An app stores 'tags' as a comma-separated string in one column. What problems does this cause, and what's better?",
+   "covers": [
+    "can't index or join on tags",
+    "hard to update/validate",
+    "violates first normal form",
+    "tags table + junction table (or array/JSON with care)"
+   ]
+  }
+ ]
+}

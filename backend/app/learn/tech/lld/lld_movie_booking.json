@@ -1,0 +1,159 @@
+{
+ "id": "lld_movie_booking",
+ "title": "Design a movie ticket booking system (BookMyShow)",
+ "lecture": "LLD-9",
+ "summary": "Movies, theatres, shows, seat maps, seat locking, booking flow, payment, concurrency",
+ "key_points": [
+  "Requirements: browse movies by city, choose theatre and show, select seats, temporary hold, pay, get ticket, cancel.",
+  "Classes: City, Theatre, Screen, Seat (type), Movie, Show (movie + screen + time), ShowSeat (status per show), Booking, Payment, User.",
+  "Seat locking: SeatLockService holds seats for N minutes; release on timeout or failed payment.",
+  "Concurrency: lock check-and-set must be atomic; in production the database enforces it.",
+  "Patterns: strategy for pricing (seat type, weekend), observer/notifications, state for booking status."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the requirements of a movie booking system?",
+   "covers": [
+    "search movies and shows by city",
+    "choose seats on a seat map",
+    "hold seats while paying",
+    "confirm, cancel, refund"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Which core classes would you create?",
+   "covers": [
+    "Movie, Theatre, Screen, Seat",
+    "Show and ShowSeat",
+    "Booking, Payment, User",
+    "SeatLockService"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Walk through what happens when you book a movie ticket on an app.",
+   "covers": [
+    "choose city, movie, show",
+    "pick seats; timer starts",
+    "pay",
+    "get a ticket/QR code; seats become booked"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why do we need ShowSeat separate from Seat?",
+   "covers": [
+    "Seat is physical and permanent",
+    "availability differs per show",
+    "ShowSeat holds status per show",
+    "price can also differ per show"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does seat locking work?",
+   "covers": [
+    "selected seats marked HELD with user and expiry",
+    "others can't select them",
+    "released on timeout or failure",
+    "booked after payment"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Two users select the same seat at the same moment. How does your design prevent double booking?",
+   "covers": [
+    "atomic lock in SeatLockService (synchronised / concurrent map)",
+    "second user gets 'already held'",
+    "database unique/conditional update in production",
+    "lock all chosen seats together or none"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What states does a Booking go through?",
+   "covers": [
+    "created/pending",
+    "confirmed after payment",
+    "cancelled / expired",
+    "refunded"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you implement different prices for recliner seats and weekend shows?",
+   "covers": [
+    "PricingStrategy interface",
+    "seat type and show time as inputs",
+    "compose rules",
+    "configurable per theatre"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you release seats when the hold expires?",
+   "covers": [
+    "expiry time stored with the lock",
+    "check on access (lazy)",
+    "scheduled cleanup",
+    "notify the user"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Payment succeeded but the hold had expired and the seat is gone. What happens?",
+   "covers": [
+    "detect at confirmation",
+    "auto refund",
+    "offer alternative seats",
+    "log for reconciliation"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Which design patterns fit this system and where?",
+   "covers": [
+    "strategy: pricing, payment methods",
+    "observer: notifications",
+    "state: booking lifecycle",
+    "factory: payment processors"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would the design change for a huge release (millions of users at once)?",
+   "covers": [
+    "virtual waiting queue",
+    "seat holds in Redis with TTL",
+    "database constraints for final booking",
+    "cache read-heavy movie/show data"
+   ]
+  }
+ ]
+}

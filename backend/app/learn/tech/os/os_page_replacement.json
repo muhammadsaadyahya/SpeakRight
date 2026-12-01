@@ -1,0 +1,159 @@
+{
+ "id": "os_page_replacement",
+ "title": "Page replacement and thrashing",
+ "lecture": "OS-8",
+ "summary": "FIFO, LRU, optimal, clock algorithm, Belady's anomaly, working set, thrashing",
+ "key_points": [
+  "When RAM is full and a new page is needed, the OS evicts a page using a replacement policy.",
+  "Optimal (evict the page used farthest in future) is the theoretical best; FIFO is simple but suffers Belady's anomaly; LRU approximates optimal.",
+  "Real OSes use approximations like the clock (second-chance) algorithm with reference bits.",
+  "Working set: pages a process actively uses; if total working sets exceed RAM, the system thrashes (constantly paging, little real work).",
+  "Fix thrashing: reduce the number of processes, add RAM, improve locality."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why do we need page replacement algorithms?",
+   "covers": [
+    "RAM is limited",
+    "new pages need free frames",
+    "choose which page to evict",
+    "good choices reduce page faults"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain FIFO and LRU page replacement.",
+   "covers": [
+    "FIFO: evict the oldest loaded page",
+    "LRU: evict the least recently used page",
+    "LRU uses access history",
+    "LRU usually performs better"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain LRU replacement with a daily-life example.",
+   "covers": [
+    "a small study desk with room for 5 books",
+    "when you need a 6th, you put back the one you haven't touched longest",
+    "recently used books stay",
+    "fewer trips to the shelf"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the optimal page replacement algorithm?",
+   "covers": [
+    "evict the page that won't be used for the longest time",
+    "needs future knowledge",
+    "used as a benchmark",
+    "not implementable in practice"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is thrashing?",
+   "covers": [
+    "system spends most time swapping pages",
+    "processes don't have enough frames for their working set",
+    "CPU utilisation drops",
+    "everything slows down dramatically"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the clock (second-chance) algorithm?",
+   "covers": [
+    "pages in a circular list with a reference bit",
+    "pointer skips pages with bit 1 (clearing it)",
+    "evicts the first page with bit 0",
+    "cheap approximation of LRU"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is Belady's anomaly?",
+   "covers": [
+    "more frames can cause more page faults",
+    "happens with FIFO",
+    "not with stack algorithms like LRU",
+    "shows FIFO's weakness"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your laptop becomes extremely slow with many Chrome tabs open, and the disk light is constantly on. What is happening?",
+   "covers": [
+    "memory is full",
+    "OS is paging/swapping constantly (thrashing)",
+    "close tabs/apps to reduce the working set",
+    "add RAM"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the working set?",
+   "covers": [
+    "pages a process actively uses in a time window",
+    "if it fits in RAM, few page faults",
+    "OS can allocate frames by working set",
+    "basis for preventing thrashing"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why is exact LRU expensive to implement in hardware/OS?",
+   "covers": [
+    "needs updating order on every memory access",
+    "too costly",
+    "approximations with reference bits",
+    "clock/aging algorithms"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How do page replacement ideas relate to application caches?",
+   "covers": [
+    "same problem: limited fast storage",
+    "LRU/LFU eviction in Redis and app caches",
+    "working set = hot data",
+    "cache thrashing when hot data exceeds capacity"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does locality of reference affect performance?",
+   "covers": [
+    "temporal: recently used data is used again",
+    "spatial: nearby data is used soon",
+    "caches and paging exploit locality",
+    "good data layouts run faster"
+   ]
+  }
+ ]
+}

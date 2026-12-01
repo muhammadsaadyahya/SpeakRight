@@ -1,0 +1,159 @@
+{
+ "id": "be_frameworks",
+ "title": "Inside backend frameworks: FastAPI and Node.js",
+ "lecture": "BE-2",
+ "summary": "Request lifecycle, routing, middleware, dependency injection, ASGI/WSGI, the Node event loop, async I/O",
+ "key_points": [
+  "A request passes through the server (Uvicorn/Node), middleware (logging, CORS, auth), routing, validation, the handler, then serialisation of the response.",
+  "FastAPI: ASGI, async, Pydantic validation, dependency injection (Depends) for DB sessions/auth, auto OpenAPI docs.",
+  "Node.js: single-threaded event loop with non-blocking I/O; CPU-heavy work blocks every request (use worker threads or separate services).",
+  "Async I/O helps when waiting on network/DB; it doesn't make CPU work faster.",
+  "Middleware is for cross-cutting concerns; keep business logic in services, not in route handlers."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What happens to a request inside a framework like FastAPI or Express?",
+   "covers": [
+    "server receives it",
+    "middleware runs (logging, CORS, auth)",
+    "router picks the handler, input validated",
+    "handler runs, response serialised and sent"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is middleware? Give examples.",
+   "covers": [
+    "code that runs before/after every request",
+    "logging, CORS, authentication, compression",
+    "cross-cutting concerns",
+    "order matters"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain the Node.js event loop with a daily-life example.",
+   "covers": [
+    "one waiter serving many tables",
+    "takes an order, gives it to the kitchen, serves another table while it cooks",
+    "doesn't stand waiting at the kitchen",
+    "but if the waiter starts cooking himself, everyone waits"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is dependency injection in FastAPI, and why is it useful?",
+   "covers": [
+    "Depends() provides things a handler needs (DB session, current user, settings)",
+    "handlers don't create their own dependencies",
+    "easy to swap in tests",
+    "reusable and composable"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why does a CPU-heavy task in a Node.js request handler slow down all users?",
+   "covers": [
+    "single thread runs JavaScript",
+    "the event loop is blocked",
+    "other requests wait",
+    "use worker threads, a queue or another service"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "When does async/await actually improve performance?",
+   "covers": [
+    "when waiting on I/O (DB, HTTP, files)",
+    "the server handles other requests while waiting",
+    "no gain for CPU-bound work",
+    "blocking calls inside async code ruin it"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "WSGI vs ASGI?",
+   "covers": [
+    "WSGI: synchronous Python interface (Flask, Django classic)",
+    "ASGI: async, supports WebSockets and long connections (FastAPI)",
+    "ASGI handles many concurrent I/O-bound requests",
+    "both need a server (Gunicorn/Uvicorn)"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "In FastAPI you call a synchronous library (e.g. heavy audio processing) inside an async endpoint. What goes wrong and how do you fix it?",
+   "covers": [
+    "it blocks the event loop",
+    "all other requests stall",
+    "run it in a thread pool (run_in_threadpool) or a process pool",
+    "or offload to a background worker"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you structure a backend project so it stays maintainable?",
+   "covers": [
+    "routes thin, logic in services",
+    "separate data access layer",
+    "config from environment",
+    "tests per layer"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does Pydantic validation help security and reliability?",
+   "covers": [
+    "rejects wrong types and missing fields early",
+    "limits sizes (max_length)",
+    "clear 422 errors",
+    "prevents bad data reaching the database"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "You need to handle 10,000 concurrent WebSocket connections. Node.js or FastAPI, and what matters more?",
+   "covers": [
+    "both can do it with async I/O",
+    "memory per connection and OS limits",
+    "horizontal scaling with sticky routing / pub-sub",
+    "the language matters less than architecture"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the difference between concurrency and parallelism in backend servers?",
+   "covers": [
+    "concurrency: many tasks in progress, interleaved",
+    "parallelism: running at the same time on multiple cores",
+    "async gives concurrency on one thread",
+    "multiple workers/processes give parallelism"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "db_transactions",
+ "title": "Transactions and ACID",
+ "lecture": "DB-4",
+ "summary": "BEGIN/COMMIT/ROLLBACK, atomicity, consistency, isolation, durability, write-ahead log, savepoints",
+ "key_points": [
+  "A transaction groups operations so they succeed or fail together (BEGIN ... COMMIT / ROLLBACK).",
+  "ACID: Atomicity (all or nothing), Consistency (constraints hold), Isolation (concurrent transactions don't see half-done work), Durability (committed data survives crashes).",
+  "Durability and atomicity come from the write-ahead log (WAL): changes are logged before being applied; recovery replays or undoes.",
+  "Keep transactions short to reduce lock contention.",
+  "Autocommit treats each statement as its own transaction."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a database transaction?",
+   "covers": [
+    "a group of operations treated as one unit",
+    "all succeed (commit) or none (rollback)",
+    "keeps data consistent",
+    "BEGIN, COMMIT, ROLLBACK"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain ACID.",
+   "covers": [
+    "atomicity: all or nothing",
+    "consistency: rules/constraints always hold",
+    "isolation: concurrent transactions don't interfere",
+    "durability: committed data survives crashes"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain atomicity with a daily-life example.",
+   "covers": [
+    "transferring money: debit you and credit your friend",
+    "if the credit fails, the debit must be undone",
+    "no money disappears in between",
+    "both or neither"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What happens on ROLLBACK?",
+   "covers": [
+    "all changes in the transaction are undone",
+    "database returns to the state before BEGIN",
+    "locks released",
+    "used on errors"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does a database guarantee durability?",
+   "covers": [
+    "write-ahead log written to disk before commit returns",
+    "data pages written later",
+    "after a crash, replay the log",
+    "replication adds extra safety"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why keep transactions short?",
+   "covers": [
+    "locks held until commit",
+    "long transactions block others",
+    "more conflicts/deadlocks",
+    "don't call slow external APIs inside a transaction"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Placing an order inserts an order, inserts items and reduces stock. How do you write it safely?",
+   "covers": [
+    "one transaction",
+    "conditional stock update (stock >= qty)",
+    "rollback if any step fails",
+    "handle the error in the app"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is autocommit?",
+   "covers": [
+    "each statement committed immediately",
+    "no explicit BEGIN",
+    "fine for single statements",
+    "multi-step work needs explicit transactions"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are savepoints?",
+   "covers": [
+    "markers inside a transaction",
+    "roll back to a savepoint without aborting everything",
+    "partial undo",
+    "used in nested operations"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the write-ahead log, and what else is it used for?",
+   "covers": [
+    "sequential log of changes before applying them",
+    "crash recovery",
+    "replication (streaming the WAL)",
+    "point-in-time recovery"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your transaction calls a payment API in the middle. What's wrong with this?",
+   "covers": [
+    "the API call can be slow or hang",
+    "locks held meanwhile",
+    "payment can't be rolled back with the DB",
+    "split: record intent, call API, update status (with idempotency)"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Can you have ACID transactions across two different databases?",
+   "covers": [
+    "not with a normal transaction",
+    "two-phase commit (complex, blocking)",
+    "sagas with compensations",
+    "outbox pattern for events"
+   ]
+  }
+ ]
+}

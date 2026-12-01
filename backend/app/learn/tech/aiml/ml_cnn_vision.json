@@ -1,0 +1,159 @@
+{
+ "id": "ml_cnn_vision",
+ "title": "CNNs and computer vision",
+ "lecture": "ML-9",
+ "summary": "Convolutions, filters, pooling, feature hierarchies, transfer learning, augmentation, detection vs classification",
+ "key_points": [
+  "A convolutional layer slides small filters over an image to detect local patterns (edges -> textures -> parts -> objects).",
+  "Weight sharing makes CNNs far more efficient than fully connected layers on images; pooling reduces size and adds small translation tolerance.",
+  "Transfer learning: start from a model pre-trained on ImageNet and fine-tune on your small dataset.",
+  "Data augmentation (flips, crops, colour changes) multiplies training data.",
+  "Tasks: classification (what), detection (what + where boxes, e.g. YOLO), segmentation (pixel labels). Vision transformers now compete with CNNs."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a convolution in a CNN?",
+   "covers": [
+    "a small filter slides over the image",
+    "computes a weighted sum at each position",
+    "detects a local pattern like an edge",
+    "many filters -> many feature maps"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why are CNNs better than plain fully connected networks for images?",
+   "covers": [
+    "weight sharing: far fewer parameters",
+    "use local spatial structure",
+    "detect patterns anywhere in the image",
+    "scale to big images"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain how a CNN 'sees' with a daily-life example.",
+   "covers": [
+    "recognising a friend's face in a crowd",
+    "first notice edges and shapes, then eyes and nose, then the whole face",
+    "small details combine into bigger patterns",
+    "same eye detector works anywhere in the picture"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does pooling do?",
+   "covers": [
+    "downsamples feature maps (e.g. max pooling)",
+    "reduces computation",
+    "keeps the strongest signals",
+    "small tolerance to shifts"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is transfer learning, and why is it so useful in vision?",
+   "covers": [
+    "reuse a model trained on a large dataset",
+    "replace/fine-tune the last layers on your data",
+    "needs far less data and compute",
+    "early layers' features (edges, textures) are general"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is data augmentation?",
+   "covers": [
+    "create modified copies of training images",
+    "flips, rotations, crops, brightness",
+    "reduces overfitting",
+    "augmentations must keep the label valid"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You have 800 images of plant diseases. How would you build a classifier?",
+   "covers": [
+    "transfer learning from a pre-trained CNN/ViT",
+    "augmentation",
+    "train/validation split by plant/photo source",
+    "evaluate per class, check confusion"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Classification vs object detection vs segmentation?",
+   "covers": [
+    "classification: one label per image",
+    "detection: boxes + labels for each object",
+    "segmentation: label every pixel",
+    "increasing annotation cost"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you run an image model on a phone?",
+   "covers": [
+    "small architecture (MobileNet, EfficientNet-lite)",
+    "quantisation and pruning",
+    "TFLite/Core ML formats",
+    "measure latency and battery"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do vision transformers differ from CNNs?",
+   "covers": [
+    "split the image into patches treated like tokens",
+    "self-attention relates all patches",
+    "less built-in locality bias, needs more data",
+    "state of the art at scale"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are receptive field and stride?",
+   "covers": [
+    "receptive field: input area a neuron 'sees'",
+    "grows with depth",
+    "stride: how far the filter moves each step",
+    "larger stride shrinks outputs"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your model classifies cows well but fails on cows on a beach. What's happening?",
+   "covers": [
+    "spurious correlation: learned grass background, not cows",
+    "dataset bias",
+    "more diverse data, augmentation",
+    "check with explanations (saliency maps)"
+   ]
+  }
+ ]
+}

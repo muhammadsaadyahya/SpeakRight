@@ -1,0 +1,159 @@
+{
+ "id": "db_replication_sharding",
+ "title": "Replication, partitioning and sharding (database view)",
+ "lecture": "DB-9",
+ "summary": "Primary-replica, read replicas, replication lag, failover, partitioning tables, sharding keys, cross-shard queries",
+ "key_points": [
+  "Replication copies data to other servers: high availability, read scaling, backups.",
+  "Primary-replica: writes to the primary, reads can go to replicas; asynchronous replicas may lag.",
+  "Partitioning splits a big table inside one database (by range like month, list, or hash): faster scans and easy dropping of old partitions.",
+  "Sharding splits data across database servers by a shard key; queries without the key hit every shard.",
+  "Try indexing, caching, replicas and partitioning before sharding."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is database replication?",
+   "covers": [
+    "copying data to other servers",
+    "survive server failure",
+    "spread read load",
+    "backups and reporting replicas"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the difference between partitioning and sharding?",
+   "covers": [
+    "partitioning: split a table into parts within one database",
+    "sharding: split data across multiple servers",
+    "both use a key",
+    "sharding scales writes and storage further"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain read replicas with a daily-life example.",
+   "covers": [
+    "one teacher writes notes, several assistants hold photocopies",
+    "students read from any copy",
+    "only the teacher changes the notes",
+    "copies may be a few minutes behind"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is replication lag?",
+   "covers": [
+    "delay before replicas get the latest writes",
+    "reads from replicas may be stale",
+    "grows under heavy write load",
+    "route critical reads to the primary"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A user updates their profile and immediately sees the old one. Why, and how do you fix it?",
+   "covers": [
+    "read hit a lagging replica",
+    "read your own writes from the primary",
+    "or wait for replica position",
+    "sticky routing after writes"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is table partitioning by date good for?",
+   "covers": [
+    "queries filtered by date scan only relevant partitions",
+    "drop old data quickly by dropping partitions",
+    "smaller indexes per partition",
+    "logs, events, orders"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you choose a shard key?",
+   "covers": [
+    "most queries include it",
+    "spreads data and load evenly",
+    "keeps related data together",
+    "avoid monotonically increasing hot keys"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is failover?",
+   "covers": [
+    "promote a replica when the primary fails",
+    "automatic or manual",
+    "risk of losing un-replicated writes",
+    "clients must reconnect to the new primary"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Synchronous vs asynchronous replication?",
+   "covers": [
+    "sync: no data loss, slower writes",
+    "async: fast, possible loss on failover",
+    "semi-sync as a middle ground",
+    "choose by durability needs"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the costs of sharding?",
+   "covers": [
+    "cross-shard queries and joins",
+    "distributed transactions",
+    "rebalancing data",
+    "more operational complexity"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your single PostgreSQL server is at its limit. What steps would you take before sharding?",
+   "covers": [
+    "optimise queries and indexes",
+    "cache and read replicas",
+    "partition big tables, archive old data",
+    "vertical scaling, then sharding (e.g. Citus)"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does consistent hashing help with resharding?",
+   "covers": [
+    "keys mapped to a ring",
+    "adding a node moves only nearby keys",
+    "avoids rehashing everything",
+    "virtual nodes balance load"
+   ]
+  }
+ ]
+}

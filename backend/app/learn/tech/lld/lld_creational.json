@@ -1,0 +1,159 @@
+{
+ "id": "lld_creational",
+ "title": "Creational patterns",
+ "lecture": "LLD-3",
+ "summary": "Singleton, factory method, abstract factory, builder, prototype: when to use and their trade-offs",
+ "key_points": [
+  "Creational patterns control how objects are created.",
+  "Singleton: exactly one instance (config, logger); risky as hidden global state, hard to test, needs thread safety.",
+  "Factory: centralise creation and return an interface type (NotificationFactory.create('sms')).",
+  "Builder: construct complex objects step by step with readable optional parameters (HTTP request, pizza order).",
+  "Abstract factory creates families of related objects; prototype clones existing objects."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the singleton pattern?",
+   "covers": [
+    "only one instance of a class",
+    "global access point",
+    "e.g. configuration, logger",
+    "private constructor + static instance"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the factory pattern?",
+   "covers": [
+    "a method/class that creates objects",
+    "caller asks for a type, gets an interface",
+    "hides concrete classes",
+    "new types added in one place"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain the builder pattern with a daily-life example.",
+   "covers": [
+    "ordering a custom burger step by step",
+    "choose bun, patty, toppings, sauce",
+    "optional choices are clear",
+    "final burger built at the end"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why do we need creational patterns?",
+   "covers": [
+    "object creation can be complex",
+    "decouple callers from concrete classes",
+    "control the number of instances",
+    "readable construction"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are the problems with singletons?",
+   "covers": [
+    "hidden global state",
+    "hard to mock in tests",
+    "concurrency issues in lazy creation",
+    "prefer dependency injection with a single instance"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you make a singleton thread-safe?",
+   "covers": [
+    "eager initialisation",
+    "synchronised lazy creation / double-checked locking with volatile",
+    "enum singleton in Java",
+    "language-level guarantees (Dart static final)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A notification system sends email, SMS and push. How would a factory help?",
+   "covers": [
+    "NotificationFactory returns a Notifier for a channel",
+    "callers use the Notifier interface",
+    "new channel = new class + factory entry",
+    "creation logic in one place"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Builder vs a constructor with many parameters?",
+   "covers": [
+    "many parameters are error-prone (telescoping constructors)",
+    "builder names each step",
+    "supports optional fields and validation",
+    "Dart/Python named parameters reduce the need"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Factory method vs abstract factory?",
+   "covers": [
+    "factory method: one product type",
+    "abstract factory: families of related products",
+    "e.g. UI widgets for Android vs iOS",
+    "abstract factory ensures consistency"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the prototype pattern?",
+   "covers": [
+    "create objects by cloning an existing one",
+    "useful when creation is expensive",
+    "deep vs shallow copy matters",
+    "e.g. game objects, document templates"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where have you seen creational patterns in frameworks?",
+   "covers": [
+    "Flutter ThemeData.copyWith (prototype-like)",
+    "Dio/HTTP client builders",
+    "factory constructors in Dart",
+    "dependency injection containers"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does dependency injection replace many singletons?",
+   "covers": [
+    "create one instance at app start",
+    "inject it where needed",
+    "tests inject fakes",
+    "lifetime managed by the container/provider"
+   ]
+  }
+ ]
+}

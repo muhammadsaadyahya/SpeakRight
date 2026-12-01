@@ -11,7 +11,7 @@ import random
 from app.engine.interview_engine import load_topics
 from app.engine.models import Level, Topic
 
-TECH_ROLES = ["backend", "frontend", "aiml", "system_design", "lld", "analytical", "product"]
+TECH_ROLES = ["backend", "frontend", "aiml", "ai_engineer", "system_design", "lld", "analytical", "product"]
 
 TECH_TEMPLATES = [
     "Explain {title} in your own words.",

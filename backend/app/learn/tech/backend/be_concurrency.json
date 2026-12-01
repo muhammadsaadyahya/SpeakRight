@@ -1,0 +1,159 @@
+{
+ "id": "be_concurrency",
+ "title": "Concurrency and race conditions in backends",
+ "lecture": "BE-11",
+ "summary": "Race conditions, locks, atomic operations, database-level concurrency, distributed locks, idempotency",
+ "key_points": [
+  "Many requests run at the same time; read-modify-write sequences can interleave and corrupt data (race conditions).",
+  "Fix in the database: atomic updates (UPDATE stock = stock - 1 WHERE stock > 0), transactions, row locks (SELECT FOR UPDATE), unique constraints.",
+  "Optimistic concurrency with version numbers when conflicts are rare.",
+  "In-memory locks only work inside one process; across servers use database locks or distributed locks (Redis/etcd) carefully.",
+  "Idempotency keys make retries safe."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a race condition?",
+   "covers": [
+    "result depends on timing of concurrent operations",
+    "two requests read the same value, both write",
+    "lost updates or overselling",
+    "appears only under load"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of a race condition.",
+   "covers": [
+    "two people booking the last train seat at the same moment",
+    "both see it free",
+    "both pay",
+    "without coordination the seat is sold twice"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why is 'read stock, check, then write stock - 1' unsafe?",
+   "covers": [
+    "another request can read in between",
+    "both decrease from the same value",
+    "stock goes negative or wrong",
+    "must be atomic"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How does a database transaction help with concurrency?",
+   "covers": [
+    "groups operations atomically",
+    "isolation level controls visibility",
+    "locks protect rows being changed",
+    "rollback on failure"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Two users click 'buy' on the last item. How do you guarantee only one succeeds?",
+   "covers": [
+    "atomic conditional update WHERE stock > 0",
+    "check rows affected",
+    "or SELECT FOR UPDATE in a transaction",
+    "return 'sold out' to the other"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Pessimistic vs optimistic locking?",
+   "covers": [
+    "pessimistic: lock before changing",
+    "optimistic: detect conflict on write with a version",
+    "pessimistic for high contention",
+    "optimistic for rare conflicts"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why don't in-memory locks work with multiple servers?",
+   "covers": [
+    "each server has its own memory",
+    "lock only protects one process",
+    "use the database or a distributed lock",
+    "or design to avoid shared mutable state"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do unique constraints help prevent duplicates?",
+   "covers": [
+    "database rejects duplicate values",
+    "safe even with concurrent requests",
+    "e.g. unique email, unique idempotency key",
+    "handle the error gracefully"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A 'like' counter loses updates under heavy traffic. How do you fix it?",
+   "covers": [
+    "atomic increment in SQL or Redis INCR",
+    "or store likes as rows and count",
+    "batch updates",
+    "avoid read-modify-write in app code"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the dangers of Redis distributed locks?",
+   "covers": [
+    "lock may expire while the holder still works",
+    "clock and network issues",
+    "use leases + fencing tokens",
+    "prefer database constraints when possible"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a deadlock in a database, and how do you avoid it?",
+   "covers": [
+    "two transactions wait for each other's locks",
+    "database kills one",
+    "lock rows in a consistent order",
+    "keep transactions short"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A payment webhook arrives twice at the same time. How do you make processing safe?",
+   "covers": [
+    "unique event id with a unique constraint",
+    "insert-first, process if insert succeeds",
+    "transaction around status update",
+    "state machine only moves forward"
+   ]
+  }
+ ]
+}

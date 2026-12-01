@@ -1,0 +1,159 @@
+{
+ "id": "oop_inheritance",
+ "title": "Inheritance",
+ "lecture": "OOP-3",
+ "summary": "is-a relationships, method overriding, super, single vs multiple inheritance, problems with deep hierarchies",
+ "key_points": [
+  "Inheritance lets a subclass reuse and extend a parent class (an is-a relationship: Dog is an Animal).",
+  "Subclasses can override methods; super calls the parent's version.",
+  "Some languages allow only single class inheritance (Java, Dart) plus interfaces/mixins; Python and C++ allow multiple inheritance (diamond problem, MRO).",
+  "Deep hierarchies become fragile (fragile base class problem); prefer composition when the relationship is has-a or behaviour varies.",
+  "Inheritance must respect Liskov substitution: a subclass must work wherever the parent is expected."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is inheritance?",
+   "covers": [
+    "a class derives from another",
+    "reuses fields and methods",
+    "can add or override behaviour",
+    "is-a relationship"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of inheritance.",
+   "covers": [
+    "all vehicles have wheels and can move",
+    "a car and a bike are vehicles with extra features",
+    "they inherit common traits",
+    "each adds its own"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is method overriding?",
+   "covers": [
+    "subclass provides its own version of a parent method",
+    "same signature",
+    "called at runtime based on the object type",
+    "super calls the parent version"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the super keyword for?",
+   "covers": [
+    "call the parent's constructor",
+    "call the parent's method",
+    "reuse parent behaviour",
+    "extend rather than replace"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why do Java and Dart avoid multiple class inheritance?",
+   "covers": [
+    "diamond problem: two parents with the same method",
+    "ambiguity about which one to use",
+    "use interfaces/mixins instead",
+    "simpler language rules"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the diamond problem, and how does Python handle it?",
+   "covers": [
+    "class inherits from two classes sharing a base",
+    "which method wins?",
+    "Python uses method resolution order (C3 linearisation)",
+    "super() follows the MRO"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Is 'Square extends Rectangle' a good design? Why or why not?",
+   "covers": [
+    "setting width on a square must change height",
+    "breaks expectations of Rectangle code",
+    "violates Liskov substitution",
+    "better: separate classes or a common Shape interface"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are mixins (Dart) / traits?",
+   "covers": [
+    "reusable bundles of methods added to classes",
+    "without being a parent class",
+    "avoid deep hierarchies",
+    "e.g. Dart 'with' keyword"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the fragile base class problem?",
+   "covers": [
+    "changes in a parent break subclasses unexpectedly",
+    "subclasses depend on internal behaviour",
+    "deep hierarchies amplify it",
+    "prefer composition, final classes"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "You see a 6-level class hierarchy in a codebase. What problems do you expect, and how would you refactor?",
+   "covers": [
+    "hard to understand and change",
+    "subclasses inherit things they don't need",
+    "extract behaviours into composed objects/interfaces",
+    "flatten the hierarchy step by step"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "When is inheritance the right choice?",
+   "covers": [
+    "true is-a relationship",
+    "shared behaviour that rarely changes",
+    "framework extension points (e.g. StatelessWidget)",
+    "subclass fully honours the parent's contract"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the difference between interface inheritance and implementation inheritance?",
+   "covers": [
+    "interface: inherit a contract only",
+    "implementation: inherit code too",
+    "interface inheritance is more flexible",
+    "implementation inheritance couples more"
+   ]
+  }
+ ]
+}

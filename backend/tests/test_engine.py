@@ -411,7 +411,7 @@ def test_named_interviewer_introduces_themselves_in_mix_mode():
     assert engine.about_you_opening("").startswith("Hi, I'm your interviewer")
 
 
-@pytest.mark.parametrize("role", ["frontend", "backend", "aiml", "hr", "product", "system_design", "lld", "analytical"])
+@pytest.mark.parametrize("role", ["frontend", "backend", "aiml", "ai_engineer", "hr", "product", "system_design", "lld", "analytical"])
 def test_every_role_has_enough_topics_per_level(role):
     for level in ("intern", "junior", "mid", "senior"):
         assert len(engine.topics_for_level(role, level)) >= 6, (role, level)

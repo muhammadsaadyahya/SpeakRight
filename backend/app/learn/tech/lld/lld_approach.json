@@ -1,0 +1,159 @@
+{
+ "id": "lld_approach",
+ "title": "How to approach an LLD interview",
+ "lecture": "LLD-1",
+ "summary": "Clarify requirements, identify entities, relationships, class diagram, APIs/methods, patterns, extensibility, code",
+ "key_points": [
+  "LLD = designing the classes, interfaces and interactions inside one component so the code is correct, extensible and testable.",
+  "Steps: clarify requirements and scope -> list entities (nouns) and actions (verbs) -> relationships -> class diagram -> key methods and flows -> apply patterns where they help -> discuss concurrency/edge cases -> write core code.",
+  "Interviewers check OOP/SOLID, clear responsibilities, extensibility (new vehicle type, new payment method) and working code.",
+  "Use enums for fixed types, interfaces for variation, and keep state changes inside the owning class.",
+  "Talk through trade-offs and keep it simple; patterns are tools, not goals."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is low level design, and how is it different from high level design?",
+   "covers": [
+    "LLD: classes, methods, interactions inside a component",
+    "HLD: services, databases, scaling",
+    "LLD focuses on code structure",
+    "both are tested in interviews"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What steps do you follow in an LLD round?",
+   "covers": [
+    "clarify requirements",
+    "identify entities and relationships",
+    "class diagram and key methods",
+    "patterns, edge cases, then code"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain LLD with a daily-life example.",
+   "covers": [
+    "HLD is the city map (where buildings and roads go)",
+    "LLD is the floor plan of one building (rooms, doors, wiring)",
+    "both needed",
+    "LLD must make daily use easy"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What do interviewers evaluate in LLD?",
+   "covers": [
+    "OOP and SOLID usage",
+    "clean responsibilities",
+    "extensibility",
+    "working, readable code"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you identify entities and their responsibilities?",
+   "covers": [
+    "nouns in requirements",
+    "group attributes and behaviour",
+    "assign each behaviour to the class owning the data",
+    "check single responsibility"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "When should you use an enum vs a class hierarchy?",
+   "covers": [
+    "enum: fixed set without different behaviour (status, size)",
+    "classes/interfaces: types with different behaviour",
+    "enum with behaviour can be fine for small sets",
+    "hierarchy when new types are expected"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "The interviewer adds a new requirement mid-way. How do you handle it?",
+   "covers": [
+    "clarify the impact",
+    "show how the design extends (new class implementing an interface)",
+    "avoid rewriting",
+    "mention trade-offs"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why discuss concurrency in LLD?",
+   "covers": [
+    "many users act at the same time (booking, parking)",
+    "shared state needs protection",
+    "locks/atomic operations/synchronised methods",
+    "interviewers expect awareness"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What's a common mistake in LLD interviews?",
+   "covers": [
+    "jumping into code without requirements",
+    "forcing patterns everywhere",
+    "god classes",
+    "ignoring edge cases"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How do you decide which design patterns to use?",
+   "covers": [
+    "identify the variation or problem first",
+    "apply a pattern that addresses it (strategy for algorithms, observer for notifications)",
+    "explain why",
+    "avoid patterns without a need"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you keep an LLD extensible without over-engineering?",
+   "covers": [
+    "interfaces at points of likely change",
+    "composition over inheritance",
+    "no speculative features",
+    "refactor when requirements change"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you manage time in a 60-minute machine coding round?",
+   "covers": [
+    "10 min requirements and design",
+    "35 min core code with the main flow working",
+    "10 min extensions and edge cases",
+    "5 min walk-through"
+   ]
+  }
+ ]
+}

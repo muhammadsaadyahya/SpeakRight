@@ -1,0 +1,31 @@
+{
+ "id": "lld",
+ "title": "Low Level Design",
+ "source": "Drafted for SpeakRight (owner review pending): LLD approach, UML, design patterns, concurrency and classic machine-coding case studies.",
+ "modules": [
+  {
+   "id": "m1",
+   "title": "1. Approach and patterns",
+   "topics": [
+    "lld_approach",
+    "lld_uml",
+    "lld_creational",
+    "lld_structural",
+    "lld_behavioural",
+    "lld_concurrency"
+   ]
+  },
+  {
+   "id": "m2",
+   "title": "2. Case studies (machine coding)",
+   "topics": [
+    "lld_parking_lot",
+    "lld_elevator",
+    "lld_movie_booking",
+    "lld_splitwise",
+    "lld_lru_cache",
+    "lld_games"
+   ]
+  }
+ ]
+}

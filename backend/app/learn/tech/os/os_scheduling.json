@@ -1,0 +1,159 @@
+{
+ "id": "os_scheduling",
+ "title": "CPU scheduling",
+ "lecture": "OS-3",
+ "summary": "FCFS, SJF, priority, round robin, multilevel queues, preemption, starvation, metrics",
+ "key_points": [
+  "The scheduler decides which ready process/thread runs next on the CPU.",
+  "FCFS (simple, convoy effect), SJF/SRTF (minimal average waiting time, needs burst estimates, can starve long jobs), priority (starvation fixed by aging), round robin (time quantum, fair and responsive).",
+  "Preemptive schedulers can interrupt a running task (timer interrupt); non-preemptive wait for it to yield.",
+  "Metrics: turnaround time, waiting time, response time, throughput, CPU utilisation.",
+  "Real OSes use multilevel feedback queues / fair schedulers (Linux CFS/EEVDF) favouring interactive tasks."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is CPU scheduling, and why is it needed?",
+   "covers": [
+    "many processes, few CPUs",
+    "decides who runs next",
+    "keeps CPU busy and the system responsive",
+    "fairness between tasks"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain FCFS and round robin.",
+   "covers": [
+    "FCFS: in arrival order, simple",
+    "long jobs delay short ones (convoy effect)",
+    "round robin: each gets a time slice in turn",
+    "fair and responsive"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain scheduling algorithms with a daily-life example.",
+   "covers": [
+    "a single doctor with many patients",
+    "first come first served: one long case delays everyone",
+    "shortest job first: quick check-ups first",
+    "emergencies first = priority scheduling"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Preemptive vs non-preemptive scheduling?",
+   "covers": [
+    "preemptive: OS can interrupt a running task",
+    "non-preemptive: task runs until it waits or finishes",
+    "preemption improves responsiveness",
+    "needs timer interrupts and care with shared data"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why does SJF minimise average waiting time, and what's its problem?",
+   "covers": [
+    "short jobs finish first, fewer jobs wait behind long ones",
+    "need to know/predict burst length",
+    "long jobs can starve",
+    "SRTF is the preemptive version"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is starvation, and how does aging fix it?",
+   "covers": [
+    "low-priority tasks never get CPU",
+    "aging increases priority as they wait",
+    "eventually they run",
+    "fairness"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does the time quantum affect round robin?",
+   "covers": [
+    "too small: many context switches, overhead",
+    "too large: behaves like FCFS, poor response",
+    "typically milliseconds",
+    "balance responsiveness and overhead"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Turnaround time vs waiting time vs response time?",
+   "covers": [
+    "turnaround: completion - arrival",
+    "waiting: time spent in the ready queue",
+    "response: time until first run",
+    "interactive systems care about response"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Why does your laptop stay responsive to typing while a big compile runs?",
+   "covers": [
+    "interactive tasks get priority/boosts",
+    "preemptive scheduling with time slices",
+    "compile uses its share",
+    "multiple cores"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a multilevel feedback queue?",
+   "covers": [
+    "several queues with different priorities and quanta",
+    "new/interactive tasks start high",
+    "CPU-heavy tasks move down",
+    "adapts without knowing burst times"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is priority inversion?",
+   "covers": [
+    "low-priority task holds a lock a high-priority task needs",
+    "medium-priority tasks run in between",
+    "high-priority task waits too long",
+    "fix: priority inheritance"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How does scheduling relate to a web server's thread pool and request queue?",
+   "covers": [
+    "requests wait in a queue (like a ready queue)",
+    "pool size = number of 'CPUs'",
+    "FIFO by default, priority for important requests",
+    "long requests can starve short ones without separate pools"
+   ]
+  }
+ ]
+}

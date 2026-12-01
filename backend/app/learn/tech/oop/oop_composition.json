@@ -1,0 +1,159 @@
+{
+ "id": "oop_composition",
+ "title": "Composition vs inheritance",
+ "lecture": "OOP-6",
+ "summary": "has-a vs is-a, delegation, favouring composition, strategy via composition, flexibility at runtime",
+ "key_points": [
+  "Composition builds objects from other objects (has-a): a Car has an Engine.",
+  "Favour composition over inheritance: behaviours can be swapped at runtime, fewer fragile hierarchies.",
+  "Delegation: an object forwards work to a contained object.",
+  "Inheritance fixes behaviour at compile time and exposes the parent's internals to subclasses.",
+  "Use inheritance for true is-a relationships with stable contracts; composition for everything else."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is composition?",
+   "covers": [
+    "an object contains other objects",
+    "has-a relationship",
+    "uses their behaviour by delegation",
+    "built from parts"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain composition vs inheritance with a daily-life example.",
+   "covers": [
+    "a smartphone has a camera, GPS and battery (composition)",
+    "you can upgrade the camera without a new phone design",
+    "inheritance would be 'a camera-phone is a phone'",
+    "composition is more flexible"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does 'favour composition over inheritance' mean?",
+   "covers": [
+    "prefer building from parts",
+    "avoid deep hierarchies",
+    "swap behaviours easily",
+    "fewer coupling problems"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you decide between is-a and has-a?",
+   "covers": [
+    "is-a: subclass can fully replace the parent",
+    "has-a: object uses another as a part",
+    "test with substitution",
+    "most relationships are has-a"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A game has Characters that can fly, swim or both. Inheritance leads to FlyingSwimmingCharacter classes. How does composition fix it?",
+   "covers": [
+    "give characters movement behaviour objects",
+    "FlyBehaviour, SwimBehaviour",
+    "combine any set",
+    "change at runtime"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is delegation?",
+   "covers": [
+    "object passes a request to another object",
+    "the wrapper adds or reuses behaviour",
+    "basis of decorator and strategy",
+    "explicit instead of inherited"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are the downsides of composition?",
+   "covers": [
+    "more objects and wiring",
+    "indirection",
+    "may need forwarding methods",
+    "dependency injection helps"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does Flutter favour composition?",
+   "covers": [
+    "widgets are composed, not subclassed for features",
+    "Padding(child: Text(...))",
+    "small widgets combine into screens",
+    "inheritance only for the base widget types"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your Logger class needs file, console and remote outputs in different combinations. How do you design it?",
+   "covers": [
+    "Logger composes a list of output/sink objects",
+    "each sink implements write()",
+    "add or remove sinks",
+    "no subclass for each combination"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does composition improve testability?",
+   "covers": [
+    "inject fake parts",
+    "test each part alone",
+    "swap dependencies",
+    "less hidden inherited behaviour"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "When is inheritance still the better choice?",
+   "covers": [
+    "stable is-a with shared implementation",
+    "framework base classes",
+    "template method pattern",
+    "when composition adds needless boilerplate"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Refactor 'class AdminUser extends User' when admins, moderators and premium users can overlap.",
+   "covers": [
+    "roles/permissions as composed objects",
+    "User has a set of roles",
+    "no subclass explosion",
+    "permissions checked through roles"
+   ]
+  }
+ ]
+}

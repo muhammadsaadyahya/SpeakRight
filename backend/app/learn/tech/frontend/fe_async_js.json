@@ -1,0 +1,159 @@
+{
+ "id": "fe_async_js",
+ "title": "Asynchronous JavaScript and the event loop",
+ "lecture": "FE-4",
+ "summary": "Call stack, event loop, callbacks, promises, async/await, microtasks vs macrotasks, fetch, error handling",
+ "key_points": [
+  "JavaScript runs on one thread; long tasks block the UI.",
+  "The event loop runs the call stack, then microtasks (promise callbacks), then the next macrotask (timers, I/O, events).",
+  "Promises represent future values; async/await is syntax over promises. Use try/catch for errors.",
+  "Promise.all runs in parallel and fails fast; Promise.allSettled waits for all; Promise.race takes the first.",
+  "fetch doesn't reject on HTTP errors (check response.ok); use AbortController for cancellation/timeouts."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why does JavaScript need asynchronous code?",
+   "covers": [
+    "single thread",
+    "waiting for network would freeze the page",
+    "async lets other work continue",
+    "results handled later via callbacks/promises"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a promise?",
+   "covers": [
+    "object for a value that arrives later",
+    "pending, fulfilled or rejected",
+    "then/catch or await",
+    "chainable"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain promises with a daily-life example.",
+   "covers": [
+    "a token at a fast-food counter",
+    "you don't wait at the counter",
+    "when food is ready you're called (resolved)",
+    "or told it's unavailable (rejected)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does async/await do?",
+   "covers": [
+    "write async code that reads like sync code",
+    "await pauses the function until the promise settles",
+    "doesn't block the thread",
+    "errors with try/catch"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain the event loop, microtasks and macrotasks.",
+   "covers": [
+    "call stack runs synchronous code",
+    "then all microtasks (promise callbacks)",
+    "then one macrotask (setTimeout, events)",
+    "repeat; rendering happens between tasks"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does this print: console.log(1); setTimeout(() => log(2)); Promise.resolve().then(() => log(3)); console.log(4)?",
+   "covers": [
+    "1 and 4 first (synchronous)",
+    "then 3 (microtask)",
+    "then 2 (macrotask)",
+    "order: 1, 4, 3, 2"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Promise.all vs Promise.allSettled vs Promise.race?",
+   "covers": [
+    "all: parallel, rejects on the first failure",
+    "allSettled: waits for all, gives each result",
+    "race: first to settle wins",
+    "choose by error handling needs"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Three independent API calls are made one after another with await. How do you speed it up?",
+   "covers": [
+    "start them together",
+    "await Promise.all",
+    "total time = slowest call",
+    "handle partial failure"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why doesn't fetch reject on a 404 or 500?",
+   "covers": [
+    "it only rejects on network failure",
+    "HTTP errors are valid responses",
+    "check response.ok / status",
+    "throw your own error"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you cancel a fetch request?",
+   "covers": [
+    "AbortController",
+    "pass signal to fetch",
+    "controller.abort()",
+    "useful for search-as-you-type and unmounted components"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you keep heavy computation from freezing the UI?",
+   "covers": [
+    "split work into chunks (setTimeout/requestIdleCallback)",
+    "Web Workers on another thread",
+    "move it to the server",
+    "show progress"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A search box shows results for an older query after a newer one. Why, and how do you fix it?",
+   "covers": [
+    "responses arrive out of order (race)",
+    "cancel previous requests with AbortController",
+    "or ignore responses that aren't for the latest query",
+    "debounce input"
+   ]
+  }
+ ]
+}

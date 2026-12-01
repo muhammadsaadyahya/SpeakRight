@@ -1,0 +1,159 @@
+{
+ "id": "os_files_io",
+ "title": "File systems and I/O",
+ "lecture": "OS-9",
+ "summary": "Files, directories, inodes, allocation methods, journaling, buffering and caching, blocking vs non-blocking I/O, disk vs SSD",
+ "key_points": [
+  "A file system organises data on disk into files and directories; metadata (size, permissions, block locations) lives in inodes (Unix).",
+  "Allocation: contiguous (fast, fragmentation), linked, indexed (inodes with block pointers).",
+  "Journaling (ext4, NTFS) logs changes before applying them so the file system recovers consistently after a crash.",
+  "The OS caches file data in RAM (page cache) and buffers writes; fsync forces data to disk.",
+  "I/O models: blocking, non-blocking, I/O multiplexing (select/epoll), async I/O; event loops (Node, asyncio) build on epoll/kqueue/IOCP."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a file system?",
+   "covers": [
+    "organises data into files and directories",
+    "tracks where data is on disk",
+    "permissions and metadata",
+    "e.g. ext4, NTFS, APFS"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is an inode?",
+   "covers": [
+    "data structure storing a file's metadata",
+    "size, owner, permissions, timestamps",
+    "pointers to data blocks",
+    "file names live in directories, not in the inode"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain a file system with a daily-life example.",
+   "covers": [
+    "a library catalogue card for each book (metadata)",
+    "shelves hold the books (blocks)",
+    "sections are directories",
+    "the catalogue tells you where to find everything"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Blocking vs non-blocking I/O?",
+   "covers": [
+    "blocking: the call waits until data is ready",
+    "non-blocking: returns immediately if not ready",
+    "non-blocking + event loop handles many connections",
+    "blocking is simpler"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is journaling, and why does it matter?",
+   "covers": [
+    "log changes before applying them",
+    "after a crash, replay/rollback the journal",
+    "keeps the file system consistent",
+    "avoids long checks (fsck)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the page cache, and why does 'write' not mean 'on disk'?",
+   "covers": [
+    "OS caches file data in RAM",
+    "writes go to memory first, flushed later",
+    "fast but a crash can lose recent writes",
+    "fsync forces it to disk (databases rely on it)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is I/O multiplexing (select/epoll)?",
+   "covers": [
+    "one thread watches many sockets/files",
+    "OS reports which are ready",
+    "handles thousands of connections",
+    "basis of Node.js and asyncio"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your program writes a log line with a separate file write call for each line and is slow. Why, and how do you fix it?",
+   "covers": [
+    "each write is a system call",
+    "buffer lines and write in batches",
+    "use buffered I/O",
+    "async logging"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "HDD vs SSD from the OS's view?",
+   "covers": [
+    "HDD: moving head, slow random access, good sequential",
+    "SSD: no seek time, fast random access",
+    "SSDs have write wear and erase blocks (TRIM)",
+    "algorithms optimised for HDD (sequential) matter less on SSD"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is DMA (direct memory access)?",
+   "covers": [
+    "devices transfer data to memory without the CPU copying it",
+    "CPU is interrupted when done",
+    "frees CPU for other work",
+    "used by disks and network cards"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Hard links vs symbolic links?",
+   "covers": [
+    "hard link: another name for the same inode",
+    "symlink: a file containing a path",
+    "hard links can't cross file systems or link directories",
+    "deleting the target breaks a symlink"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Why do databases call fsync, and what's the trade-off?",
+   "covers": [
+    "guarantee committed data is on disk",
+    "survive crashes (durability)",
+    "fsync is slow",
+    "group commit batches many transactions per fsync"
+   ]
+  }
+ ]
+}

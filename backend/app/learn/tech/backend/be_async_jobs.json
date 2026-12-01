@@ -1,0 +1,159 @@
+{
+ "id": "be_async_jobs",
+ "title": "Background jobs and message queues",
+ "lecture": "BE-6",
+ "summary": "Why move work out of requests, task queues (Celery, BullMQ), retries, idempotency, scheduled jobs, webhooks",
+ "key_points": [
+  "Slow or unreliable work (emails, image/audio processing, reports, third-party calls) should not block the HTTP request.",
+  "Put a job on a queue (Redis/RabbitMQ/SQS); workers process it; the API returns immediately with a job id.",
+  "Retries with backoff, a dead-letter queue, and idempotent jobs (they may run twice).",
+  "Scheduled jobs (cron) for periodic work; use locks so only one instance runs.",
+  "Report progress via polling, WebSockets or notifications; webhooks let other systems notify you."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why use background jobs?",
+   "covers": [
+    "keep API responses fast",
+    "work that takes long or may fail",
+    "retry automatically",
+    "scale workers separately"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Name examples of work that belongs in a background job.",
+   "covers": [
+    "sending emails/SMS",
+    "resizing images, transcoding",
+    "generating reports/PDFs",
+    "calling slow third-party APIs"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain a job queue with a daily-life example.",
+   "covers": [
+    "dropping clothes at a dry cleaner",
+    "you get a token and leave",
+    "they clean when they can",
+    "you collect later or get a call when ready"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What tools are used for task queues?",
+   "covers": [
+    "Celery/RQ (Python), BullMQ (Node)",
+    "brokers: Redis, RabbitMQ, SQS",
+    "Kafka for event streams",
+    "managed queues in the cloud"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why must jobs be idempotent?",
+   "covers": [
+    "queues deliver at least once",
+    "a job may be retried after a partial run",
+    "running twice must not double charge/send",
+    "use job ids and checks"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Design 'export my data as a PDF' for a large account.",
+   "covers": [
+    "POST /exports creates a job, returns id",
+    "worker builds the PDF, uploads to storage",
+    "GET /exports/{id} shows status",
+    "notify with a download link"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a dead-letter queue?",
+   "covers": [
+    "where jobs go after max retries",
+    "stops poison jobs looping",
+    "inspect and replay",
+    "alert on growth"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you run a scheduled job safely when you have 5 app servers?",
+   "covers": [
+    "only one should run it",
+    "distributed lock or a single scheduler",
+    "or a managed scheduler",
+    "idempotent job design"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How should a backend receive webhooks safely?",
+   "covers": [
+    "verify signatures",
+    "respond 2xx quickly, process async",
+    "dedupe by event id",
+    "handle out-of-order events"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A job calls an external API that is down for an hour. How should your system behave?",
+   "covers": [
+    "exponential backoff retries",
+    "circuit breaker to stop hammering it",
+    "jobs wait in the queue",
+    "alert; DLQ after max attempts"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you monitor background workers?",
+   "covers": [
+    "queue length and job age",
+    "success/failure rates",
+    "processing time",
+    "alerts when backlog grows"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Task queue vs event streaming (Kafka): when do you use each?",
+   "covers": [
+    "task queue: work to be done once by a worker",
+    "stream: events kept and consumed by many services",
+    "Kafka allows replay",
+    "task queues are simpler for jobs"
+   ]
+  }
+ ]
+}

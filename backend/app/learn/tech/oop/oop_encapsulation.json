@@ -1,0 +1,159 @@
+{
+ "id": "oop_encapsulation",
+ "title": "Encapsulation",
+ "lecture": "OOP-2",
+ "summary": "Hiding internal state, access modifiers, getters/setters, invariants, information hiding",
+ "key_points": [
+  "Encapsulation bundles data with the methods that operate on it and hides internal details.",
+  "Access modifiers (private, protected, public; _ in Dart/Python by convention) control who can touch what.",
+  "Objects protect their invariants: changes go through methods that validate (withdraw can't go below zero).",
+  "Getters/setters are not automatically encapsulation; expose behaviour, not raw fields.",
+  "Benefit: you can change the inside without breaking code that uses the class."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is encapsulation?",
+   "covers": [
+    "bundling data and methods together",
+    "hiding internal state",
+    "access only through methods",
+    "protects data integrity"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain encapsulation with a daily-life example.",
+   "covers": [
+    "an ATM: you can't open the cash box",
+    "you use buttons (methods) to withdraw",
+    "the machine checks your balance and PIN",
+    "internal parts can change without changing how you use it"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are access modifiers?",
+   "covers": [
+    "private: only inside the class",
+    "protected: class and subclasses",
+    "public: everyone",
+    "package/library-level in some languages"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why make fields private?",
+   "covers": [
+    "prevent invalid changes from outside",
+    "enforce rules through methods",
+    "change implementation freely",
+    "fewer bugs"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Are getters and setters always good encapsulation?",
+   "covers": [
+    "setters for every field expose internals",
+    "better to expose meaningful behaviour (deposit, not setBalance)",
+    "getters can leak mutable objects",
+    "design methods around use cases"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a class invariant?",
+   "covers": [
+    "a rule that must always hold (balance >= 0)",
+    "constructor establishes it",
+    "methods preserve it",
+    "encapsulation enforces it"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A list field is returned from a getter and callers modify it. What's the problem, and how do you fix it?",
+   "covers": [
+    "internal state changed from outside",
+    "breaks invariants",
+    "return an unmodifiable view or copy",
+    "or expose specific methods"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do Python and Dart handle privacy?",
+   "covers": [
+    "Python: _name convention, __name mangling, no true private",
+    "Dart: _name is private to the library",
+    "enforcement by convention vs compiler",
+    "document intended use"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is information hiding?",
+   "covers": [
+    "hide design decisions likely to change",
+    "expose a stable interface",
+    "callers don't depend on internals",
+    "reduces ripple effects of changes"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How does encapsulation help when you later change how data is stored (e.g. from a list to a database)?",
+   "covers": [
+    "callers use methods, not the storage",
+    "only the class changes",
+    "interface stays the same",
+    "fewer breaking changes"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the 'tell, don't ask' principle?",
+   "covers": [
+    "tell objects what to do instead of asking for data and deciding outside",
+    "logic stays with the data",
+    "less coupling",
+    "e.g. account.withdraw(x) instead of checking balance outside"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the Law of Demeter?",
+   "covers": [
+    "talk only to your immediate friends",
+    "avoid a.getB().getC().doX()",
+    "reduces coupling to internal structure",
+    "add a method on a instead"
+   ]
+  }
+ ]
+}

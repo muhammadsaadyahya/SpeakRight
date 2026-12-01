@@ -1,0 +1,159 @@
+{
+ "id": "fe_react_hooks",
+ "title": "React hooks and re-rendering",
+ "lecture": "FE-6",
+ "summary": "useState, useEffect, dependency arrays, cleanup, useMemo/useCallback, React.memo, custom hooks, rules of hooks",
+ "key_points": [
+  "useState stores state; setting it schedules a re-render. useEffect runs side effects after render (fetching, subscriptions) and can return a cleanup.",
+  "The dependency array decides when the effect re-runs; missing deps cause stale values, wrong deps cause loops.",
+  "A component re-renders when its state changes or its parent re-renders; React.memo, useMemo and useCallback avoid unnecessary work when measured as needed.",
+  "Custom hooks extract reusable stateful logic (useFetch, useDebounce).",
+  "Rules of hooks: call at the top level, only in components/custom hooks, same order every render."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are hooks?",
+   "covers": [
+    "functions that add state and lifecycle features to function components",
+    "useState, useEffect, useContext...",
+    "replace class lifecycle methods",
+    "reusable via custom hooks"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does useEffect do, and when does it run?",
+   "covers": [
+    "runs side effects after render",
+    "dependency array controls re-runs",
+    "empty array: once after mount",
+    "cleanup runs before the next effect and on unmount"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain useEffect cleanup with a daily-life example.",
+   "covers": [
+    "turning off the tap when you leave the kitchen",
+    "you started something (subscription/timer)",
+    "you must stop it when leaving",
+    "otherwise it keeps running (leak)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the rules of hooks?",
+   "covers": [
+    "only call at the top level (not in loops/conditions)",
+    "only in components or custom hooks",
+    "same order every render",
+    "React relies on call order"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "When does a React component re-render?",
+   "covers": [
+    "its state changes",
+    "its parent re-renders",
+    "context it uses changes",
+    "not when a plain variable changes"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "An effect fetching data runs in an infinite loop. Why?",
+   "covers": [
+    "it sets state that is in its dependency array",
+    "or depends on an object recreated every render",
+    "fix the dependencies",
+    "memoise or move the object"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "useMemo vs useCallback vs React.memo?",
+   "covers": [
+    "useMemo: cache a computed value",
+    "useCallback: cache a function reference",
+    "React.memo: skip re-render if props are equal",
+    "use when profiling shows a need"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a stale closure in React?",
+   "covers": [
+    "an effect/callback captures old state values",
+    "runs later with outdated data",
+    "include dependencies or use functional setState",
+    "or refs for latest values"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Write the idea of a custom hook useDebounce(value, delay).",
+   "covers": [
+    "state for the debounced value",
+    "effect sets a timer to update after delay",
+    "cleanup clears the timer on change",
+    "returns the debounced value"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why might fetching in useEffect cause race conditions, and how do you handle it?",
+   "covers": [
+    "older request may finish after a newer one",
+    "ignore results with a cancelled flag or AbortController",
+    "or use a data library (React Query)",
+    "handle loading/error states"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "useRef: what is it for?",
+   "covers": [
+    "mutable value that persists across renders without re-rendering",
+    "access DOM elements",
+    "store timers, previous values",
+    "changing it doesn't trigger render"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A large list re-renders on every keystroke in a search box. How do you fix it?",
+   "covers": [
+    "memoise list items (React.memo) with stable props",
+    "debounce the search",
+    "virtualise the list",
+    "useTransition/useDeferredValue for non-urgent updates"
+   ]
+  }
+ ]
+}

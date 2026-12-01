@@ -1,0 +1,159 @@
+{
+ "id": "ml_unsupervised",
+ "title": "Unsupervised learning: clustering and PCA",
+ "lecture": "ML-7",
+ "summary": "K-means, choosing k, DBSCAN, hierarchical clustering, PCA and dimensionality reduction, anomaly detection",
+ "key_points": [
+  "Unsupervised learning finds structure without labels.",
+  "K-means: assign points to the nearest of k centroids, move centroids to the mean, repeat. Needs k, scaled features, works for round clusters.",
+  "Choose k with the elbow method or silhouette score. DBSCAN finds clusters of any shape by density and marks outliers; hierarchical builds a tree of clusters.",
+  "PCA projects data onto directions of maximum variance: compress features, remove noise, visualise. t-SNE/UMAP are for visualisation.",
+  "Uses: customer segmentation, anomaly detection, topic grouping, compression."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is clustering?",
+   "covers": [
+    "grouping similar items without labels",
+    "similarity by distance",
+    "examples: customer segments, grouping news",
+    "results need human interpretation"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How does k-means work?",
+   "covers": [
+    "choose k centroids",
+    "assign each point to the nearest centroid",
+    "move centroids to the mean of their points",
+    "repeat until stable"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of clustering.",
+   "covers": [
+    "sorting a pile of laundry into groups without being told the categories",
+    "you group by colour/type naturally",
+    "no labels needed",
+    "grouping depends on what similarity you use"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is dimensionality reduction, and why do it?",
+   "covers": [
+    "reduce the number of features",
+    "faster training, less noise",
+    "visualise high-dimensional data",
+    "avoid the curse of dimensionality"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you choose k in k-means?",
+   "covers": [
+    "elbow method: plot inertia vs k",
+    "silhouette score",
+    "domain knowledge (how many segments are useful)",
+    "try several and compare"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are k-means' weaknesses, and when would you use DBSCAN?",
+   "covers": [
+    "needs k in advance",
+    "assumes round, similar-size clusters",
+    "sensitive to scaling and outliers",
+    "DBSCAN: any shape, finds outliers, no k needed"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does PCA do, intuitively?",
+   "covers": [
+    "finds new axes in directions of maximum variance",
+    "projects data onto the top few",
+    "keeps most information with fewer features",
+    "components are combinations of original features"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "An e-commerce company wants customer segments for marketing. How would you approach it?",
+   "covers": [
+    "features: spend, frequency, recency, categories (RFM)",
+    "scale features",
+    "cluster (k-means), choose k",
+    "describe and name segments with the business"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you detect unusual transactions without labelled fraud data?",
+   "covers": [
+    "anomaly detection: isolation forest, DBSCAN outliers, autoencoders",
+    "model normal behaviour",
+    "flag points far from normal",
+    "review flagged cases, add labels over time"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the curse of dimensionality?",
+   "covers": [
+    "in high dimensions, points become far apart and distances similar",
+    "distance-based methods weaken",
+    "need much more data",
+    "reduce dimensions or use better features"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "PCA vs t-SNE/UMAP: when do you use each?",
+   "covers": [
+    "PCA: linear, fast, for compression/preprocessing",
+    "t-SNE/UMAP: non-linear, for 2D visualisation of clusters",
+    "t-SNE distances between clusters aren't meaningful",
+    "don't use t-SNE outputs as model features casually"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you evaluate clustering without labels?",
+   "covers": [
+    "silhouette score (cohesion vs separation)",
+    "Davies-Bouldin index",
+    "stability across runs",
+    "usefulness to the business"
+   ]
+  }
+ ]
+}

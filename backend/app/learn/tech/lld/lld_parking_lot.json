@@ -1,0 +1,159 @@
+{
+ "id": "lld_parking_lot",
+ "title": "Design a parking lot",
+ "lecture": "LLD-7",
+ "summary": "Floors, spots by size, vehicle types, ticketing, fees, allocation strategy, concurrency",
+ "key_points": [
+  "Requirements: multiple floors, spot types (bike, car, truck), park/unpark, tickets, fees by duration, show availability.",
+  "Classes: ParkingLot, Floor, ParkingSpot (type, isFree), Vehicle (type), Ticket (spot, entry time), FeeCalculator, EntryGate/ExitGate.",
+  "Strategy for spot allocation (nearest, per floor) and for pricing (hourly, flat, weekend).",
+  "Concurrency: allocating a spot must be atomic.",
+  "Extensibility: new vehicle types, EV charging spots, payment methods."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the requirements of a parking lot system?",
+   "covers": [
+    "park and unpark vehicles",
+    "spots of different sizes",
+    "tickets and fees",
+    "availability per floor"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Which classes would you create?",
+   "covers": [
+    "ParkingLot, Floor, ParkingSpot",
+    "Vehicle with a type",
+    "Ticket, Payment",
+    "FeeCalculator, gates"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Walk through what happens when you enter a mall parking with your car.",
+   "covers": [
+    "get a ticket at the entry gate with time",
+    "find a free spot of the right size",
+    "pay at exit based on duration",
+    "the barrier opens"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you represent vehicle and spot types?",
+   "covers": [
+    "enums for types",
+    "spot size compatibility rules",
+    "or small class hierarchy if behaviour differs",
+    "a car may use a large spot if needed"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How would you choose which spot to assign?",
+   "covers": [
+    "strategy pattern for allocation",
+    "nearest to entrance, lowest floor",
+    "keep free spots in per-type collections",
+    "O(1) or O(log n) lookup"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How do you calculate fees flexibly (hourly, weekend, first hour free)?",
+   "covers": [
+    "FeeStrategy interface",
+    "implementations per rule",
+    "ticket stores entry time",
+    "strategy chosen by configuration"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you make spot allocation safe with multiple entry gates?",
+   "covers": [
+    "synchronise allocation",
+    "atomic take from a free-spot set",
+    "lock per floor/type",
+    "ticket created only after allocation succeeds"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you show available spots on a display board?",
+   "covers": [
+    "observer: board subscribes to spot changes",
+    "counts per floor and type",
+    "updated on park/unpark",
+    "no polling"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Add EV charging spots. What changes?",
+   "covers": [
+    "new spot type with charging",
+    "extra fee strategy component",
+    "allocation rule for EVs",
+    "existing code mostly untouched"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What happens if a ticket is lost?",
+   "covers": [
+    "lookup by vehicle number",
+    "maximum daily fee policy",
+    "Ticket linked to vehicle",
+    "edge case handling in the exit flow"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Write the core park(vehicle) method in words.",
+   "covers": [
+    "find a compatible free spot via the strategy",
+    "mark it occupied atomically",
+    "create a ticket with the time",
+    "return the ticket or 'full'"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would this design change for a city-wide parking app with many lots?",
+   "covers": [
+    "each lot as a service/aggregate",
+    "database for spots and tickets",
+    "reservations ahead of time",
+    "concurrency handled by the database"
+   ]
+  }
+ ]
+}

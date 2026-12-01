@@ -1,0 +1,159 @@
+{
+ "id": "be_rest_api",
+ "title": "REST API design",
+ "lecture": "BE-1",
+ "summary": "Resources and verbs, status codes, request validation, pagination, filtering, versioning, idempotency, documentation",
+ "key_points": [
+  "Design APIs around resources (/users/42/orders) and HTTP verbs; keep them stateless and consistent.",
+  "Return correct status codes and a consistent error body; validate every input on the server.",
+  "Large lists need pagination (cursor for big/fast-changing data), filtering and sorting parameters.",
+  "Version the API (/v1) so old clients keep working; prefer adding fields over changing them.",
+  "Idempotency keys for unsafe retries; document with OpenAPI (FastAPI generates it automatically)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What makes a good REST API?",
+   "covers": [
+    "resource-based URLs, nouns not verbs",
+    "correct HTTP methods and status codes",
+    "stateless, consistent naming and errors",
+    "documented"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Which status code would you return for: created, invalid input, not logged in, forbidden, not found, server crash?",
+   "covers": [
+    "201 Created",
+    "400 or 422 for invalid input",
+    "401 not authenticated, 403 forbidden",
+    "404 not found, 500 server error"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain an API with a daily-life example.",
+   "covers": [
+    "a restaurant menu and waiter",
+    "you order from the menu (defined requests)",
+    "the kitchen is hidden (implementation)",
+    "you get a defined response (your dish)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "PUT vs PATCH vs POST?",
+   "covers": [
+    "POST creates (not idempotent)",
+    "PUT replaces the whole resource (idempotent)",
+    "PATCH updates part of it",
+    "choose by semantics"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Offset vs cursor pagination: when do you use each?",
+   "covers": [
+    "offset: simple, jump to page N, slow on deep pages",
+    "cursor: fast and stable for large or changing data",
+    "infinite scroll prefers cursor",
+    "admin tables may use offset"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How should an API report errors?",
+   "covers": [
+    "correct status code",
+    "consistent JSON body: code, message, details/fields",
+    "no stack traces or secrets",
+    "tell clients whether to retry"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Design the endpoints for a simple notes app.",
+   "covers": [
+    "GET /notes (paginated), POST /notes",
+    "GET/PATCH/DELETE /notes/{id}",
+    "auth: only the owner's notes",
+    "validation and timestamps"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you version an API, and why?",
+   "covers": [
+    "/v1 in the path or a header",
+    "mobile clients update slowly",
+    "breaking changes go to a new version",
+    "deprecate old versions with notice"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why must validation happen on the server even if the client validates?",
+   "covers": [
+    "clients can be bypassed (curl, modified apps)",
+    "server is the source of truth",
+    "protects the database and security",
+    "client validation is only for UX"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is HATEOAS, and do real APIs use it?",
+   "covers": [
+    "responses include links to related actions",
+    "clients discover the API by following links",
+    "rarely fully used in practice",
+    "most APIs rely on documentation instead"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A client retries 'POST /payments' after a timeout. How do you prevent a duplicate payment?",
+   "covers": [
+    "idempotency key header",
+    "store key + response",
+    "return the stored response on retry",
+    "unique constraint in the database"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "REST vs GraphQL vs gRPC for a backend serving a mobile app and internal services?",
+   "covers": [
+    "REST: simple, cacheable public API",
+    "GraphQL: flexible fields for complex UIs",
+    "gRPC: fast typed service-to-service",
+    "mix is common"
+   ]
+  }
+ ]
+}

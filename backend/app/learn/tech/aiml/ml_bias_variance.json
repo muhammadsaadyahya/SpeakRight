@@ -1,0 +1,158 @@
+{
+ "id": "ml_bias_variance",
+ "title": "Overfitting, bias-variance and regularisation",
+ "lecture": "ML-2",
+ "summary": "Underfitting vs overfitting, bias-variance trade-off, L1/L2 regularisation, dropout, early stopping, more data",
+ "key_points": [
+  "Underfitting: model too simple, high error on train and test (high bias). Overfitting: memorises training data, low train error but high test error (high variance).",
+  "Bias-variance trade-off: more complex models reduce bias but increase variance.",
+  "Fixes for overfitting: more data, simpler model, regularisation (L1 lasso -> sparse weights, L2 ridge -> small weights), dropout, early stopping, data augmentation.",
+  "Learning curves (train vs validation error over data size/epochs) diagnose which problem you have."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is overfitting, and how do you detect it?",
+   "covers": [
+    "model memorises training data including noise",
+    "great training score, poor validation/test score",
+    "gap between train and validation curves",
+    "fails on new data"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is underfitting?",
+   "covers": [
+    "model too simple to capture the pattern",
+    "poor on both training and test",
+    "high bias",
+    "fix with a richer model or better features"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain overfitting with a daily-life example.",
+   "covers": [
+    "a student who memorises past papers word for word",
+    "scores full marks on those papers",
+    "fails when questions are worded differently",
+    "understanding generalises, memorising doesn't"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Name ways to reduce overfitting.",
+   "covers": [
+    "more training data",
+    "simpler model or fewer features",
+    "regularisation (L1/L2), dropout",
+    "early stopping, cross-validation, augmentation"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain the bias-variance trade-off.",
+   "covers": [
+    "bias: error from wrong assumptions (too simple)",
+    "variance: error from sensitivity to training data (too complex)",
+    "reducing one usually increases the other",
+    "aim for the sweet spot with lowest total error"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the difference between L1 and L2 regularisation?",
+   "covers": [
+    "both add a penalty on weights to the loss",
+    "L1 (lasso): absolute values, pushes some weights to zero (feature selection)",
+    "L2 (ridge): squares, shrinks all weights smoothly",
+    "strength set by lambda"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is early stopping?",
+   "covers": [
+    "monitor validation loss during training",
+    "stop when it stops improving",
+    "keep the best checkpoint",
+    "cheap regularisation"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Training accuracy 98%, validation 70%. What do you try, in order?",
+   "covers": [
+    "confirm no leakage or split issues",
+    "regularise / simplify the model",
+    "get more data or augment",
+    "tune hyperparameters with cross-validation"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do learning curves help diagnose a model?",
+   "covers": [
+    "plot train and validation error vs data size or epochs",
+    "both high and close: underfitting",
+    "large gap: overfitting",
+    "more data helps only when there's a gap"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does dropout work, and why does it reduce overfitting?",
+   "covers": [
+    "randomly turns off neurons during training",
+    "network can't rely on single neurons",
+    "acts like averaging many smaller networks",
+    "disabled at inference"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your model works on last year's data but degrades on new data. Is this overfitting?",
+   "covers": [
+    "could be distribution/data drift, not overfitting",
+    "the world changed (seasonality, user behaviour)",
+    "monitor input distributions",
+    "retrain on recent data, time-based validation"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why can't you just keep increasing model size to fix everything?",
+   "covers": [
+    "more variance and overfitting with limited data",
+    "more compute and latency",
+    "harder to deploy",
+    "deep learning's 'double descent' is the exception with huge data and regularisation"
+   ]
+  }
+ ]
+}

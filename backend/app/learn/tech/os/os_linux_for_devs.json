@@ -1,0 +1,159 @@
+{
+ "id": "os_linux_for_devs",
+ "title": "Linux and OS knowledge for developers",
+ "lecture": "OS-10",
+ "summary": "Processes and ports in practice, permissions, environment variables, signals, resource limits, containers (namespaces, cgroups), debugging tools",
+ "key_points": [
+  "Everyday OS knowledge: find processes (ps, top/htop), ports (ss/netstat, lsof), kill or signal them, check disk (df, du) and memory (free).",
+  "Permissions: owner/group/others with read/write/execute; run services with least privilege, not as root.",
+  "Environment variables configure processes; stdout/stderr and exit codes matter for scripts and containers.",
+  "Containers use kernel namespaces (isolation of processes, network, files) and cgroups (CPU/memory limits).",
+  "Resource limits: open files (ulimit), memory limits cause OOM kills."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you find which process is using a port?",
+   "covers": [
+    "ss -ltnp / netstat on Linux",
+    "lsof -i :8000",
+    "netstat -ano on Windows",
+    "then kill or stop it"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain Linux file permissions (rwx).",
+   "covers": [
+    "read, write, execute",
+    "for owner, group, others",
+    "chmod changes them",
+    "e.g. 755, 644"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain containers with a daily-life example.",
+   "covers": [
+    "flats in one apartment building",
+    "each family has its own space (namespaces)",
+    "they share the building's foundation and water (the kernel)",
+    "each has limits on electricity use (cgroups)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are environment variables used for?",
+   "covers": [
+    "configuration passed to processes",
+    "API keys, URLs, modes",
+    "inherited by child processes",
+    "don't hard-code settings"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are namespaces and cgroups?",
+   "covers": [
+    "namespaces: isolate what a process sees (pids, network, mounts)",
+    "cgroups: limit resources (CPU, memory)",
+    "together they make containers",
+    "lighter than VMs"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "SIGTERM vs SIGKILL?",
+   "covers": [
+    "SIGTERM asks the process to stop gracefully",
+    "can be handled (cleanup)",
+    "SIGKILL stops immediately, can't be caught",
+    "containers send SIGTERM first, then SIGKILL"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your container keeps getting killed with exit code 137. What does it mean?",
+   "covers": [
+    "killed by SIGKILL",
+    "usually the OOM killer: memory limit exceeded",
+    "check memory usage and limits",
+    "fix leaks or raise the limit"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does 'too many open files' mean?",
+   "covers": [
+    "process hit its file descriptor limit",
+    "sockets also count",
+    "leaked connections or high concurrency",
+    "raise ulimit and fix leaks"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why shouldn't services run as root?",
+   "covers": [
+    "a bug or exploit gets full system control",
+    "least privilege limits damage",
+    "use a dedicated user",
+    "containers: non-root users"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A server's CPU is at 100%. How do you find the cause?",
+   "covers": [
+    "top/htop to find the process",
+    "profile the process (py-spy, perf)",
+    "check recent deploys and traffic",
+    "look for busy loops or heavy requests"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the difference between stdout and stderr, and why do they matter in production?",
+   "covers": [
+    "separate output streams",
+    "logs collected from both by containers",
+    "errors to stderr",
+    "structured logs to stdout"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are exit codes, and how are they used?",
+   "covers": [
+    "0 means success, non-zero means failure",
+    "scripts and CI check them",
+    "orchestrators restart failed processes",
+    "specific codes signal specific errors"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "oop_clean_design",
+ "title": "Coupling, cohesion and clean design principles",
+ "lecture": "OOP-8",
+ "summary": "Low coupling, high cohesion, DRY, KISS, YAGNI, separation of concerns, code smells and refactoring",
+ "key_points": [
+  "Cohesion: how strongly the parts of a module belong together (want high). Coupling: how much modules depend on each other (want low).",
+  "DRY: don't repeat knowledge (but don't merge things that only look alike). KISS: keep it simple. YAGNI: don't build what you don't need yet.",
+  "Separation of concerns: UI, business logic and data access in different layers.",
+  "Code smells: long methods, god classes, feature envy, duplicated code, long parameter lists.",
+  "Refactor in small steps with tests."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are coupling and cohesion?",
+   "covers": [
+    "coupling: dependency between modules (keep low)",
+    "cohesion: relatedness inside a module (keep high)",
+    "low coupling makes changes local",
+    "high cohesion makes modules understandable"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What do DRY, KISS and YAGNI mean?",
+   "covers": [
+    "DRY: don't repeat yourself",
+    "KISS: keep it simple",
+    "YAGNI: you aren't gonna need it",
+    "avoid over-engineering"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain low coupling with a daily-life example.",
+   "covers": [
+    "phone chargers with a standard USB-C port",
+    "you can swap chargers and phones independently",
+    "a phone with a built-in, unique cable is tightly coupled",
+    "standard interfaces reduce coupling"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is separation of concerns?",
+   "covers": [
+    "each part handles one concern",
+    "UI, logic, data access separated",
+    "changes stay local",
+    "easier testing"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a god class, and why is it bad?",
+   "covers": [
+    "one class that does everything",
+    "huge, hard to understand and test",
+    "changes for many reasons",
+    "split by responsibility"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "When can DRY go wrong?",
+   "covers": [
+    "merging code that only looks similar but changes for different reasons",
+    "creates coupling",
+    "premature abstraction",
+    "duplicate a little before abstracting"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You find a 400-line function. How would you refactor it safely?",
+   "covers": [
+    "add tests around current behaviour",
+    "extract smaller functions with clear names",
+    "remove duplication",
+    "refactor in small steps, run tests each time"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Name common code smells.",
+   "covers": [
+    "long methods and classes",
+    "duplicated code",
+    "long parameter lists",
+    "feature envy, primitive obsession"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Where should business logic live in a Flutter app: in widgets or elsewhere?",
+   "covers": [
+    "not in widgets (UI only)",
+    "controllers/providers hold logic",
+    "repositories handle data",
+    "widgets stay simple and testable"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you measure or notice high coupling in a codebase?",
+   "covers": [
+    "changing one module forces changes in many",
+    "circular dependencies",
+    "hard to test without many mocks",
+    "dependency graphs show it"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is technical debt, and how do you manage it?",
+   "covers": [
+    "shortcuts that make future changes harder",
+    "sometimes taken deliberately for speed",
+    "track it, pay down regularly",
+    "refactor when touching the code"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "An interviewer asks: 'how do you know your design is good?' How do you answer?",
+   "covers": [
+    "easy to change for likely requirements",
+    "easy to test",
+    "easy to understand for others",
+    "low coupling, high cohesion, no needless complexity"
+   ]
+  }
+ ]
+}

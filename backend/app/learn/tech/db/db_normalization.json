@@ -1,0 +1,159 @@
+{
+ "id": "db_normalization",
+ "title": "Normalisation and denormalisation",
+ "lecture": "DB-3",
+ "summary": "Anomalies, functional dependencies, 1NF, 2NF, 3NF, BCNF, when to denormalise",
+ "key_points": [
+  "Normalisation organises data so each fact is stored once, avoiding insert/update/delete anomalies.",
+  "1NF: atomic values, no repeating groups. 2NF: no partial dependency on part of a composite key. 3NF: no transitive dependency (non-key depends on another non-key). BCNF: every determinant is a candidate key.",
+  "Functional dependency A -> B: A determines B.",
+  "Denormalisation copies data to avoid joins for read performance (reporting, feeds); it costs update complexity.",
+  "OLTP systems are usually normalised to 3NF; analytics often denormalised (star schema)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is normalisation, and why do it?",
+   "covers": [
+    "organise tables to remove redundancy",
+    "each fact stored once",
+    "prevents update anomalies",
+    "smaller, consistent data"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are insert, update and delete anomalies?",
+   "covers": [
+    "insert: can't add data without unrelated data",
+    "update: same fact in many rows gets inconsistent",
+    "delete: deleting a row loses other facts",
+    "caused by redundancy"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain redundancy problems with a daily-life example.",
+   "covers": [
+    "a class register writing the teacher's phone number on every student row",
+    "if the number changes, you must fix every row",
+    "miss one and data conflicts",
+    "store it once in a teachers list"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is first normal form (1NF)?",
+   "covers": [
+    "atomic values in each column",
+    "no lists in one cell",
+    "no repeating column groups",
+    "each row unique"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain 2NF and 3NF.",
+   "covers": [
+    "2NF: 1NF + no attribute depends on part of a composite key",
+    "3NF: 2NF + no non-key depends on another non-key",
+    "e.g. city depends on zip code",
+    "split such data into its own table"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a functional dependency?",
+   "covers": [
+    "A -> B: the value of A determines B",
+    "e.g. student_id -> student_name",
+    "basis of normal forms",
+    "found from business rules"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Table orders(order_id, customer_id, customer_name, customer_city, product, price). Normalise it.",
+   "covers": [
+    "customers(customer_id, name, city)",
+    "orders(order_id, customer_id)",
+    "order_items(order_id, product_id, quantity, price)",
+    "products(product_id, name, current price)"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "When would you denormalise?",
+   "covers": [
+    "read-heavy queries needing many joins",
+    "reporting/analytics",
+    "precomputed counts (like counts)",
+    "accept update complexity"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why store the price in order_items even though products has a price?",
+   "covers": [
+    "price at the time of purchase",
+    "product price may change later",
+    "historical correctness",
+    "intentional duplication"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is BCNF, and how is it stricter than 3NF?",
+   "covers": [
+    "every determinant must be a candidate key",
+    "3NF allows some dependencies on key parts in overlapping candidate keys",
+    "rarely different in practice",
+    "may lose dependency preservation"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a star schema?",
+   "covers": [
+    "fact table with measures (sales)",
+    "dimension tables (date, product, store)",
+    "denormalised for analytics",
+    "fast aggregations"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your normalised schema needs 7 joins for the home page and it's slow. What do you do?",
+   "covers": [
+    "check indexes and query plans first",
+    "cache the result",
+    "materialised view or denormalised read model",
+    "keep the normalised source of truth"
+   ]
+  }
+ ]
+}

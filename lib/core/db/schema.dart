@@ -11,7 +11,30 @@
 /// - API keys are NEVER stored here (they live in flutter_secure_storage).
 library;
 
-const int schemaVersion = 1;
+const int schemaVersion = 2;
+
+/// Version 2 (2026-12-02, owner-approved): Technical prep mastery. One row per spoken
+/// answer to a technical question; a topic's weak/good/strong status is computed from
+/// each question's LATEST attempt (no stored summary to keep in sync).
+const List<String> schemaV2 = [
+  '''
+CREATE TABLE topic_attempts (
+  id              TEXT PRIMARY KEY,
+  user_id         TEXT,
+  synced          INTEGER NOT NULL DEFAULT 0,
+  created_at      INTEGER NOT NULL,
+  updated_at      INTEGER NOT NULL,
+  area_id         TEXT NOT NULL,
+  topic_id        TEXT NOT NULL,
+  question_id     TEXT NOT NULL,
+  depth           TEXT NOT NULL,
+  score           REAL NOT NULL,
+  rating          TEXT NOT NULL,
+  transcript_text TEXT,
+  result_json     TEXT
+)''',
+  'CREATE INDEX idx_topic_attempts ON topic_attempts(area_id, topic_id, question_id, created_at)',
+];
 
 const List<String> schemaV1 = [
   '''

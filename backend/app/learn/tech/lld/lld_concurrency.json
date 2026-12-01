@@ -1,0 +1,159 @@
+{
+ "id": "lld_concurrency",
+ "title": "Concurrency in low level design",
+ "lecture": "LLD-6",
+ "summary": "Thread safety, shared state, locks, synchronized methods, atomic variables, producer-consumer, deadlocks in class design",
+ "key_points": [
+  "When several threads/requests use the same object, shared mutable state can be corrupted (race conditions).",
+  "Make classes thread-safe with locks (synchronized, mutex), atomic variables, concurrent collections, or immutability.",
+  "Keep critical sections small; lock in a consistent order to avoid deadlocks.",
+  "Producer-consumer with a blocking queue decouples producers and workers.",
+  "In LLD interviews, point out shared resources (seats, parking spots, inventory) and how you protect them."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does thread-safe mean?",
+   "covers": [
+    "correct when used by many threads at once",
+    "no corrupted shared state",
+    "via locks, atomics or immutability",
+    "no race conditions"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain a lock with a daily-life example.",
+   "covers": [
+    "a single-person washroom with a lock",
+    "only one person inside at a time",
+    "others wait",
+    "forgetting to unlock blocks everyone"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a race condition in class design?",
+   "covers": [
+    "two threads read-modify-write the same field",
+    "updates are lost",
+    "e.g. two bookings of one seat",
+    "fix with synchronisation"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why are immutable objects thread-safe?",
+   "covers": [
+    "state never changes after creation",
+    "no writes to conflict",
+    "share freely",
+    "create new objects for changes"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Two users try to book the same parking spot. How do you design the class to prevent double allocation?",
+   "covers": [
+    "synchronise the allocate method or lock per spot",
+    "check-and-set atomically",
+    "or use a concurrent map with putIfAbsent",
+    "in distributed systems, database constraints"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are atomic variables?",
+   "covers": [
+    "variables updated atomically without locks (compare-and-set)",
+    "AtomicInteger, atomic counters",
+    "fast for simple updates",
+    "not enough for multi-field invariants"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the producer-consumer pattern?",
+   "covers": [
+    "producers add tasks to a queue",
+    "consumers take and process",
+    "blocking queue handles waiting",
+    "decouples speeds"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you avoid deadlocks in your design?",
+   "covers": [
+    "acquire locks in a consistent order",
+    "hold locks briefly",
+    "use timeouts / tryLock",
+    "avoid nested locks"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Coarse-grained vs fine-grained locking?",
+   "covers": [
+    "coarse: one big lock, simple but less concurrency",
+    "fine: many small locks (per spot/seat), more concurrency",
+    "fine is complex and deadlock-prone",
+    "choose by contention"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a read-write lock?",
+   "covers": [
+    "many readers at once",
+    "writers get exclusive access",
+    "good for read-heavy shared data",
+    "writer starvation risk"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Design a thread-safe in-memory rate limiter class.",
+   "covers": [
+    "per-user token bucket",
+    "lock per user or atomic operations",
+    "concurrent map of buckets",
+    "refill based on elapsed time"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why might async code (Dart/JS) still have race conditions without threads?",
+   "covers": [
+    "single thread, but awaits interleave tasks",
+    "state can change between awaits",
+    "e.g. two taps start two requests",
+    "guard with flags/queues"
+   ]
+  }
+ ]
+}

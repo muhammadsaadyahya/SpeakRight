@@ -1,0 +1,35 @@
+{
+ "id": "os",
+ "title": "Operating Systems",
+ "source": "Drafted for SpeakRight (owner review pending): OS concepts asked in software engineering interviews.",
+ "modules": [
+  {
+   "id": "m1",
+   "title": "1. Processes and CPU",
+   "topics": [
+    "os_intro",
+    "os_process_thread",
+    "os_scheduling"
+   ]
+  },
+  {
+   "id": "m2",
+   "title": "2. Concurrency",
+   "topics": [
+    "os_sync",
+    "os_deadlock",
+    "os_classic_problems"
+   ]
+  },
+  {
+   "id": "m3",
+   "title": "3. Memory, storage and I/O",
+   "topics": [
+    "os_memory",
+    "os_page_replacement",
+    "os_files_io",
+    "os_linux_for_devs"
+   ]
+  }
+ ]
+}

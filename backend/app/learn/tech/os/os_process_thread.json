@@ -1,0 +1,159 @@
+{
+ "id": "os_process_thread",
+ "title": "Processes and threads",
+ "lecture": "OS-2",
+ "summary": "Process vs thread, PCB, process states, context switching, fork/exec, user vs kernel threads, multiprocessing vs multithreading",
+ "key_points": [
+  "A process is a running program with its own address space, files and resources; the OS tracks it in a process control block (PCB).",
+  "Threads are units of execution inside a process; they share memory and files but have their own stack and registers.",
+  "Process states: new, ready, running, waiting (blocked), terminated.",
+  "Context switch: save one task's CPU state, load another's; costly (cache effects), cheaper between threads of one process.",
+  "fork() copies a process (copy-on-write); exec() replaces its program. Python's GIL limits CPU-parallel threads: use processes."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the difference between a process and a thread?",
+   "covers": [
+    "process: independent program with its own memory",
+    "thread: execution unit inside a process, shares its memory",
+    "threads are lighter to create and switch",
+    "a crash in one thread can kill the process"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the states of a process?",
+   "covers": [
+    "new",
+    "ready",
+    "running",
+    "waiting/blocked, terminated"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain processes and threads with a daily-life example.",
+   "covers": [
+    "a restaurant is a process with its own kitchen (memory)",
+    "the cooks are threads sharing the same kitchen",
+    "another restaurant has its own separate kitchen",
+    "cooks must coordinate over shared utensils"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a context switch?",
+   "covers": [
+    "CPU switches from one task to another",
+    "save registers/program counter, load the next",
+    "overhead with no useful work",
+    "too many switches slow the system"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is in a process control block?",
+   "covers": [
+    "process id and state",
+    "program counter and registers",
+    "memory info (page tables)",
+    "open files, scheduling info"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What do fork() and exec() do?",
+   "covers": [
+    "fork creates a child copy of the process",
+    "copy-on-write makes it cheap",
+    "exec replaces the process's program",
+    "shells use fork + exec to run commands"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Chrome runs each tab as a separate process. Why?",
+   "covers": [
+    "a crashing tab doesn't crash the browser",
+    "security isolation between sites",
+    "separate memory",
+    "costs more memory"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Multiprocessing vs multithreading: when to use each?",
+   "covers": [
+    "threads: shared memory, I/O-bound tasks, lighter",
+    "processes: isolation, CPU-bound in Python (GIL)",
+    "threads need synchronisation",
+    "processes communicate via IPC"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the Python GIL, and how does it affect threads?",
+   "covers": [
+    "global interpreter lock: one thread runs Python bytecode at a time",
+    "threads don't speed up CPU-bound Python code",
+    "fine for I/O-bound work",
+    "use multiprocessing or native extensions"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "User-level vs kernel-level threads?",
+   "covers": [
+    "user threads managed by a library, kernel unaware",
+    "fast switching but one blocking call can block all",
+    "kernel threads scheduled by the OS",
+    "modern runtimes map many user tasks onto kernel threads (green threads, coroutines)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are zombie and orphan processes?",
+   "covers": [
+    "zombie: finished child whose parent hasn't read its exit status",
+    "orphan: parent died, adopted by init",
+    "zombies waste process table entries",
+    "parent should wait() for children"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A server creates a new thread per request and crashes under load. Why, and what is better?",
+   "covers": [
+    "threads use memory (stacks) and scheduling overhead",
+    "thousands of threads thrash",
+    "use a thread pool",
+    "or async I/O / event loop"
+   ]
+  }
+ ]
+}

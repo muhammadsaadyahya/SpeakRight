@@ -12,11 +12,11 @@ void main() {
   });
   tearDown(() async => db.close());
 
-  test('creates all v1 tables', () async {
+  test('a fresh install creates all v1 + v2 tables', () async {
     final rows = await db.rawQuery(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'");
     expect(rows.map((r) => r['name']).toSet(),
-        {'sessions', 'turns', 'retries', 'settings'});
+        {'sessions', 'turns', 'retries', 'settings', 'topic_attempts'});
   });
 
   test('sync columns exist and default to local / not synced', () async {

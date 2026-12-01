@@ -1,0 +1,159 @@
+{
+ "id": "os_intro",
+ "title": "What an operating system does",
+ "lecture": "OS-1",
+ "summary": "Kernel, user vs kernel mode, system calls, interrupts, booting, types of kernels",
+ "key_points": [
+  "The OS manages hardware (CPU, memory, disks, devices) and gives programs safe, simple abstractions (processes, files, sockets).",
+  "The kernel runs in privileged kernel mode; apps run in user mode and request services through system calls (read, write, fork, open).",
+  "Interrupts let hardware signal the CPU (keyboard, disk done, timer); the timer interrupt enables multitasking.",
+  "Kernel types: monolithic (Linux), microkernel (minimal kernel, services in user space), hybrid (Windows, macOS).",
+  "Boot: firmware (BIOS/UEFI) -> bootloader -> kernel -> init/systemd -> user programs."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is an operating system, and what does it do?",
+   "covers": [
+    "manages hardware resources",
+    "provides abstractions: processes, files, memory",
+    "isolates and protects programs",
+    "schedules CPU time"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the kernel?",
+   "covers": [
+    "core of the OS",
+    "runs in privileged mode",
+    "manages CPU, memory, devices",
+    "always resident in memory"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain the OS with a daily-life example.",
+   "covers": [
+    "a hotel manager",
+    "guests (apps) don't access the kitchen or wiring directly",
+    "they request services from reception (system calls)",
+    "manager allocates rooms and staff fairly"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a system call?",
+   "covers": [
+    "the way a program asks the kernel for a service",
+    "e.g. open, read, write, fork",
+    "switches from user mode to kernel mode",
+    "libraries wrap them"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why are there user mode and kernel mode?",
+   "covers": [
+    "protect the system from buggy/malicious programs",
+    "user mode can't access hardware directly",
+    "kernel mode has full privileges",
+    "a crash in an app doesn't crash the OS"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is an interrupt?",
+   "covers": [
+    "signal that makes the CPU pause and handle an event",
+    "hardware (keyboard, disk, timer) or software (exceptions, traps)",
+    "interrupt handler runs",
+    "enables responsiveness and multitasking"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Monolithic vs microkernel?",
+   "covers": [
+    "monolithic: drivers and services inside the kernel, fast (Linux)",
+    "microkernel: minimal kernel, services in user space, more isolation",
+    "microkernel has message-passing overhead",
+    "hybrids in Windows/macOS"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "What happens when you double-click an app icon, from the OS's point of view?",
+   "covers": [
+    "shell asks the OS to create a process",
+    "loads the program from disk into memory",
+    "sets up address space and starts a thread",
+    "scheduler gives it CPU time"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What happens during booting?",
+   "covers": [
+    "firmware (BIOS/UEFI) checks hardware",
+    "bootloader loads the kernel",
+    "kernel initialises drivers and memory",
+    "starts init/systemd, then services and login"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the cost of a system call, and why do high-performance programs reduce them?",
+   "covers": [
+    "mode switch and checks add overhead",
+    "many small reads/writes are slow",
+    "use buffering and batching",
+    "newer APIs like io_uring reduce calls"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are device drivers?",
+   "covers": [
+    "kernel code that talks to specific hardware",
+    "translate generic requests into device commands",
+    "buggy drivers can crash the system",
+    "loaded as modules in Linux"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a virtual machine vs a container from the OS perspective?",
+   "covers": [
+    "VM: full guest OS on a hypervisor",
+    "container: processes isolated by the host kernel (namespaces, cgroups)",
+    "containers are lighter and faster to start",
+    "VMs give stronger isolation"
+   ]
+  }
+ ]
+}

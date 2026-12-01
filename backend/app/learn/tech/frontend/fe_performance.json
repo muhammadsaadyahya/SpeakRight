@@ -1,0 +1,159 @@
+{
+ "id": "fe_performance",
+ "title": "Web performance",
+ "lecture": "FE-8",
+ "summary": "Core Web Vitals, bundle size, code splitting, lazy loading, image optimisation, caching, measuring",
+ "key_points": [
+  "Core Web Vitals: LCP (main content load time), INP (responsiveness to input), CLS (layout shifts).",
+  "Reduce JavaScript: code splitting, tree shaking, lazy loading routes/components, remove unused libraries.",
+  "Optimise images: modern formats (WebP/AVIF), correct sizes (srcset), lazy load below the fold, set width/height to prevent shifts.",
+  "Cache static assets with long TTLs and hashed file names; use a CDN; compress (gzip/brotli).",
+  "Measure first with Lighthouse, DevTools and real-user monitoring."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are Core Web Vitals?",
+   "covers": [
+    "LCP: how fast the main content appears",
+    "INP: how quickly the page responds to input",
+    "CLS: how much the layout jumps",
+    "Google uses them for ranking"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you make images load faster?",
+   "covers": [
+    "compress, modern formats (WebP/AVIF)",
+    "right size per device (srcset)",
+    "lazy load off-screen images",
+    "CDN"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain lazy loading with a daily-life example.",
+   "covers": [
+    "a restaurant brings dishes as you need them, not the whole menu at once",
+    "the table isn't overloaded",
+    "you start eating sooner",
+    "later dishes arrive when you get to them"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is code splitting?",
+   "covers": [
+    "split the JS bundle into chunks",
+    "load only what the current page needs",
+    "lazy-load the rest",
+    "smaller initial download"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What causes layout shift (CLS), and how do you prevent it?",
+   "covers": [
+    "images/ads without reserved size",
+    "fonts swapping",
+    "content injected above existing content",
+    "set width/height, reserve space"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is tree shaking?",
+   "covers": [
+    "bundler removes unused exports",
+    "needs ES modules",
+    "smaller bundles",
+    "import only what you use"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your React app's first load is 3 MB of JavaScript. How do you reduce it?",
+   "covers": [
+    "analyse the bundle (webpack/vite analyser)",
+    "route-based code splitting",
+    "replace heavy libraries, import selectively",
+    "compression and caching"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do caching headers and hashed file names work together?",
+   "covers": [
+    "hash in file name changes when content changes",
+    "cache static files for a year",
+    "new deploy = new names = fresh download",
+    "HTML not cached long"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is list virtualisation?",
+   "covers": [
+    "render only visible rows",
+    "reuse elements while scrolling",
+    "handles thousands of items",
+    "react-window, Flutter ListView.builder"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What improves INP (interaction responsiveness)?",
+   "covers": [
+    "break up long tasks",
+    "avoid heavy work in event handlers",
+    "defer non-urgent updates",
+    "Web Workers for computation"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Lab data vs field data in performance measurement?",
+   "covers": [
+    "lab: Lighthouse in controlled conditions",
+    "field: real users (RUM, CrUX)",
+    "lab for debugging, field for reality",
+    "real devices are slower"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Users on slow mobile networks complain the app is slow. What do you prioritise?",
+   "covers": [
+    "reduce bytes: JS, images, fonts",
+    "server-side rendering or static generation for first paint",
+    "cache aggressively, service worker",
+    "measure on throttled networks"
+   ]
+  }
+ ]
+}

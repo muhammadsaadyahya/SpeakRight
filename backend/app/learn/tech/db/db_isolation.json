@@ -1,0 +1,159 @@
+{
+ "id": "db_isolation",
+ "title": "Isolation levels, locking and MVCC",
+ "lecture": "DB-5",
+ "summary": "Dirty reads, non-repeatable reads, phantoms, lost updates, isolation levels, row locks, MVCC, deadlocks",
+ "key_points": [
+  "Concurrency anomalies: dirty read (see uncommitted data), non-repeatable read (same row changes between reads), phantom (new rows appear), lost update.",
+  "Isolation levels: read uncommitted, read committed (PostgreSQL default), repeatable read (MySQL InnoDB default), serializable.",
+  "Locks: shared (read) and exclusive (write); SELECT ... FOR UPDATE locks rows for a later update.",
+  "MVCC (multi-version concurrency control): readers see a snapshot, writers create new versions, so reads don't block writes.",
+  "Deadlocks: transactions wait on each other; the database aborts one. Lock in a consistent order and retry."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why do databases need isolation?",
+   "covers": [
+    "many transactions run at the same time",
+    "without isolation they see half-done work",
+    "anomalies corrupt results",
+    "isolation levels trade safety for speed"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a dirty read?",
+   "covers": [
+    "reading data another transaction hasn't committed",
+    "it may be rolled back",
+    "prevented at read committed and above",
+    "rarely acceptable"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain isolation with a daily-life example.",
+   "covers": [
+    "two people editing the same Google Sheet cell",
+    "without rules, one overwrites the other",
+    "isolation decides who sees what and when",
+    "like taking turns or working on copies"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Name the four standard isolation levels.",
+   "covers": [
+    "read uncommitted",
+    "read committed",
+    "repeatable read",
+    "serializable"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Non-repeatable read vs phantom read?",
+   "covers": [
+    "non-repeatable: same row returns different values",
+    "phantom: a query returns new/missing rows",
+    "repeatable read prevents the first",
+    "serializable prevents both"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is MVCC?",
+   "covers": [
+    "each write creates a new row version",
+    "readers see a consistent snapshot",
+    "readers don't block writers",
+    "old versions cleaned up (vacuum)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does SELECT ... FOR UPDATE do?",
+   "covers": [
+    "locks selected rows",
+    "other transactions wait to modify them",
+    "use before read-modify-write",
+    "prevents lost updates"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Two transactions read a balance of 100 and each withdraws 80. What happens and how do you prevent it?",
+   "covers": [
+    "lost update / overdraft",
+    "both see 100",
+    "row lock (FOR UPDATE) or atomic conditional update",
+    "or serializable isolation with retries"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a deadlock, and how do databases handle it?",
+   "covers": [
+    "two transactions each wait for a lock the other holds",
+    "database detects the cycle",
+    "aborts one (deadlock error)",
+    "app retries"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What does serializable isolation guarantee, and what does it cost?",
+   "covers": [
+    "result as if transactions ran one at a time",
+    "prevents all anomalies",
+    "more aborts/locking, lower throughput",
+    "apps must retry failed transactions"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is write skew?",
+   "covers": [
+    "two transactions read overlapping data and write different rows",
+    "each valid alone, together break a rule (e.g. at least one doctor on call)",
+    "not prevented by snapshot isolation",
+    "needs serializable or explicit locks"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you choose an isolation level for an e-commerce checkout?",
+   "covers": [
+    "read committed + explicit row locks/conditional updates for stock",
+    "or serializable for critical sections with retries",
+    "keep transactions short",
+    "test under concurrency"
+   ]
+  }
+ ]
+}

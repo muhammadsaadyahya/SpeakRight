@@ -1,0 +1,43 @@
+{
+ "id": "aiml",
+ "title": "AI / ML",
+ "source": "Drafted for SpeakRight (owner review pending): classic machine learning, deep learning and MLOps, interview depth.",
+ "modules": [
+  {
+   "id": "m1",
+   "title": "1. ML foundations",
+   "topics": [
+    "ml_basics",
+    "ml_bias_variance",
+    "ml_regression_classification"
+   ]
+  },
+  {
+   "id": "m2",
+   "title": "2. Models and evaluation",
+   "topics": [
+    "ml_trees_ensembles",
+    "ml_metrics",
+    "ml_features_data",
+    "ml_unsupervised"
+   ]
+  },
+  {
+   "id": "m3",
+   "title": "3. Deep learning",
+   "topics": [
+    "ml_neural_nets",
+    "ml_cnn_vision",
+    "ml_transformers_nlp"
+   ]
+  },
+  {
+   "id": "m4",
+   "title": "4. ML in production",
+   "topics": [
+    "ml_mlops",
+    "ml_responsible_ai"
+   ]
+  }
+ ]
+}

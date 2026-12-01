@@ -1,0 +1,159 @@
+{
+ "id": "oop_abstraction",
+ "title": "Abstraction, interfaces and abstract classes",
+ "lecture": "OOP-5",
+ "summary": "Hiding complexity, interfaces vs abstract classes, programming to an interface, contracts",
+ "key_points": [
+  "Abstraction shows what an object does and hides how it does it.",
+  "An interface is a pure contract (method signatures). An abstract class can hold shared code and state but can't be instantiated.",
+  "A class can implement many interfaces but extend one abstract class (in Java/Dart).",
+  "Programming to an interface lets you swap implementations (e.g. a fake provider in tests, Groq vs Gemini).",
+  "Good abstractions are small and stable; leaky abstractions force callers to know internals."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is abstraction in OOP?",
+   "covers": [
+    "show essential features, hide details",
+    "users know what, not how",
+    "simplifies complex systems",
+    "via interfaces and abstract classes"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain abstraction with a daily-life example.",
+   "covers": [
+    "driving a car with a steering wheel and pedals",
+    "you don't need to know how the engine works",
+    "the interface stays the same for petrol or electric",
+    "details are hidden"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is an interface?",
+   "covers": [
+    "a contract of methods a class must implement",
+    "no state (mostly)",
+    "many interfaces per class",
+    "enables polymorphism"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is an abstract class?",
+   "covers": [
+    "can't be instantiated",
+    "can have implemented methods and fields",
+    "subclasses fill in abstract methods",
+    "for shared base behaviour"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Interface vs abstract class: when to use each?",
+   "covers": [
+    "interface: capability/contract across unrelated classes",
+    "abstract class: shared code among closely related classes",
+    "multiple interfaces, single base class",
+    "prefer interfaces for flexibility"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your app calls Groq and Gemini for LLMs. How would you design the code with abstraction?",
+   "covers": [
+    "LlmProvider interface: generate(prompt) -> result",
+    "GroqProvider and GeminiProvider implement it",
+    "rest of the code depends on the interface",
+    "fallback wrapper and fakes for tests"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does 'program to an interface, not an implementation' mean?",
+   "covers": [
+    "depend on the contract type",
+    "implementation can be swapped",
+    "easier testing with mocks",
+    "less coupling"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a leaky abstraction?",
+   "covers": [
+    "internal details leak through the interface",
+    "callers must know them to use it correctly",
+    "e.g. ORM hiding SQL until performance matters",
+    "design interfaces around real needs"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do abstraction and encapsulation differ?",
+   "covers": [
+    "abstraction: what is exposed (design level)",
+    "encapsulation: how internals are protected (implementation)",
+    "work together",
+    "both reduce complexity"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What makes a good interface?",
+   "covers": [
+    "small and focused",
+    "named after behaviour",
+    "stable over time",
+    "easy to implement and fake"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How does abstraction make unit testing easier?",
+   "covers": [
+    "inject a fake implementation of the interface",
+    "no network or database in tests",
+    "deterministic results",
+    "test error paths easily"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Dart has no 'interface' keyword. How do you define one?",
+   "covers": [
+    "every class defines an implicit interface",
+    "use 'abstract class' with abstract methods",
+    "implement with 'implements'",
+    "Dart 3 'interface class' modifier"
+   ]
+  }
+ ]
+}

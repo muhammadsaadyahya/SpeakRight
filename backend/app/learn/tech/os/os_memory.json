@@ -1,0 +1,159 @@
+{
+ "id": "os_memory",
+ "title": "Memory management and virtual memory",
+ "lecture": "OS-7",
+ "summary": "Address spaces, paging, page tables, TLB, virtual memory, segmentation, fragmentation, stack vs heap",
+ "key_points": [
+  "Each process sees its own virtual address space; the OS and MMU map virtual pages to physical frames using page tables.",
+  "Paging splits memory into fixed-size pages (e.g. 4 KB): no external fragmentation, some internal fragmentation.",
+  "The TLB caches recent translations to make address translation fast.",
+  "Virtual memory lets processes use more memory than RAM by keeping some pages on disk; a page fault loads a page when needed (demand paging).",
+  "Process memory layout: code, data, heap (dynamic, grows up), stack (function calls, grows down)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is virtual memory?",
+   "covers": [
+    "each process gets its own large address space",
+    "mapped to physical RAM by the OS",
+    "pages not in use can live on disk",
+    "isolation and more usable memory"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is paging?",
+   "covers": [
+    "memory split into fixed-size pages and frames",
+    "page table maps virtual pages to frames",
+    "no external fragmentation",
+    "pages loaded on demand"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain virtual memory with a daily-life example.",
+   "covers": [
+    "a library where you see a full catalogue (virtual space)",
+    "only some books are on your desk (RAM)",
+    "others are fetched from storage when needed (page fault)",
+    "fetching from storage is slow"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Stack vs heap memory?",
+   "covers": [
+    "stack: function frames, local variables, automatic, fast",
+    "heap: dynamic allocation, managed by allocator/GC",
+    "stack limited in size",
+    "heap can fragment and leak"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a page fault?",
+   "covers": [
+    "accessing a page not in RAM",
+    "OS loads it from disk",
+    "then the instruction retries",
+    "many page faults slow everything"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the TLB?",
+   "covers": [
+    "translation lookaside buffer",
+    "cache of recent page translations",
+    "avoids walking the page table each access",
+    "TLB misses are costly"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Internal vs external fragmentation?",
+   "covers": [
+    "internal: wasted space inside allocated blocks",
+    "external: free memory split into small unusable holes",
+    "paging removes external fragmentation",
+    "compaction fixes external at a cost"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does virtual memory provide isolation and security?",
+   "covers": [
+    "processes can't see each other's memory",
+    "page permissions (read/write/execute)",
+    "kernel memory protected",
+    "segmentation faults on invalid access"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your app crashes with 'stack overflow'. What happened?",
+   "covers": [
+    "too deep recursion or huge local arrays",
+    "stack has a fixed limit",
+    "convert recursion to iteration",
+    "or increase the stack size carefully"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is copy-on-write?",
+   "covers": [
+    "fork shares pages between parent and child",
+    "pages copied only when one writes",
+    "fast process creation",
+    "used in many systems (snapshots, Docker layers)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is memory-mapped I/O / mmap?",
+   "covers": [
+    "map a file into the address space",
+    "read/write like memory",
+    "OS pages data in and out",
+    "used by databases and large-file processing"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Paging vs segmentation?",
+   "covers": [
+    "paging: fixed-size blocks, invisible to programs",
+    "segmentation: variable-size logical segments (code, stack)",
+    "segmentation causes external fragmentation",
+    "modern systems mostly use paging"
+   ]
+  }
+ ]
+}

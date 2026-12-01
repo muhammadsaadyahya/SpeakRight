@@ -1,0 +1,147 @@
+{
+ "id": "ml_responsible_ai",
+ "title": "Responsible AI: bias, fairness and explainability",
+ "lecture": "ML-12",
+ "summary": "Sources of bias, fairness metrics, explainability (SHAP, LIME), privacy, human oversight",
+ "key_points": [
+  "ML models learn biases present in data (historical, sampling, labelling bias) and can amplify them.",
+  "Fairness checks compare error rates and outcomes across groups (demographic parity, equal opportunity); different definitions can conflict.",
+  "Explainability: global (feature importance) and local (SHAP, LIME) explanations; needed for trust, debugging and regulation.",
+  "Privacy: minimise personal data, anonymise, consider differential privacy and federated learning.",
+  "Keep humans in the loop for high-stakes decisions (loans, hiring, medical)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How can a machine learning model become biased?",
+   "covers": [
+    "trained on biased historical data",
+    "unrepresentative samples",
+    "biased labels",
+    "proxies for protected attributes (postcode for ethnicity)"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of biased data leading to unfair results.",
+   "covers": [
+    "a hiring model trained on past hires that were mostly men",
+    "learns to prefer male candidates",
+    "not because they're better, but because of history",
+    "the model repeats past unfairness"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why does explainability matter?",
+   "covers": [
+    "users and regulators need reasons for decisions",
+    "helps debug models",
+    "builds trust",
+    "required in high-stakes domains"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a human-in-the-loop system?",
+   "covers": [
+    "humans review or approve model decisions",
+    "especially for uncertain or high-impact cases",
+    "catches errors",
+    "model assists rather than decides alone"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are SHAP and LIME?",
+   "covers": [
+    "methods to explain individual predictions",
+    "SHAP: fair contribution of each feature (Shapley values)",
+    "LIME: fits a simple local model around the prediction",
+    "model-agnostic"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Name two fairness definitions and why they can conflict.",
+   "covers": [
+    "demographic parity: equal positive rates across groups",
+    "equal opportunity: equal true positive rates",
+    "base rates differ between groups",
+    "you can't satisfy all definitions at once"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your loan approval model rejects one region far more often. What do you do?",
+   "covers": [
+    "check data and labels for bias",
+    "measure fairness metrics by group",
+    "remove or adjust proxy features, reweight data",
+    "human review and documentation"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How can you protect privacy when training on user data?",
+   "covers": [
+    "collect only what's needed",
+    "anonymise/pseudonymise",
+    "access control and retention limits",
+    "differential privacy, federated learning for advanced cases"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why isn't removing the sensitive attribute (e.g. gender) enough to make a model fair?",
+   "covers": [
+    "other features act as proxies",
+    "model can still infer it",
+    "need to measure outcomes by group",
+    "fairness needs testing, not just removal"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are model cards / datasheets?",
+   "covers": [
+    "documentation of a model's purpose, data, metrics and limitations",
+    "performance across groups",
+    "intended and out-of-scope uses",
+    "transparency for users and reviewers"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "An AI interview-scoring app might disadvantage speakers with strong accents. How would you check and reduce this?",
+   "covers": [
+    "test transcription accuracy and scores across accents",
+    "don't penalise pronunciation as wrong content",
+    "calibrate with diverse human ratings",
+    "clear disclaimers and human judgement for decisions"
+   ]
+  }
+ ]
+}

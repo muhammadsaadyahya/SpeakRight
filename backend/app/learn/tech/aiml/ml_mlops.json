@@ -1,0 +1,159 @@
+{
+ "id": "ml_mlops",
+ "title": "MLOps: deploying and monitoring models",
+ "lecture": "ML-11",
+ "summary": "Model serving, batch vs real-time inference, versioning, experiment tracking, data and concept drift, retraining, A/B tests",
+ "key_points": [
+  "A model is only useful in production: package it with its preprocessing and serve it (REST/gRPC endpoint, batch jobs, or on-device).",
+  "Batch inference (precompute nightly) vs real-time (per request, latency matters).",
+  "Track experiments, data and model versions (MLflow, Weights & Biases, DVC) for reproducibility.",
+  "Monitor: latency, errors, input distributions (data drift), prediction distributions, and real accuracy when labels arrive (concept drift).",
+  "Retrain on schedule or on drift; roll out with shadow/canary/A-B tests and keep rollback."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is MLOps?",
+   "covers": [
+    "practices to deploy, monitor and maintain ML models",
+    "like DevOps for models + data",
+    "versioning, automation, monitoring",
+    "models degrade without it"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Batch vs real-time inference: when do you use each?",
+   "covers": [
+    "batch: predictions computed in bulk on a schedule (recommendations overnight)",
+    "real-time: per request with low latency (fraud check at payment)",
+    "batch is cheaper and simpler",
+    "real-time needs serving infrastructure"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain model drift with a daily-life example.",
+   "covers": [
+    "a weather rule of thumb that worked for years stops working due to climate change",
+    "the world changed, not the rule",
+    "you notice from wrong predictions",
+    "you update your rule with recent experience"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why version data and models, not just code?",
+   "covers": [
+    "results depend on data and model too",
+    "reproduce any past model",
+    "roll back bad models",
+    "audit what was deployed when"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the difference between data drift and concept drift?",
+   "covers": [
+    "data drift: input distribution changes",
+    "concept drift: relationship between inputs and the target changes",
+    "both reduce accuracy",
+    "monitor inputs, predictions and outcomes"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you deploy a scikit-learn model as an API?",
+   "covers": [
+    "save the whole pipeline (preprocessing + model)",
+    "FastAPI endpoint loading it at startup",
+    "validate inputs with Pydantic",
+    "Docker, health checks, logging"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is training-serving skew?",
+   "covers": [
+    "features computed differently in training and serving",
+    "model sees different data in production",
+    "silent accuracy drop",
+    "share feature code / feature store"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you safely roll out a new model?",
+   "covers": [
+    "offline evaluation first",
+    "shadow mode: run alongside without affecting users",
+    "canary or A/B test on a small share",
+    "monitor and roll back"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What should you monitor for a model in production?",
+   "covers": [
+    "latency, errors, throughput",
+    "input feature distributions",
+    "prediction distribution",
+    "real accuracy when labels arrive"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a feature store?",
+   "covers": [
+    "central place to compute and serve features",
+    "same features for training and serving",
+    "online (low latency) and offline (training) stores",
+    "reduces skew and duplicated work"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your fraud model's precision dropped over three months. Investigate.",
+   "covers": [
+    "check data drift in key features",
+    "fraudsters changed behaviour (concept drift)",
+    "label delays and quality",
+    "retrain on recent data, add new features"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you decide when to retrain a model?",
+   "covers": [
+    "scheduled retraining (e.g. monthly)",
+    "triggered by drift or performance drop",
+    "cost of retraining vs benefit",
+    "always evaluate the new model before swapping"
+   ]
+  }
+ ]
+}

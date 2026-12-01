@@ -1,0 +1,159 @@
+{
+ "id": "db_nosql",
+ "title": "NoSQL databases",
+ "lecture": "DB-8",
+ "summary": "Key-value, document, wide-column, graph, BASE, data modelling by access pattern, when to choose NoSQL",
+ "key_points": [
+  "NoSQL databases relax the relational model for scale, flexibility or special data shapes.",
+  "Key-value (Redis, DynamoDB): fast lookups by key. Document (MongoDB): JSON documents with flexible fields. Wide-column (Cassandra): massive write-heavy data by partition key. Graph (Neo4j): relationships.",
+  "Model data around access patterns (queries first), often denormalised; joins are limited.",
+  "Many favour availability and partition tolerance with eventual consistency (BASE), often tunable.",
+  "Choose SQL by default for relational data and transactions; NoSQL when the access pattern or scale clearly fits."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is NoSQL, and why did it appear?",
+   "covers": [
+    "non-relational databases",
+    "scale horizontally for huge data and traffic",
+    "flexible schemas",
+    "fit specific data shapes"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Name four types of NoSQL databases with an example each.",
+   "covers": [
+    "key-value: Redis",
+    "document: MongoDB",
+    "wide-column: Cassandra",
+    "graph: Neo4j"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain a document database with a daily-life example.",
+   "covers": [
+    "a folder of forms where each form can have different fields",
+    "one form per customer with everything about them",
+    "no need for the same columns for all",
+    "easy to read one whole form"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is BASE?",
+   "covers": [
+    "basically available",
+    "soft state",
+    "eventually consistent",
+    "contrast with ACID"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How is data modelling different in NoSQL?",
+   "covers": [
+    "design around queries (access patterns)",
+    "denormalise and embed related data",
+    "few or no joins",
+    "duplicate data for reads"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "When would you choose MongoDB over PostgreSQL?",
+   "covers": [
+    "flexible, evolving document shapes",
+    "data read as whole documents",
+    "horizontal scaling needs",
+    "PostgreSQL JSONB is often enough"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Store chat messages for millions of users. Which NoSQL type and why?",
+   "covers": [
+    "wide-column (Cassandra) or DynamoDB",
+    "partition by chat id, sort by time",
+    "huge write volume",
+    "simple access pattern"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Embedding vs referencing in document databases?",
+   "covers": [
+    "embed: data read together, one-to-few",
+    "reference: large or shared data, one-to-many",
+    "embedding avoids joins",
+    "referencing avoids duplication and huge documents"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a partition key, and why does it matter?",
+   "covers": [
+    "decides which node stores the item",
+    "even distribution avoids hot partitions",
+    "queries must include it for efficiency",
+    "choose by access pattern"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the trade-offs of eventual consistency for application developers?",
+   "covers": [
+    "reads may return stale data",
+    "need idempotent, conflict-tolerant logic",
+    "read-your-writes may need special handling",
+    "simpler scaling and availability"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A social app needs 'friends of friends who like X'. Which database fits, and why?",
+   "covers": [
+    "graph database",
+    "multi-hop traversals are natural",
+    "SQL self-joins get slow",
+    "or precompute in batch"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Can NoSQL databases do transactions?",
+   "covers": [
+    "many support single-document atomic writes",
+    "MongoDB and DynamoDB support multi-document transactions with limits",
+    "costlier than SQL",
+    "design to keep updates within one item"
+   ]
+  }
+ ]
+}

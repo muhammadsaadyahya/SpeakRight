@@ -1,0 +1,159 @@
+{
+ "id": "be_db_access",
+ "title": "Databases from the backend",
+ "lecture": "BE-3",
+ "summary": "ORMs vs SQL, connection pools, transactions, the N+1 problem, migrations, choosing indexes",
+ "key_points": [
+  "ORMs (SQLAlchemy, Prisma, Django ORM) map tables to objects: faster development, but hide expensive queries.",
+  "Connection pools reuse database connections; opening one per request is slow and can exhaust the database.",
+  "Wrap related writes in a transaction so they succeed or fail together.",
+  "N+1 problem: one query for a list + one per item; fix with joins/eager loading or batching.",
+  "Schema changes go through versioned migrations (Alembic, Prisma migrate); add indexes for real query patterns."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is an ORM, and what are its pros and cons?",
+   "covers": [
+    "maps tables/rows to classes/objects",
+    "faster development, less SQL",
+    "can generate inefficient queries",
+    "hides what's happening; learn the SQL it emits"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why use a connection pool?",
+   "covers": [
+    "opening connections is slow",
+    "reuse a set of open connections",
+    "limits concurrent connections to the database",
+    "configure pool size"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain a connection pool with a daily-life example.",
+   "covers": [
+    "a taxi stand with a fixed number of taxis waiting",
+    "passengers take a ready taxi instead of buying a car",
+    "taxis come back for the next passenger",
+    "too few taxis means a queue"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a database migration?",
+   "covers": [
+    "versioned script that changes the schema",
+    "applied in order on every environment",
+    "tracked in git",
+    "can be rolled back"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the N+1 query problem, and how do you fix it?",
+   "covers": [
+    "1 query for the list, then 1 per item",
+    "100 items = 101 queries",
+    "fix with JOIN / eager loading / IN batch query",
+    "detect with query logging"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Creating an order must insert the order, its items, and reduce stock. How do you make it safe?",
+   "covers": [
+    "one database transaction",
+    "roll back on any failure",
+    "lock or conditionally update stock (stock >= qty)",
+    "handle concurrency"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Raw SQL vs ORM: when would you drop down to raw SQL?",
+   "covers": [
+    "complex reporting queries",
+    "performance-critical paths",
+    "database-specific features",
+    "keep it parameterised"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you choose which indexes to add?",
+   "covers": [
+    "look at actual slow queries (logs, EXPLAIN)",
+    "index WHERE, JOIN and ORDER BY columns",
+    "composite index order matters",
+    "indexes slow writes"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your API is fast locally but slow in production with real data. What do you check first?",
+   "covers": [
+    "slow query log / APM traces",
+    "missing indexes on large tables",
+    "N+1 queries",
+    "connection pool exhaustion"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you run migrations without downtime?",
+   "covers": [
+    "backwards-compatible steps (expand, migrate, contract)",
+    "add nullable column, backfill, then enforce",
+    "avoid long locks on big tables",
+    "deploy code and schema in safe order"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is optimistic locking, and when would a backend use it?",
+   "covers": [
+    "version column checked on update",
+    "update fails if someone changed the row",
+    "no locks held while the user edits",
+    "good when conflicts are rare"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Reads are overwhelming your primary database. What backend changes help?",
+   "covers": [
+    "cache hot reads (Redis)",
+    "read replicas for read-only queries",
+    "optimise queries and indexes",
+    "paginate and avoid SELECT *"
+   ]
+  }
+ ]
+}

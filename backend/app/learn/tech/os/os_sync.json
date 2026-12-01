@@ -1,0 +1,159 @@
+{
+ "id": "os_sync",
+ "title": "Synchronisation: race conditions, mutexes and semaphores",
+ "lecture": "OS-4",
+ "summary": "Critical sections, race conditions, mutex, semaphore (binary/counting), monitors, condition variables, atomic operations",
+ "key_points": [
+  "A race condition happens when threads access shared data concurrently and the result depends on timing.",
+  "Critical section: code that touches shared data; requirements: mutual exclusion, progress, bounded waiting.",
+  "Mutex: lock owned by one thread at a time. Semaphore: counter allowing up to N threads (binary semaphore ~ lock, counting for pools).",
+  "Condition variables let threads wait for a condition while releasing the lock; monitors bundle lock + conditions (Java synchronized).",
+  "Atomic operations (compare-and-swap) enable lock-free counters; spinlocks busy-wait (only for very short waits)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a race condition?",
+   "covers": [
+    "concurrent access to shared data",
+    "result depends on timing",
+    "e.g. two threads incrementing a counter lose updates",
+    "fix with synchronisation"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a critical section?",
+   "covers": [
+    "code accessing shared resources",
+    "only one thread at a time should run it",
+    "protected by a lock",
+    "keep it short"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain a mutex vs a semaphore with a daily-life example.",
+   "covers": [
+    "mutex: the single key to a washroom, one person at a time",
+    "semaphore: a parking lot with 10 spaces and a counter",
+    "the counter lets 10 cars in, then others wait",
+    "key holder must return the key"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a mutex?",
+   "covers": [
+    "mutual exclusion lock",
+    "one thread holds it at a time",
+    "others block until released",
+    "owner must unlock"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Binary vs counting semaphore?",
+   "covers": [
+    "binary: 0/1, like a lock",
+    "counting: allows up to N concurrent users",
+    "wait (P) decrements, signal (V) increments",
+    "counting for connection pools/limits"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why is 'count++' not thread-safe?",
+   "covers": [
+    "it's read, add, write: three steps",
+    "two threads read the same value",
+    "one update is lost",
+    "use a lock or atomic increment"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a condition variable?",
+   "covers": [
+    "lets a thread wait until a condition is true",
+    "releases the lock while waiting",
+    "another thread signals/notifies",
+    "used in producer-consumer queues"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A web server limits outgoing calls to an API to 5 at a time. Which primitive would you use?",
+   "covers": [
+    "counting semaphore with 5 permits",
+    "acquire before the call, release after",
+    "extra callers wait",
+    "asyncio.Semaphore in async code"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a spinlock, and when is it appropriate?",
+   "covers": [
+    "lock that busy-waits in a loop",
+    "no sleep/wake overhead",
+    "only for very short critical sections on multi-core",
+    "wastes CPU otherwise"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is compare-and-swap (CAS)?",
+   "covers": [
+    "atomic instruction: update only if the value is still expected",
+    "basis of lock-free structures and atomic counters",
+    "retry on failure",
+    "ABA problem"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the requirements for a correct critical-section solution?",
+   "covers": [
+    "mutual exclusion",
+    "progress (no unnecessary blocking)",
+    "bounded waiting (no starvation)",
+    "Peterson's algorithm as a classic example"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Async single-threaded code (Dart/JS/Python asyncio) can still have race conditions. How?",
+   "covers": [
+    "state can change between awaits",
+    "two tasks interleave at await points",
+    "check-then-act across an await is unsafe",
+    "use locks (asyncio.Lock) or design without shared mutable state"
+   ]
+  }
+ ]
+}

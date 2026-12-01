@@ -1,0 +1,159 @@
+{
+ "id": "be_security",
+ "title": "Backend security (OWASP basics)",
+ "lecture": "BE-9",
+ "summary": "Injection, broken access control, XSS/CSRF from the backend side, CORS, secrets, rate limiting, dependency risks",
+ "key_points": [
+  "Never build SQL or shell commands from user input; use parameterised queries.",
+  "Broken access control is the top risk: check permissions and ownership on every request.",
+  "CORS controls which browser origins may call your API; it is not authentication.",
+  "Secrets in environment/secret managers, HTTPS everywhere, security headers, rate limiting.",
+  "Keep dependencies updated and scanned; validate file uploads (type, size) and never trust client input."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is SQL injection, and how do you prevent it?",
+   "covers": [
+    "user input changes the SQL query",
+    "e.g. ' OR 1=1 --",
+    "parameterised queries / ORM",
+    "least-privilege database user"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is CORS?",
+   "covers": [
+    "browser rule controlling which origins can call your API",
+    "server sends Access-Control-Allow-Origin",
+    "protects users' browsers, not your server",
+    "not a replacement for auth"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain the principle of least privilege with a daily-life example.",
+   "covers": [
+    "a house cleaner gets a key to the house, not to the safe",
+    "each person gets only the access they need",
+    "limits damage if the key is lost",
+    "same for services and database users"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why must every endpoint check authorization?",
+   "covers": [
+    "clients can call any URL directly",
+    "hidden buttons aren't security",
+    "check role and ownership server-side",
+    "broken access control is the top risk"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is CSRF, and how does a backend defend against it?",
+   "covers": [
+    "another site makes the user's browser send a request with their cookies",
+    "SameSite cookies",
+    "CSRF tokens for state-changing requests",
+    "not an issue for pure token-in-header APIs"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your API accepts file uploads. What security checks do you add?",
+   "covers": [
+    "size limits",
+    "check real content type (magic bytes), not just the extension",
+    "store outside the web root / in object storage",
+    "scan for malware, random file names"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How should secrets be managed?",
+   "covers": [
+    "environment variables or a secrets manager",
+    "never in git",
+    "different per environment",
+    "rotate and audit access"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why rate limit APIs?",
+   "covers": [
+    "stop brute force and scraping",
+    "protect from overload",
+    "control costs",
+    "fair usage"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is SSRF?",
+   "covers": [
+    "server-side request forgery",
+    "attacker makes your server fetch internal URLs",
+    "e.g. cloud metadata endpoints",
+    "validate/allowlist outgoing URLs"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do vulnerable dependencies affect backend security, and what do you do?",
+   "covers": [
+    "libraries can have known vulnerabilities",
+    "automated scanning (Dependabot, pip-audit, npm audit)",
+    "update regularly",
+    "pin versions and review new packages"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A BYOK app receives users' API keys in headers. How do you keep them safe?",
+   "covers": [
+    "HTTPS only",
+    "never store or log them",
+    "redact from errors and traces",
+    "use them only for that request"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What security headers should a backend send?",
+   "covers": [
+    "Strict-Transport-Security",
+    "Content-Security-Policy (for HTML)",
+    "X-Content-Type-Options: nosniff",
+    "frame protection"
+   ]
+  }
+ ]
+}

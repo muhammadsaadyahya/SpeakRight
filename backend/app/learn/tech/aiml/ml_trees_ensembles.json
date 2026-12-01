@@ -1,0 +1,159 @@
+{
+ "id": "ml_trees_ensembles",
+ "title": "Decision trees and ensembles",
+ "lecture": "ML-4",
+ "summary": "Decision trees, splitting (Gini/entropy), random forests (bagging), gradient boosting (XGBoost/LightGBM), feature importance",
+ "key_points": [
+  "A decision tree splits data with if/else questions on features, choosing splits that make groups purer (Gini impurity or entropy / information gain).",
+  "Single trees overfit easily; limit depth or prune.",
+  "Random forest: many trees on bootstrapped samples and random feature subsets (bagging), averaged: lower variance.",
+  "Gradient boosting: trees added one after another, each fixing the previous errors: very accurate on tabular data (XGBoost, LightGBM, CatBoost).",
+  "Trees need no feature scaling and handle non-linear relationships; tree ensembles are the go-to for tabular data."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How does a decision tree make predictions?",
+   "covers": [
+    "series of if/else questions on features",
+    "each leaf gives a class or value",
+    "learned splits make groups purer",
+    "easy to interpret"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain a decision tree with a daily-life example.",
+   "covers": [
+    "deciding whether to play cricket: is it raining? is the ground wet?",
+    "each question narrows the decision",
+    "ends in a yes/no",
+    "like a flowchart"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why do single decision trees overfit?",
+   "covers": [
+    "can keep splitting until each leaf has one example",
+    "memorises noise",
+    "high variance",
+    "fix with max depth, min samples, pruning"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a random forest?",
+   "covers": [
+    "many decision trees",
+    "each on a random sample of data and features",
+    "predictions averaged/voted",
+    "more stable and accurate than one tree"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Bagging vs boosting: what's the difference?",
+   "covers": [
+    "bagging: independent models in parallel, averaged (reduces variance)",
+    "boosting: models in sequence, each fixing previous errors (reduces bias)",
+    "random forest = bagging, XGBoost = boosting",
+    "boosting is often more accurate but easier to overfit"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are Gini impurity and entropy used for?",
+   "covers": [
+    "measure how mixed the classes are in a node",
+    "choose splits that reduce impurity the most",
+    "information gain = entropy reduction",
+    "similar results in practice"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "For a tabular dataset (customer data) with 50 columns, which model would you try first and why?",
+   "covers": [
+    "gradient boosting (LightGBM/XGBoost) or random forest",
+    "strong performance on tabular data",
+    "handles mixed features, little preprocessing",
+    "logistic regression as a baseline"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How is feature importance computed in tree models, and what's its weakness?",
+   "covers": [
+    "sum of impurity reduction from splits on the feature",
+    "or permutation importance",
+    "impurity-based favours high-cardinality features",
+    "use permutation or SHAP for reliability"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why don't tree models need feature scaling?",
+   "covers": [
+    "splits compare values with thresholds",
+    "scale doesn't change the order",
+    "unlike distance or gradient-based models",
+    "one less preprocessing step"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the important hyperparameters of gradient boosting?",
+   "covers": [
+    "number of trees and learning rate (trade-off)",
+    "max depth / leaves",
+    "subsampling of rows and columns",
+    "regularisation and early stopping on validation"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is SHAP, and why is it useful?",
+   "covers": [
+    "explains a single prediction by each feature's contribution",
+    "based on Shapley values from game theory",
+    "works for complex models",
+    "helps debugging and trust"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "When would deep learning beat gradient boosting, and when not?",
+   "covers": [
+    "images, audio, text: deep learning",
+    "tabular data: boosting usually wins or ties",
+    "very large data with complex patterns favours deep learning",
+    "boosting is cheaper and easier to tune"
+   ]
+  }
+ ]
+}

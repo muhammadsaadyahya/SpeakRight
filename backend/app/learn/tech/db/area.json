@@ -1,0 +1,36 @@
+{
+ "id": "db",
+ "title": "Databases",
+ "source": "Drafted for SpeakRight (owner review pending): relational databases, SQL, transactions, indexing and NoSQL at interview depth.",
+ "modules": [
+  {
+   "id": "m1",
+   "title": "1. Relational basics and SQL",
+   "topics": [
+    "db_relational_model",
+    "db_sql",
+    "db_normalization"
+   ]
+  },
+  {
+   "id": "m2",
+   "title": "2. Transactions and concurrency",
+   "topics": [
+    "db_transactions",
+    "db_isolation"
+   ]
+  },
+  {
+   "id": "m3",
+   "title": "3. Performance and storage",
+   "topics": [
+    "db_indexing",
+    "db_query_optimisation",
+    "db_nosql",
+    "db_replication_sharding",
+    "db_views_procedures",
+    "db_design_backup"
+   ]
+  }
+ ]
+}

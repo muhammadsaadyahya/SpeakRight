@@ -1,0 +1,159 @@
+{
+ "id": "be_caching",
+ "title": "Caching in the backend",
+ "lecture": "BE-5",
+ "summary": "Redis, cache-aside, TTLs, invalidation, HTTP caching headers, what not to cache",
+ "key_points": [
+  "Cache expensive or frequent reads (DB queries, external API calls, computed results) in memory or Redis.",
+  "Cache-aside: read cache -> on miss load from DB and store with a TTL; on write, update DB then delete the key.",
+  "HTTP caching: Cache-Control, ETag/If-None-Match (304) lets browsers/CDNs avoid re-downloading.",
+  "Invalidation and stale data are the main risk; TTLs are the safety net.",
+  "Don't cache per-user sensitive data in shared caches without keys per user; watch memory and hot keys."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why add a cache to a backend?",
+   "covers": [
+    "faster responses",
+    "less load on the database/external APIs",
+    "lower cost",
+    "handles read spikes"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is Redis, and why is it popular for caching?",
+   "covers": [
+    "in-memory key-value store",
+    "very fast",
+    "data structures, TTLs, pub/sub",
+    "shared by many app servers"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain caching with a daily-life example.",
+   "covers": [
+    "keeping frequently used spices on the counter instead of the store room",
+    "faster to reach",
+    "limited counter space",
+    "refill when they run out or go stale"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a TTL?",
+   "covers": [
+    "time to live for a cache entry",
+    "entry expires automatically",
+    "limits staleness",
+    "choose by how often data changes"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain cache-aside for reads and writes.",
+   "covers": [
+    "read: cache first, miss -> DB -> store in cache",
+    "write: update DB then delete cache key",
+    "next read refills",
+    "simple and common"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are ETag and Cache-Control headers for?",
+   "covers": [
+    "Cache-Control: how long clients/CDNs may cache",
+    "ETag: version fingerprint of a response",
+    "client sends If-None-Match, server replies 304 if unchanged",
+    "saves bandwidth"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your app calls a weather API that allows 1,000 calls/day. How do you use caching?",
+   "covers": [
+    "cache by city with a TTL (e.g. 10 minutes)",
+    "many users share one result",
+    "stays within the rate limit",
+    "serve stale if the API fails"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What should you not cache, or cache carefully?",
+   "covers": [
+    "sensitive per-user data in shared keys",
+    "rapidly changing critical data (balances)",
+    "huge objects that evict everything else",
+    "anything where staleness causes harm"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Users see old profile pictures after updating them. What's wrong?",
+   "covers": [
+    "cache not invalidated on update",
+    "CDN/browser caching the same URL",
+    "delete the cache key on write",
+    "use versioned image URLs"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a cache stampede, and how do you prevent it in the backend?",
+   "covers": [
+    "hot key expires, many requests rebuild it at once",
+    "lock so only one rebuilds",
+    "stale-while-revalidate",
+    "TTL jitter"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "In-process cache vs Redis: trade-offs?",
+   "covers": [
+    "in-process: fastest, no network",
+    "not shared, lost on restart, inconsistent across servers",
+    "Redis: shared and consistent",
+    "combine: small local cache in front of Redis"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you cache LLM responses in an AI backend?",
+   "covers": [
+    "exact cache by hash of prompt + model + params",
+    "semantic cache for similar questions (careful)",
+    "TTL and versioned prompts",
+    "never share personal answers across users"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "os_deadlock",
+ "title": "Deadlocks",
+ "lecture": "OS-5",
+ "summary": "Four Coffman conditions, resource allocation graphs, prevention, avoidance (banker's algorithm), detection and recovery, livelock",
+ "key_points": [
+  "Deadlock: a set of processes each waiting for a resource held by another, so none can proceed.",
+  "Four necessary conditions: mutual exclusion, hold and wait, no preemption, circular wait.",
+  "Prevention: break a condition (e.g. global lock ordering breaks circular wait; request all resources at once).",
+  "Avoidance: only grant requests that keep the system in a safe state (banker's algorithm). Detection: find cycles in a wait-for graph, then recover (kill/rollback).",
+  "Livelock: tasks keep reacting to each other without progress; starvation: one task never gets resources."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a deadlock?",
+   "covers": [
+    "processes waiting for each other forever",
+    "each holds a resource the other needs",
+    "no progress",
+    "needs outside intervention"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the four conditions for deadlock?",
+   "covers": [
+    "mutual exclusion",
+    "hold and wait",
+    "no preemption",
+    "circular wait"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain deadlock with a daily-life example.",
+   "covers": [
+    "four cars at a 4-way junction, each waiting for the car on its right",
+    "nobody moves",
+    "each holds its spot and wants another",
+    "someone must back up to break it"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How can you prevent deadlocks in your code?",
+   "covers": [
+    "acquire locks in a fixed global order",
+    "hold locks briefly",
+    "use timeouts/tryLock",
+    "avoid nested locks"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Deadlock prevention vs avoidance vs detection?",
+   "covers": [
+    "prevention: design so a condition can't happen",
+    "avoidance: check each request keeps a safe state",
+    "detection: allow, find cycles, recover",
+    "trade-offs in overhead and flexibility"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the banker's algorithm (idea)?",
+   "covers": [
+    "processes declare maximum needs",
+    "grant a request only if a safe sequence still exists",
+    "otherwise wait",
+    "rarely used in general OSes (needs max needs)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Deadlock vs livelock vs starvation?",
+   "covers": [
+    "deadlock: everyone blocked",
+    "livelock: everyone active but no progress (polite people stepping aside)",
+    "starvation: one task never gets a turn",
+    "different fixes"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Transfer(A, B) locks A then B; Transfer(B, A) locks B then A. What can happen, and how do you fix it?",
+   "covers": [
+    "deadlock when both run at once",
+    "each holds one lock",
+    "always lock accounts in id order",
+    "or a single lock / tryLock with retry"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do databases deal with deadlocks?",
+   "covers": [
+    "detect cycles in the wait-for graph",
+    "abort one transaction",
+    "the app retries",
+    "keep transactions short and ordered"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you detect deadlock in a running program?",
+   "covers": [
+    "thread dumps show threads waiting on locks",
+    "look for a cycle",
+    "tools in JVM/Go detect some",
+    "logs with lock timeouts"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why do most operating systems ignore deadlocks (ostrich approach)?",
+   "covers": [
+    "prevention/avoidance cost too much",
+    "deadlocks are rare in general use",
+    "users restart the process",
+    "critical systems use stricter approaches"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Design a dining philosophers solution without deadlock.",
+   "covers": [
+    "order resources: always pick up the lower-numbered fork first",
+    "or allow at most N-1 philosophers to sit",
+    "or a waiter (arbitrator)",
+    "avoid starvation too"
+   ]
+  }
+ ]
+}

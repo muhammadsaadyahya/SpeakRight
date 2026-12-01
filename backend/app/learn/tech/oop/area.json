@@ -1,0 +1,29 @@
+{
+ "id": "oop",
+ "title": "OOP",
+ "source": "Drafted for SpeakRight (owner review pending): object-oriented programming concepts and design principles (Java/Python/Dart examples).",
+ "modules": [
+  {
+   "id": "m1",
+   "title": "1. Core OOP",
+   "topics": [
+    "oop_classes_objects",
+    "oop_encapsulation",
+    "oop_inheritance",
+    "oop_polymorphism",
+    "oop_abstraction"
+   ]
+  },
+  {
+   "id": "m2",
+   "title": "2. Design principles",
+   "topics": [
+    "oop_composition",
+    "oop_solid",
+    "oop_clean_design",
+    "oop_memory_lifecycle",
+    "oop_in_practice"
+   ]
+  }
+ ]
+}

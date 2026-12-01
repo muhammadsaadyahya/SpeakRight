@@ -1,0 +1,159 @@
+{
+ "id": "lld_splitwise",
+ "title": "Design Splitwise (expense sharing)",
+ "lecture": "LLD-10",
+ "summary": "Users, groups, expenses, split types (equal, exact, percent), balances, simplify debts",
+ "key_points": [
+  "Requirements: users and groups, add expenses paid by one person, split equally/by exact amounts/by percentage, show who owes whom, settle up.",
+  "Classes: User, Group, Expense (payer, amount, splits), Split (abstract) -> EqualSplit, ExactSplit, PercentSplit, BalanceSheet.",
+  "Strategy/factory for split types with validation (exact splits sum to the total, percentages to 100).",
+  "Balances as a map user -> user -> amount; or net balance per user.",
+  "Simplify debts: net each person's balance, then match biggest debtors with biggest creditors (greedy with heaps)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the requirements of Splitwise?",
+   "covers": [
+    "add expenses in groups",
+    "different split types",
+    "show balances",
+    "settle up"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Which classes would you design?",
+   "covers": [
+    "User, Group",
+    "Expense with payer and amount",
+    "Split types",
+    "BalanceSheet / ledger"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Describe how friends split a dinner bill in daily life and how the app models it.",
+   "covers": [
+    "one person pays the full bill",
+    "others owe their share",
+    "app records payer, amount, shares",
+    "balances show who owes whom"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What split types should be supported?",
+   "covers": [
+    "equal",
+    "exact amounts",
+    "percentages",
+    "shares/ratios"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you validate splits?",
+   "covers": [
+    "exact amounts must sum to the total",
+    "percentages must sum to 100",
+    "rounding: assign leftover paise/cents to someone",
+    "reject invalid expenses"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How would you model different split types in code?",
+   "covers": [
+    "Split base class/interface",
+    "EqualSplit, ExactSplit, PercentSplit",
+    "factory creates by type",
+    "each validates and computes shares"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you store and update balances?",
+   "covers": [
+    "map of user -> net balance (or pairwise map)",
+    "on each expense, payer gets credit, others debit",
+    "settlement reverses debt",
+    "keep expense history for audit"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How do you handle rounding when Rs 100 is split equally among 3 people?",
+   "covers": [
+    "33.33 each leaves 0.01",
+    "assign the remainder to one person (payer)",
+    "use integer paise/cents",
+    "never use floats for money"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why should money be stored as integers (paise/cents) rather than floats?",
+   "covers": [
+    "floats can't represent many decimals exactly",
+    "rounding errors accumulate",
+    "integers are exact",
+    "or decimal types"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does 'simplify debts' work?",
+   "covers": [
+    "compute each person's net balance",
+    "greedily match the largest debtor with the largest creditor",
+    "settle the minimum of the two, repeat",
+    "heaps make it efficient"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Add multi-currency expenses. What changes?",
+   "covers": [
+    "expense stores currency",
+    "convert at a recorded exchange rate",
+    "balances per currency or converted to a base",
+    "show original amounts"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Two people edit the same expense at the same time. How do you handle it?",
+   "covers": [
+    "version number on the expense (optimistic locking)",
+    "second save fails and reloads",
+    "balances recalculated from expenses",
+    "audit log"
+   ]
+  }
+ ]
+}

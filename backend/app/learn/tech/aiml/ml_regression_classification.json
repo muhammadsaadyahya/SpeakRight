@@ -1,0 +1,159 @@
+{
+ "id": "ml_regression_classification",
+ "title": "Linear and logistic regression",
+ "lecture": "ML-3",
+ "summary": "Linear regression, loss (MSE), gradient descent, logistic regression and the sigmoid, decision threshold, interpretability",
+ "key_points": [
+  "Linear regression fits y = w x + b by minimising mean squared error; assumes a roughly linear relationship.",
+  "Gradient descent: repeatedly move weights opposite to the gradient of the loss; learning rate controls step size.",
+  "Logistic regression is for classification: a linear score passed through the sigmoid gives a probability; trained with log loss (cross-entropy).",
+  "A threshold (often 0.5) turns probabilities into classes; move it to trade precision for recall.",
+  "Both are fast, interpretable baselines; scale features and watch for multicollinearity and outliers."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does linear regression do?",
+   "covers": [
+    "fits a straight line (or plane) to predict a number",
+    "minimises squared errors",
+    "weights show each feature's effect",
+    "assumes a linear relationship"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is gradient descent?",
+   "covers": [
+    "optimisation that minimises a loss",
+    "compute the gradient (slope)",
+    "step opposite to it",
+    "repeat until it converges"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain gradient descent with a daily-life example.",
+   "covers": [
+    "walking down a foggy hill to the lowest point",
+    "feel the slope under your feet",
+    "take a step downhill",
+    "step size = learning rate: too big you overshoot, too small takes forever"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why is it called logistic 'regression' if it's used for classification?",
+   "covers": [
+    "it regresses a linear score",
+    "sigmoid squashes it into a probability between 0 and 1",
+    "threshold gives the class",
+    "trained with log loss"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What happens if the learning rate is too high or too low?",
+   "covers": [
+    "too high: overshoots, may diverge",
+    "too low: very slow, may get stuck",
+    "use schedules or adaptive optimisers",
+    "plot the loss to check"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why use log loss (cross-entropy) instead of MSE for logistic regression?",
+   "covers": [
+    "MSE with sigmoid gives a non-convex, slow loss",
+    "log loss is convex for logistic regression",
+    "punishes confident wrong predictions strongly",
+    "matches probability modelling"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A medical test model: should the threshold stay at 0.5? Explain.",
+   "covers": [
+    "missing a disease (false negative) is costly",
+    "lower the threshold to raise recall",
+    "more false positives, followed by a second test",
+    "choose the threshold from the cost of errors"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why should features be scaled for gradient descent?",
+   "covers": [
+    "features on different scales make the loss surface stretched",
+    "gradient descent zigzags and converges slowly",
+    "standardise to mean 0, std 1",
+    "also matters for regularisation fairness"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "House price prediction: what features and pitfalls would you consider?",
+   "covers": [
+    "size, location, rooms, age",
+    "outliers (mansions) distort MSE",
+    "non-linear effects: transform or use trees",
+    "log-transform skewed prices"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is multicollinearity, and why is it a problem?",
+   "covers": [
+    "features strongly correlated with each other",
+    "weights become unstable and hard to interpret",
+    "predictions may still be fine",
+    "fix: remove features, regularise (ridge), PCA"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Batch vs stochastic vs mini-batch gradient descent?",
+   "covers": [
+    "batch: whole dataset per step, stable but slow",
+    "stochastic: one example, noisy but fast",
+    "mini-batch: small batches, the standard",
+    "noise can help escape bad regions"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How would you use logistic regression for more than two classes?",
+   "covers": [
+    "one-vs-rest: one classifier per class",
+    "or softmax (multinomial) regression",
+    "softmax gives probabilities summing to 1",
+    "cross-entropy loss"
+   ]
+  }
+ ]
+}

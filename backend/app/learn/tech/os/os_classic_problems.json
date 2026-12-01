@@ -1,0 +1,159 @@
+{
+ "id": "os_classic_problems",
+ "title": "Classic concurrency problems and IPC",
+ "lecture": "OS-6",
+ "summary": "Producer-consumer, readers-writers, dining philosophers, sleeping barber; pipes, message queues, shared memory, sockets, signals",
+ "key_points": [
+  "Producer-consumer (bounded buffer): producers wait when full, consumers wait when empty; solved with a mutex + two semaphores/condition variables or a blocking queue.",
+  "Readers-writers: many readers or one writer; choose reader or writer preference (starvation risk).",
+  "Dining philosophers: deadlock and starvation with shared resources; fixed by ordering or limiting diners.",
+  "IPC (inter-process communication): pipes, message queues, shared memory (fastest, needs sync), sockets (also across machines), signals.",
+  "These patterns appear in real systems: job queues, caches with read-write locks, connection pools."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the producer-consumer problem?",
+   "covers": [
+    "producers add items to a shared buffer",
+    "consumers remove them",
+    "buffer has limited size",
+    "must avoid overflow, underflow and races"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is IPC, and why is it needed?",
+   "covers": [
+    "inter-process communication",
+    "processes have separate memory",
+    "need to exchange data or signals",
+    "pipes, sockets, shared memory, message queues"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain producer-consumer with a daily-life example.",
+   "covers": [
+    "a bakery: bakers put bread on a shelf, customers take it",
+    "shelf has limited space",
+    "bakers wait if full, customers wait if empty",
+    "the shelf must be shared safely"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Name common IPC mechanisms.",
+   "covers": [
+    "pipes",
+    "message queues",
+    "shared memory",
+    "sockets and signals"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you solve producer-consumer with semaphores?",
+   "covers": [
+    "mutex for buffer access",
+    "'empty' semaphore counts free slots",
+    "'full' semaphore counts items",
+    "producer waits on empty, consumer on full"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the readers-writers problem?",
+   "covers": [
+    "many readers can read together",
+    "writers need exclusive access",
+    "reader preference can starve writers",
+    "read-write locks"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Shared memory vs message passing?",
+   "covers": [
+    "shared memory: fastest, needs synchronisation",
+    "message passing: simpler, safer, copying cost",
+    "sockets work across machines",
+    "choose by speed vs safety"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Where do you see producer-consumer in web backends?",
+   "covers": [
+    "request handlers producing jobs for background workers",
+    "Celery/RQ queues",
+    "logging pipelines",
+    "Kafka producers and consumers"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a pipe?",
+   "covers": [
+    "one-way byte stream between processes",
+    "e.g. 'ls | grep txt' in a shell",
+    "anonymous or named (FIFO)",
+    "kernel buffers the data"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are signals in Unix?",
+   "covers": [
+    "asynchronous notifications to a process",
+    "SIGINT (Ctrl+C), SIGTERM, SIGKILL",
+    "handlers can catch most (not SIGKILL)",
+    "graceful shutdown on SIGTERM"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you implement a bounded job queue in Python for an API that calls a rate-limited provider?",
+   "covers": [
+    "queue.Queue/asyncio.Queue with maxsize",
+    "worker tasks consume",
+    "semaphore limits concurrent calls",
+    "back-pressure when the queue is full"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the sleeping barber problem, and what does it model?",
+   "covers": [
+    "barber sleeps when no customers",
+    "limited waiting chairs",
+    "customers leave if full",
+    "models servers with limited queues"
+   ]
+  }
+ ]
+}

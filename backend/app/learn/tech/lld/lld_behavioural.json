@@ -1,0 +1,159 @@
+{
+ "id": "lld_behavioural",
+ "title": "Behavioural patterns",
+ "lecture": "LLD-5",
+ "summary": "Strategy, observer, state, command, chain of responsibility, template method",
+ "key_points": [
+  "Behavioural patterns organise how objects communicate and share responsibilities.",
+  "Strategy: swap algorithms behind an interface (pricing, fare calculation, sorting).",
+  "Observer: subscribers get notified when a subject changes (events, UI updates, pub/sub).",
+  "State: an object changes behaviour with its internal state (order lifecycle, vending machine, elevator).",
+  "Command: an action as an object (undo/redo, queues). Chain of responsibility: pass a request along handlers (middleware). Template method: fixed skeleton with overridable steps."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the strategy pattern?",
+   "covers": [
+    "family of interchangeable algorithms",
+    "each behind a common interface",
+    "chosen at runtime",
+    "removes if/else on algorithm type"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the observer pattern?",
+   "covers": [
+    "subject keeps a list of observers",
+    "notifies them on change",
+    "loose coupling",
+    "events, listeners, streams"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain the observer pattern with a daily-life example.",
+   "covers": [
+    "subscribing to a YouTube channel",
+    "you get notified when a new video is posted",
+    "the channel doesn't know details of each subscriber",
+    "unsubscribe any time"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the state pattern?",
+   "covers": [
+    "behaviour depends on the current state",
+    "each state is a class",
+    "transitions change the state object",
+    "replaces big state switches"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A ride app charges differently for normal, surge and night hours. Which pattern?",
+   "covers": [
+    "strategy: FareStrategy interface",
+    "NormalFare, SurgeFare, NightFare",
+    "selected at runtime",
+    "new pricing without changing the ride code"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the command pattern, and how does it enable undo?",
+   "covers": [
+    "requests as objects with execute()",
+    "store executed commands in a stack",
+    "undo() reverses the last command",
+    "also queues and macros"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is chain of responsibility?",
+   "covers": [
+    "request passed along a chain of handlers",
+    "each handles or passes on",
+    "e.g. middleware, support escalation levels",
+    "decouples sender from handlers"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Design a vending machine's behaviour with the state pattern.",
+   "covers": [
+    "states: Idle, HasMoney, Dispensing, OutOfStock",
+    "each handles insertCoin, select, dispense",
+    "invalid actions handled per state",
+    "transitions explicit"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the template method pattern?",
+   "covers": [
+    "base class defines the steps of an algorithm",
+    "subclasses override some steps",
+    "skeleton stays fixed",
+    "e.g. data import: read, parse, validate, save"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Strategy vs state: what's the difference?",
+   "covers": [
+    "strategy: client chooses the algorithm",
+    "state: object changes its own state during transitions",
+    "states know about each other",
+    "similar structure, different intent"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What problems can the observer pattern cause?",
+   "covers": [
+    "memory leaks if observers aren't removed",
+    "unexpected update order",
+    "cascading updates",
+    "debugging indirect flows"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where do you see these patterns in Flutter/Riverpod?",
+   "covers": [
+    "observer: ref.watch / listeners / streams",
+    "strategy: TtsProvider implementations",
+    "command: undo stacks in editors",
+    "state: controllers with phase enums"
+   ]
+  }
+ ]
+}

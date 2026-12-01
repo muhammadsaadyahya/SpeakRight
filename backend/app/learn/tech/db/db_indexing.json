@@ -1,0 +1,159 @@
+{
+ "id": "db_indexing",
+ "title": "Indexes and query plans",
+ "lecture": "DB-6",
+ "summary": "B-tree indexes, composite indexes, covering indexes, selectivity, EXPLAIN, when indexes aren't used",
+ "key_points": [
+  "An index is a sorted structure (usually a B-tree) that lets the database find rows without scanning the table.",
+  "Composite indexes follow the leftmost-prefix rule; put equality columns first, then range/sort columns.",
+  "Covering index: all needed columns in the index, no table lookup. Selectivity: indexes help most when a filter matches few rows.",
+  "Indexes speed reads but slow writes and use space.",
+  "EXPLAIN / EXPLAIN ANALYZE shows the plan: seq scan vs index scan, join types, estimated vs actual rows."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is an index?",
+   "covers": [
+    "separate sorted structure pointing to rows",
+    "avoids full table scans",
+    "faster WHERE, JOIN, ORDER BY",
+    "costs writes and storage"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why not index every column?",
+   "covers": [
+    "each index slows inserts/updates",
+    "uses storage",
+    "many unused",
+    "index for real query patterns"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain an index with a daily-life example.",
+   "covers": [
+    "a book's index listing pages for each topic",
+    "jump to the page instead of reading all",
+    "must be updated when content changes",
+    "phone contacts sorted by name"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does EXPLAIN do?",
+   "covers": [
+    "shows how the database will execute a query",
+    "scan types, join order",
+    "estimated cost and rows",
+    "EXPLAIN ANALYZE runs it for actual times"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain the leftmost-prefix rule for composite indexes.",
+   "covers": [
+    "index (a, b, c) helps queries on a, a+b, a+b+c",
+    "not on b alone",
+    "order columns by how queries filter",
+    "equality first, range last"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a covering index?",
+   "covers": [
+    "contains all columns a query needs",
+    "index-only scan",
+    "no table lookup",
+    "bigger index"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A query 'WHERE status = 'active' AND created_at > X ORDER BY created_at' is slow. What index?",
+   "covers": [
+    "composite (status, created_at)",
+    "equality column first",
+    "range and sort on created_at",
+    "check with EXPLAIN"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "When might the database ignore an index?",
+   "covers": [
+    "low selectivity (matches most rows)",
+    "functions on the column (LOWER(email))",
+    "leading wildcard LIKE '%x'",
+    "outdated statistics"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Clustered vs non-clustered index?",
+   "covers": [
+    "clustered: table rows stored in index order (one per table)",
+    "non-clustered: separate structure pointing to rows",
+    "InnoDB clusters on the primary key",
+    "range scans on the clustered key are fast"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are partial and expression indexes?",
+   "covers": [
+    "partial: index only rows matching a condition (WHERE deleted_at IS NULL)",
+    "expression: index on LOWER(email)",
+    "smaller and targeted",
+    "PostgreSQL supports both"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What index types exist beyond B-tree?",
+   "covers": [
+    "hash (equality only)",
+    "GIN (full-text, arrays, JSONB)",
+    "GiST / spatial (geo)",
+    "BRIN for huge naturally ordered tables"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "After adding an index, writes slowed down a lot. How do you decide whether to keep it?",
+   "covers": [
+    "measure read gains vs write cost",
+    "check index usage statistics",
+    "remove unused/duplicate indexes",
+    "consider partial/covering alternatives"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "fe_state_management",
+ "title": "State management and data fetching",
+ "lecture": "FE-7",
+ "summary": "Local vs global state, Context, Redux/Zustand, server state (React Query), caching, optimistic updates",
+ "key_points": [
+  "Keep state as local as possible; lift it up only when shared.",
+  "Context passes data deeply without prop drilling (theme, auth) but re-renders all consumers on change.",
+  "Global stores (Redux Toolkit, Zustand) for complex client state shared across many screens.",
+  "Server state (data from APIs) is different: use React Query/SWR for caching, background refetching, deduplication, retries.",
+  "Optimistic updates show the change immediately and roll back if the server fails."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What kinds of state exist in a frontend app?",
+   "covers": [
+    "local UI state (open/closed, input text)",
+    "global client state (theme, cart)",
+    "server state (data from APIs)",
+    "URL state (filters, page)"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is React Context for?",
+   "covers": [
+    "share data without passing props through every level",
+    "theme, current user, language",
+    "provider + consumers",
+    "not a full state manager"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain global state with a daily-life example.",
+   "covers": [
+    "a notice board in an office",
+    "everyone reads the same information",
+    "one place to update",
+    "without it, messages passed person to person (prop drilling)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "When would you use Redux or Zustand?",
+   "covers": [
+    "many components share complex state",
+    "predictable updates and dev tools",
+    "large teams and apps",
+    "not needed for small apps"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why treat server state differently from client state?",
+   "covers": [
+    "it lives on the server and can change without you",
+    "needs caching, refetching, invalidation",
+    "loading and error states",
+    "libraries like React Query handle it"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What problem does Context have at scale?",
+   "covers": [
+    "every consumer re-renders when the value changes",
+    "big contexts cause many re-renders",
+    "split contexts, memoise values",
+    "or use a store with selectors"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A shopping cart must persist across pages and reloads. How do you manage it?",
+   "covers": [
+    "global store for the cart",
+    "persist to localStorage (or server for logged-in users)",
+    "sync on login",
+    "derived values (totals) computed"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are optimistic updates?",
+   "covers": [
+    "update the UI before the server confirms",
+    "feels instant",
+    "roll back on failure",
+    "good for likes, toggles"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Two components fetch the same user profile at the same time. How do you avoid duplicate requests?",
+   "covers": [
+    "shared cache with request deduplication (React Query/SWR)",
+    "fetch in a common parent",
+    "cache with a stale time",
+    "invalidate on update"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does Redux's unidirectional data flow work?",
+   "covers": [
+    "UI dispatches actions",
+    "reducers compute new state (pure functions)",
+    "store notifies subscribers",
+    "predictable, time-travel debugging"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "When should state live in the URL?",
+   "covers": [
+    "filters, search, pagination, selected tab",
+    "shareable and bookmarkable links",
+    "back button works",
+    "read it on load"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How do you keep a list fresh when other users change data (e.g. a team task board)?",
+   "covers": [
+    "refetch on focus/interval",
+    "WebSockets/SSE for live updates",
+    "invalidate cache on events",
+    "handle conflicts"
+   ]
+  }
+ ]
+}

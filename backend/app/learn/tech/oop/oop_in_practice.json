@@ -1,0 +1,159 @@
+{
+ "id": "oop_in_practice",
+ "title": "OOP in interviews and real projects",
+ "lecture": "OOP-10",
+ "summary": "Modelling a domain, identifying classes, relationships, explaining design choices, common OOP interview questions",
+ "key_points": [
+  "Start from requirements: nouns become candidate classes, verbs become methods.",
+  "Identify relationships: inheritance (is-a), composition/aggregation (has-a), association (uses).",
+  "Keep classes small with clear responsibilities; hide state; depend on interfaces.",
+  "Explain choices with trade-offs; mention patterns only when they solve a real problem.",
+  "Common questions: four pillars with examples, interface vs abstract class, overloading vs overriding, composition vs inheritance, SOLID."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you identify classes from a problem statement?",
+   "covers": [
+    "nouns are candidate classes",
+    "verbs are candidate methods",
+    "remove duplicates and attributes",
+    "check responsibilities"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are association, aggregation and composition?",
+   "covers": [
+    "association: objects use each other",
+    "aggregation: has-a, parts can exist independently (team-players)",
+    "composition: has-a, parts die with the whole (house-rooms)",
+    "strength of ownership differs"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Model a library from daily life: what classes would you create?",
+   "covers": [
+    "Book, Member, Loan, Library",
+    "Member borrows Book creating a Loan",
+    "Library manages books and members",
+    "fines when returns are late"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain the four pillars of OOP with one example each.",
+   "covers": [
+    "encapsulation: private balance with deposit()",
+    "abstraction: Payment interface",
+    "inheritance: SavingsAccount extends Account",
+    "polymorphism: shape.area()"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Design classes for a food ordering app's cart and checkout.",
+   "covers": [
+    "Cart has CartItems (product, quantity)",
+    "Order created from the Cart",
+    "PaymentMethod interface",
+    "prices and totals computed in the domain"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you explain a design choice in an interview?",
+   "covers": [
+    "state the requirement",
+    "options considered",
+    "chosen option and trade-off",
+    "when you'd change it"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you model users who can be both a driver and a rider in a ride app?",
+   "covers": [
+    "one User with roles/profiles (composition)",
+    "DriverProfile and RiderProfile objects",
+    "avoid Driver extends User + Rider extends User conflict",
+    "permissions by role"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are common mistakes in OOP designs?",
+   "covers": [
+    "deep inheritance",
+    "god classes",
+    "public mutable fields",
+    "anaemic models with all logic in services"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is an anaemic domain model?",
+   "covers": [
+    "classes with only data, no behaviour",
+    "logic scattered in services",
+    "loses encapsulation",
+    "move behaviour to where the data is"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your OOP design must support a feature nobody has defined yet. How do you prepare without over-engineering?",
+   "covers": [
+    "keep code simple and well-tested",
+    "small interfaces at points of likely change",
+    "YAGNI for speculative features",
+    "refactor when the need is real"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does OOP compare with functional programming for business logic?",
+   "covers": [
+    "OOP: state + behaviour together",
+    "FP: pure functions, immutable data",
+    "FP easier to test and reason about concurrency",
+    "most code mixes both"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Explain a class design from your own project and what you'd change now.",
+   "covers": [
+    "describe the main classes and responsibilities",
+    "a decision that worked",
+    "a weakness discovered later",
+    "how you'd refactor it"
+   ]
+  }
+ ]
+}

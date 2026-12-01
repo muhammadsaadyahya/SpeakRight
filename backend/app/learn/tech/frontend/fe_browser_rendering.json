@@ -1,0 +1,159 @@
+{
+ "id": "fe_browser_rendering",
+ "title": "How browsers render a page",
+ "lecture": "FE-1",
+ "summary": "HTML parsing, DOM and CSSOM, render tree, layout, paint, composite, critical rendering path, reflow vs repaint",
+ "key_points": [
+  "The browser downloads HTML, parses it into the DOM, parses CSS into the CSSOM, combines them into the render tree.",
+  "Then layout (sizes and positions), paint (pixels), and composite (layers on the GPU).",
+  "CSS blocks rendering; synchronous scripts block parsing (use defer/async).",
+  "Changing layout properties (width, top) triggers reflow + repaint (expensive); transform/opacity can be composited only (cheap).",
+  "Critical rendering path optimisation: inline critical CSS, defer JS, minimise blocking resources."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What happens after the browser receives HTML?",
+   "covers": [
+    "parse HTML into the DOM",
+    "parse CSS into the CSSOM",
+    "build the render tree",
+    "layout, paint, composite"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the DOM?",
+   "covers": [
+    "tree of objects representing the page",
+    "JavaScript can read and change it",
+    "built from HTML",
+    "changes trigger re-rendering"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain the rendering steps with a daily-life example.",
+   "covers": [
+    "building a house: blueprint (DOM), interior design rules (CSSOM)",
+    "measure where each room and furniture goes (layout)",
+    "paint the walls (paint)",
+    "assemble finished parts (composite)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why should script tags use defer or async?",
+   "covers": [
+    "normal scripts block HTML parsing",
+    "defer: download in parallel, run after parsing in order",
+    "async: run as soon as downloaded, any order",
+    "faster first render"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Reflow vs repaint: what's the difference?",
+   "covers": [
+    "reflow (layout): recalculating sizes/positions",
+    "repaint: redrawing pixels without layout change",
+    "reflow is more expensive and can cascade",
+    "batch DOM reads/writes"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why are transform and opacity animations smoother than animating top/left?",
+   "covers": [
+    "they can be handled by the compositor on the GPU",
+    "no layout or paint each frame",
+    "60 fps easier",
+    "top/left trigger layout"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the critical rendering path?",
+   "covers": [
+    "steps needed to show the first pixels",
+    "HTML, CSS and blocking JS",
+    "minimise and prioritise critical resources",
+    "faster first contentful paint"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A page shows blank for 3 seconds before content appears. What could be blocking?",
+   "covers": [
+    "large render-blocking CSS",
+    "synchronous JS in the head",
+    "slow server response",
+    "heavy fonts; check with DevTools performance"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is layout thrashing?",
+   "covers": [
+    "reading layout (offsetHeight) then writing styles repeatedly in a loop",
+    "forces many synchronous reflows",
+    "very slow",
+    "batch reads, then writes (or requestAnimationFrame)"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What does the browser do differently for elements on their own compositor layer?",
+   "covers": [
+    "painted separately",
+    "moved/faded on the GPU without repainting others",
+    "will-change hints",
+    "too many layers waste memory"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does the browser decide what to download first?",
+   "covers": [
+    "resource priorities (CSS, fonts high; images lower)",
+    "preload/prefetch hints",
+    "fetchpriority attribute",
+    "HTTP/2 multiplexing"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you investigate a janky scroll on a long list?",
+   "covers": [
+    "DevTools performance recording",
+    "look for long tasks, layout and paint",
+    "virtualise the list",
+    "avoid expensive scroll handlers (passive listeners, throttling)"
+   ]
+  }
+ ]
+}

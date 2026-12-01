@@ -11,7 +11,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-Role = Literal["frontend", "backend", "aiml", "hr", "product", "system_design", "lld", "analytical"]
+Role = Literal["frontend", "backend", "aiml", "ai_engineer", "hr", "product", "system_design", "lld", "analytical"]
 Level = Literal["intern", "junior", "mid", "senior"]
 QuestionType = Literal["technical", "behavioural"]
 Assessment = Literal["strong", "ok", "vague", "wrong", "stuck", "off_topic", "unclear", "question"]
@@ -23,6 +23,8 @@ ROLE_LABEL: dict[str, str] = {
     "frontend": "Frontend Developer",
     "backend": "Backend Developer",
     "aiml": "AI/ML Engineer",
+    # owner 2026-12-01: separate from AI/ML (LLM applications, not model training)
+    "ai_engineer": "AI Engineer (building LLM applications: prompting, RAG, agents, evals)",
     "hr": "general (HR / behavioural)",
     "product": "Product Manager",
     # week 4 (owner request): design interviews, spoken; the interviewer probes step by step

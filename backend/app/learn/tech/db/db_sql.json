@@ -1,0 +1,159 @@
+{
+ "id": "db_sql",
+ "title": "SQL essentials: joins, grouping, subqueries",
+ "lecture": "DB-2",
+ "summary": "SELECT, WHERE, JOIN types, GROUP BY/HAVING, aggregates, subqueries, window functions, order of execution",
+ "key_points": [
+  "Joins: INNER (matching rows), LEFT (all left + matches), RIGHT, FULL OUTER, CROSS, self join.",
+  "GROUP BY with aggregates (COUNT, SUM, AVG, MAX); WHERE filters rows before grouping, HAVING filters groups after.",
+  "Logical order: FROM/JOIN -> WHERE -> GROUP BY -> HAVING -> SELECT -> ORDER BY -> LIMIT.",
+  "Subqueries and CTEs (WITH) break complex queries into steps; correlated subqueries run per row.",
+  "Window functions (ROW_NUMBER, RANK, SUM OVER) compute across related rows without collapsing them: top-N per group, running totals."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain INNER JOIN vs LEFT JOIN.",
+   "covers": [
+    "inner: only rows with matches in both tables",
+    "left: all rows from the left table, NULLs when no match",
+    "left join to find missing relations",
+    "most common joins"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "WHERE vs HAVING?",
+   "covers": [
+    "WHERE filters rows before grouping",
+    "HAVING filters groups after aggregation",
+    "WHERE can't use aggregates",
+    "HAVING COUNT(*) > 5"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain a JOIN with a daily-life example.",
+   "covers": [
+    "a class attendance list and a fee payment list",
+    "matching by roll number shows who attended and paid (inner join)",
+    "all students with payment info if any (left join)",
+    "unmatched rows show who didn't pay"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What do aggregate functions do?",
+   "covers": [
+    "compute one value from many rows",
+    "COUNT, SUM, AVG, MIN, MAX",
+    "often with GROUP BY",
+    "NULLs ignored (except COUNT(*))"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the logical order of execution of a SQL query?",
+   "covers": [
+    "FROM and JOIN",
+    "WHERE",
+    "GROUP BY, HAVING",
+    "SELECT, ORDER BY, LIMIT"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Find customers who have never placed an order. Which query?",
+   "covers": [
+    "LEFT JOIN orders and WHERE order id IS NULL",
+    "or NOT EXISTS subquery",
+    "NOT IN is risky with NULLs",
+    "index on orders.customer_id"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Find the second highest salary.",
+   "covers": [
+    "ORDER BY salary DESC LIMIT 1 OFFSET 1 (with DISTINCT)",
+    "or MAX where salary < MAX",
+    "or DENSE_RANK window function",
+    "handle ties and missing values"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a CTE, and why use it?",
+   "covers": [
+    "named temporary result with WITH",
+    "makes complex queries readable",
+    "can be recursive (hierarchies)",
+    "similar to a subquery"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are window functions? Give an example.",
+   "covers": [
+    "compute over a window of rows without grouping them away",
+    "ROW_NUMBER, RANK, LAG, SUM OVER",
+    "top 3 products per category",
+    "running totals"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Correlated subquery vs join: performance considerations?",
+   "covers": [
+    "correlated subquery runs per outer row (can be slow)",
+    "optimisers often rewrite to joins",
+    "EXISTS is efficient for existence checks",
+    "check EXPLAIN"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do NULLs behave in SQL comparisons?",
+   "covers": [
+    "NULL = NULL is unknown, not true",
+    "use IS NULL",
+    "NOT IN with NULL returns no rows",
+    "COALESCE for defaults"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Daily active users for the last 30 days from an events table: write the approach.",
+   "covers": [
+    "filter events by date range",
+    "GROUP BY date",
+    "COUNT(DISTINCT user_id)",
+    "index on (event_date, user_id)"
+   ]
+  }
+ ]
+}

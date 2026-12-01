@@ -1,0 +1,159 @@
+{
+ "id": "be_auth",
+ "title": "Authentication and authorization",
+ "lecture": "BE-4",
+ "summary": "Password hashing, sessions vs JWT, access and refresh tokens, OAuth/Google login, roles and permissions",
+ "key_points": [
+  "Authentication proves who the user is; authorization decides what they can do.",
+  "Hash passwords with bcrypt/Argon2 (salted, slow); never store or log plain passwords.",
+  "Sessions: server-side state + cookie, easy to revoke. JWT: signed stateless token; use short-lived access tokens + refresh tokens.",
+  "OAuth 2.0 / OpenID Connect for 'Login with Google'; don't build your own crypto.",
+  "Authorization: role-based (RBAC) or attribute-based checks on every request, on the server; check ownership of resources (no IDOR)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Authentication vs authorization?",
+   "covers": [
+    "authentication: who you are",
+    "authorization: what you're allowed to do",
+    "authentication first",
+    "401 vs 403"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How should passwords be stored?",
+   "covers": [
+    "hashed with bcrypt/Argon2",
+    "unique salt per password",
+    "slow on purpose",
+    "never plain text or reversible encryption"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain access tokens with a daily-life example.",
+   "covers": [
+    "a hotel key card",
+    "front desk checks your ID once (login)",
+    "card opens your room until checkout (expiry)",
+    "lost card can be deactivated"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a JWT?",
+   "covers": [
+    "JSON Web Token: header, payload, signature",
+    "server verifies the signature, no session lookup",
+    "payload is readable, not secret",
+    "has an expiry"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Sessions vs JWT: trade-offs?",
+   "covers": [
+    "sessions: easy revoke, needs shared store",
+    "JWT: stateless, scales easily",
+    "JWT hard to revoke before expiry",
+    "short-lived access + refresh tokens"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are refresh tokens, and why use them?",
+   "covers": [
+    "long-lived token to get new short access tokens",
+    "access token leaks are short-lived",
+    "refresh tokens stored securely and revocable",
+    "rotate on use"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Implement 'Login with Google' in your app at a high level.",
+   "covers": [
+    "redirect to Google (OAuth 2.0 / OIDC)",
+    "user consents, app gets an authorization code",
+    "backend exchanges it for tokens, verifies ID token",
+    "create/find the user, issue your own session/token"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is IDOR (insecure direct object reference)?",
+   "covers": [
+    "user changes an id in the URL to access others' data",
+    "/orders/124 instead of /orders/123",
+    "check ownership on every request",
+    "never trust ids from the client alone"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is RBAC?",
+   "covers": [
+    "role-based access control",
+    "permissions attached to roles (admin, editor, viewer)",
+    "users get roles",
+    "simple to manage; ABAC for finer rules"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Where should a web app store tokens: localStorage or cookies?",
+   "covers": [
+    "localStorage readable by JavaScript: XSS can steal it",
+    "HttpOnly Secure SameSite cookies are safer from XSS",
+    "cookies need CSRF protection",
+    "mobile: secure storage (Keychain/Keystore)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you implement 'log out from all devices'?",
+   "covers": [
+    "track sessions/refresh tokens per device",
+    "revoke them all",
+    "short access token expiry limits the window",
+    "or bump a token version on the user"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you protect a login endpoint from brute force?",
+   "covers": [
+    "rate limit per IP and per account",
+    "slow hashing",
+    "account lockout or CAPTCHA after failures",
+    "MFA"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "oop_polymorphism",
+ "title": "Polymorphism",
+ "lecture": "OOP-4",
+ "summary": "Compile-time vs runtime polymorphism, overloading vs overriding, dynamic dispatch, duck typing, generics",
+ "key_points": [
+  "Polymorphism: one interface, many forms; code works with a general type while each object behaves in its own way.",
+  "Compile-time (static): method overloading, generics. Runtime (dynamic): overriding with dynamic dispatch.",
+  "Lets you add new types without changing the code that uses them (open/closed).",
+  "Dynamic languages use duck typing: if it has the method, it works.",
+  "Replaces long if/else or switch on type with method calls."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is polymorphism?",
+   "covers": [
+    "one interface, many implementations",
+    "code uses a general type",
+    "each object responds in its own way",
+    "e.g. shape.area() for circles and squares"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain polymorphism with a daily-life example.",
+   "covers": [
+    "a 'play' button works for music, video and podcasts",
+    "you press the same button",
+    "each media type plays in its own way",
+    "you don't need to know the type"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Compile-time vs runtime polymorphism?",
+   "covers": [
+    "compile-time: overloading, generics, decided by the compiler",
+    "runtime: overriding, decided by the actual object type",
+    "runtime uses dynamic dispatch",
+    "both reduce duplicated code"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Overloading vs overriding?",
+   "covers": [
+    "overloading: same name, different parameters, same class",
+    "overriding: subclass redefines a parent method",
+    "overloading: compile time",
+    "overriding: runtime"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A payment module has a big switch on paymentType (card, wallet, bank). How would polymorphism improve it?",
+   "covers": [
+    "PaymentMethod interface with pay()",
+    "Card, Wallet, Bank classes implement it",
+    "caller just calls pay()",
+    "new methods added without editing the switch"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is dynamic dispatch?",
+   "covers": [
+    "method to run is chosen at runtime by the object's type",
+    "via virtual method tables in many languages",
+    "enables overriding",
+    "small runtime cost"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is duck typing?",
+   "covers": [
+    "type checked by behaviour, not declared type",
+    "if it walks like a duck...",
+    "Python, JavaScript",
+    "flexible, errors found at runtime"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do generics relate to polymorphism?",
+   "covers": [
+    "write code once for many types",
+    "List<T>, Repository<T>",
+    "type-safe at compile time",
+    "parametric polymorphism"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Flutter: how is polymorphism used in the widget system?",
+   "covers": [
+    "every widget is a Widget",
+    "build() returns any widget subtype",
+    "framework treats them uniformly",
+    "new widgets plug in without changing Flutter"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does polymorphism support the open/closed principle?",
+   "covers": [
+    "add new subclasses for new behaviour",
+    "existing code doesn't change",
+    "depends on abstractions",
+    "reduces regression risk"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the downsides of overusing polymorphism?",
+   "covers": [
+    "too many tiny classes",
+    "harder to follow the flow",
+    "indirection costs",
+    "use simple conditionals when variation is small and stable"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is covariance/contravariance (briefly)?",
+   "covers": [
+    "rules for when a generic of a subtype can be used as a generic of a supertype",
+    "return types can be more specific (covariant)",
+    "parameter types can be more general (contravariant)",
+    "matters for type-safe collections"
+   ]
+  }
+ ]
+}

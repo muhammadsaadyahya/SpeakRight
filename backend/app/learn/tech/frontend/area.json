@@ -1,0 +1,42 @@
+{
+ "id": "frontend",
+ "title": "Frontend",
+ "source": "Drafted for SpeakRight (owner review pending): web fundamentals, JavaScript, React, performance and security, plus Flutter.",
+ "modules": [
+  {
+   "id": "m1",
+   "title": "1. Web fundamentals",
+   "topics": [
+    "fe_browser_rendering",
+    "fe_html_css"
+   ]
+  },
+  {
+   "id": "m2",
+   "title": "2. JavaScript",
+   "topics": [
+    "fe_js_core",
+    "fe_async_js"
+   ]
+  },
+  {
+   "id": "m3",
+   "title": "3. React",
+   "topics": [
+    "fe_react_basics",
+    "fe_react_hooks",
+    "fe_state_management"
+   ]
+  },
+  {
+   "id": "m4",
+   "title": "4. Performance, security and rendering",
+   "topics": [
+    "fe_performance",
+    "fe_security",
+    "fe_rendering_strategies",
+    "fe_flutter"
+   ]
+  }
+ ]
+}

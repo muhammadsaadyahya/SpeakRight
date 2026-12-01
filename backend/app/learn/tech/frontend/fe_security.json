@@ -1,0 +1,159 @@
+{
+ "id": "fe_security",
+ "title": "Frontend security",
+ "lecture": "FE-9",
+ "summary": "XSS, CSRF, CORS, token storage, Content Security Policy, third-party scripts, never trusting the client",
+ "key_points": [
+  "XSS: attacker's script runs in your page (stealing tokens/data). Frameworks escape output by default; danger is innerHTML/dangerouslySetInnerHTML with user content.",
+  "CSRF: another site triggers requests with the user's cookies; defend with SameSite cookies and CSRF tokens.",
+  "CORS is enforced by browsers based on the server's headers; it doesn't protect the server from non-browser clients.",
+  "Token storage: HttpOnly cookies are safer from XSS than localStorage; never put secrets/API keys in frontend code.",
+  "CSP restricts where scripts can load from; audit third-party scripts; all validation must be repeated on the server."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is XSS?",
+   "covers": [
+    "cross-site scripting",
+    "attacker's JavaScript runs in your users' browsers",
+    "steals data/tokens, acts as the user",
+    "from unescaped user content"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why can't you hide an API key in frontend code?",
+   "covers": [
+    "all frontend code is downloaded by users",
+    "anyone can read it in DevTools",
+    "keys must stay on the backend",
+    "use a backend proxy"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain XSS with a daily-life example.",
+   "covers": [
+    "someone writes instructions on a community notice board",
+    "a helper reads the board and follows every instruction",
+    "an attacker writes 'give me the keys'",
+    "escape content so it's shown, not executed"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is CORS, from the frontend's point of view?",
+   "covers": [
+    "browser blocks cross-origin responses unless the server allows them",
+    "server decides allowed origins",
+    "preflight OPTIONS request for some requests",
+    "fix on the server, not by disabling in the browser"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do React and other frameworks help prevent XSS, and where can you still introduce it?",
+   "covers": [
+    "they escape values in templates by default",
+    "dangerouslySetInnerHTML / innerHTML bypass it",
+    "javascript: URLs in links",
+    "sanitise HTML (DOMPurify)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Where should you store auth tokens in a web app?",
+   "covers": [
+    "HttpOnly, Secure, SameSite cookies resist XSS theft",
+    "localStorage is readable by any script",
+    "cookies need CSRF protection",
+    "short-lived tokens"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a Content Security Policy?",
+   "covers": [
+    "header listing allowed sources of scripts/styles",
+    "blocks injected inline scripts",
+    "limits damage of XSS",
+    "report-only mode to test"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your page shows user comments with formatting (bold, links). How do you render them safely?",
+   "covers": [
+    "use a safe markup format (Markdown) and sanitise output",
+    "allowlist tags and attributes",
+    "strip scripts and event handlers",
+    "CSP as a backup"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why is client-side validation not security?",
+   "covers": [
+    "users can bypass it with DevTools or curl",
+    "server must validate everything",
+    "client validation is for UX",
+    "never trust the client"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What risks do third-party scripts (analytics, chat widgets) bring?",
+   "covers": [
+    "they run with full access to your page",
+    "a compromised vendor compromises you",
+    "Subresource Integrity, CSP",
+    "load only what you need"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is clickjacking, and how do you prevent it?",
+   "covers": [
+    "your page loaded invisibly in an iframe to trick clicks",
+    "X-Frame-Options / CSP frame-ancestors",
+    "deny framing",
+    "especially for sensitive actions"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A mobile app (Flutter) stores API keys. Where should they live?",
+   "covers": [
+    "never hard-coded in the app",
+    "platform secure storage (Keychain/Keystore)",
+    "send over HTTPS only",
+    "prefer backend-held keys for shared secrets"
+   ]
+  }
+ ]
+}

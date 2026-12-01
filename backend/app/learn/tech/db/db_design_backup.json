@@ -1,0 +1,159 @@
+{
+ "id": "db_design_backup",
+ "title": "Schema design, backups and recovery",
+ "lecture": "DB-11",
+ "summary": "Designing a schema from requirements, migrations, backups (full, incremental, PITR), RPO/RTO, testing restores",
+ "key_points": [
+  "Schema design: entities and relationships from requirements, keys and constraints, indexes for main queries, audit columns (created_at, updated_at).",
+  "Change schemas with versioned, backwards-compatible migrations.",
+  "Backups: full snapshots + incremental/WAL archiving enable point-in-time recovery (PITR).",
+  "RPO = how much data you can lose; RTO = how long you can be down. Replication is not a backup (it copies deletions too).",
+  "Test restores regularly; a backup you've never restored is a hope, not a backup."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What steps do you follow to design a database schema?",
+   "covers": [
+    "list entities and attributes from requirements",
+    "define relationships and keys",
+    "normalise, add constraints",
+    "add indexes for main queries"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why are backups needed if you have replication?",
+   "covers": [
+    "replication copies mistakes and deletions instantly",
+    "corruption spreads",
+    "backups allow going back in time",
+    "both are needed"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain backups and restore testing with a daily-life example.",
+   "covers": [
+    "keeping photocopies of important documents",
+    "if the originals burn, you have copies",
+    "check copies are readable before you need them",
+    "an unreadable copy is useless"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is point-in-time recovery?",
+   "covers": [
+    "restore to any moment (before a bad delete)",
+    "full backup + replay of the transaction log",
+    "needs WAL/binlog archiving",
+    "limited by retention"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are RPO and RTO?",
+   "covers": [
+    "RPO: maximum acceptable data loss (time)",
+    "RTO: maximum acceptable downtime",
+    "drive backup frequency and setup",
+    "lower values cost more"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Design the schema for a simple interview-practice app (users, sessions, answers, reports).",
+   "covers": [
+    "users table",
+    "sessions(user_id, role, created_at, scores)",
+    "turns/answers(session_id, question, transcript)",
+    "reports as JSON or tables; indexes on user_id, created_at"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Full vs incremental backups?",
+   "covers": [
+    "full: complete copy, simple restore, big",
+    "incremental: changes since the last backup, small",
+    "restore needs the chain",
+    "combine both"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why add created_at, updated_at and sometimes user_id/synced columns from the start?",
+   "covers": [
+    "auditing and debugging",
+    "sorting and incremental sync",
+    "needed later for features",
+    "costly to backfill"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A developer ran DELETE without WHERE on production. How do you recover?",
+   "covers": [
+    "stop writes if possible",
+    "point-in-time restore to just before",
+    "or restore backup to a separate instance and copy rows back",
+    "add safeguards (permissions, reviews)"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you store JSON in a relational database, and when is it appropriate?",
+   "covers": [
+    "JSON/JSONB columns",
+    "flexible parts that you don't query often (report details)",
+    "can index JSONB fields",
+    "don't hide core relational data in JSON"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you test that backups work?",
+   "covers": [
+    "automated restore drills",
+    "verify data integrity",
+    "measure restore time vs RTO",
+    "document the procedure"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you design for multi-tenant SaaS: shared tables, schema per tenant, or database per tenant?",
+   "covers": [
+    "shared tables + tenant_id: cheapest, needs strict filtering",
+    "schema per tenant: more isolation, more objects",
+    "database per tenant: strongest isolation, highest cost",
+    "choose by tenant count and isolation needs"
+   ]
+  }
+ ]
+}

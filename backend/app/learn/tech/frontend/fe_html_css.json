@@ -1,0 +1,159 @@
+{
+ "id": "fe_html_css",
+ "title": "HTML semantics, accessibility and CSS layout",
+ "lecture": "FE-2",
+ "summary": "Semantic HTML, accessibility (a11y), box model, specificity, flexbox vs grid, responsive design",
+ "key_points": [
+  "Semantic tags (header, nav, main, article, button) give meaning to browsers, screen readers and search engines.",
+  "Accessibility: labels for inputs, alt text, keyboard navigation, focus states, colour contrast, ARIA only when needed.",
+  "Box model: content + padding + border + margin; box-sizing: border-box makes widths predictable.",
+  "Specificity decides which CSS rule wins: inline > id > class/attribute > element; avoid !important.",
+  "Flexbox for one-dimensional layouts (rows or columns), Grid for two-dimensional; responsive with media queries, relative units, mobile-first."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is semantic HTML, and why does it matter?",
+   "covers": [
+    "tags that describe meaning (nav, main, button)",
+    "screen readers understand structure",
+    "better SEO",
+    "easier to maintain"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain the CSS box model.",
+   "covers": [
+    "content, padding, border, margin",
+    "width applies to content by default",
+    "box-sizing: border-box includes padding and border",
+    "margins can collapse vertically"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain web accessibility with a daily-life example.",
+   "covers": [
+    "ramps and lifts in a building for wheelchair users",
+    "they help everyone (parents with prams, deliveries)",
+    "on the web: keyboard access, screen readers, contrast",
+    "build it in from the start"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Flexbox vs Grid: when do you use each?",
+   "covers": [
+    "flexbox: one dimension (a row or a column)",
+    "grid: two dimensions (rows and columns)",
+    "flexbox for navbars, button groups",
+    "grid for page layouts, galleries"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does CSS specificity work?",
+   "covers": [
+    "inline styles > ids > classes/attributes/pseudo-classes > elements",
+    "more specific selector wins",
+    "equal specificity: later rule wins",
+    "!important overrides (avoid)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why use a <button> instead of a clickable <div>?",
+   "covers": [
+    "keyboard focus and Enter/Space work automatically",
+    "screen readers announce it as a button",
+    "correct semantics",
+    "div needs extra work (tabindex, role, key handlers)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is responsive design?",
+   "covers": [
+    "layout adapts to screen sizes",
+    "media queries, flexible units (%, rem, vw)",
+    "mobile-first approach",
+    "responsive images"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you make a login form accessible?",
+   "covers": [
+    "label elements tied to inputs",
+    "clear error messages linked to fields",
+    "keyboard navigable, visible focus",
+    "sufficient contrast"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "rem vs em vs px?",
+   "covers": [
+    "px: fixed",
+    "em: relative to the parent font size (compounds)",
+    "rem: relative to the root font size",
+    "rem respects user font settings"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "When should you use ARIA attributes?",
+   "covers": [
+    "only when native HTML can't express it",
+    "custom widgets (tabs, dialogs)",
+    "wrong ARIA is worse than none",
+    "test with a screen reader"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a stacking context, and why does z-index sometimes 'not work'?",
+   "covers": [
+    "elements are stacked within their stacking context",
+    "created by position + z-index, opacity < 1, transform",
+    "a child can't escape its parent's context",
+    "fix the parent context"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A design looks perfect on desktop but breaks on small phones. How do you fix it systematically?",
+   "covers": [
+    "mobile-first CSS",
+    "flexible layouts (flex-wrap, grid auto-fit)",
+    "test common breakpoints",
+    "avoid fixed widths; responsive images and text"
+   ]
+  }
+ ]
+}

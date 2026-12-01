@@ -1,0 +1,159 @@
+{
+ "id": "be_testing",
+ "title": "Testing backends",
+ "lecture": "BE-8",
+ "summary": "Unit, integration and end-to-end tests, mocking external services, test databases, fixtures, CI",
+ "key_points": [
+  "Unit tests check small pieces of logic in isolation; integration tests check components together (API + DB); end-to-end tests check full user flows.",
+  "Test pyramid: many fast unit tests, fewer integration tests, few slow E2E tests.",
+  "Mock or fake external services (payment, LLM providers) so tests are fast, free and deterministic.",
+  "Use a separate test database (or in-memory/containers) with fixtures; tests must be independent.",
+  "Run tests in CI on every push; test error paths, not just happy paths."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Unit vs integration vs end-to-end tests?",
+   "covers": [
+    "unit: one function/class in isolation",
+    "integration: several parts together (API + DB)",
+    "E2E: the whole system like a user",
+    "speed and cost increase from unit to E2E"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the test pyramid?",
+   "covers": [
+    "many unit tests",
+    "fewer integration tests",
+    "few E2E tests",
+    "balance speed and confidence"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain unit vs integration testing with a daily-life example.",
+   "covers": [
+    "checking each car part separately (unit)",
+    "then checking the engine with the gearbox (integration)",
+    "then a test drive (end-to-end)",
+    "each catches different problems"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why mock external services in tests?",
+   "covers": [
+    "fast and free",
+    "deterministic results",
+    "test error cases easily (timeouts, 500s)",
+    "no real side effects (charges, emails)"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you test code that uses the database?",
+   "covers": [
+    "separate test database or in-memory/container",
+    "reset state between tests (transactions/fixtures)",
+    "seed known data",
+    "test real queries in integration tests"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you test an endpoint that calls an LLM provider?",
+   "covers": [
+    "fake provider returning fixed responses",
+    "test success, invalid JSON, timeout, rate-limit fallback",
+    "assert keys are sent correctly and never logged",
+    "no network in tests"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are fixtures?",
+   "covers": [
+    "reusable setup for tests",
+    "e.g. a test client, a database, a user",
+    "pytest fixtures with scopes",
+    "keep tests short and consistent"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What should tests cover beyond the happy path?",
+   "covers": [
+    "invalid input",
+    "auth failures",
+    "external failures",
+    "edge cases (empty, large, concurrent)"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why run tests in CI?",
+   "covers": [
+    "every push is checked automatically",
+    "catches regressions before merge",
+    "same environment for everyone",
+    "blocks broken deploys"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is test-driven development, and is it always worth it?",
+   "covers": [
+    "write the failing test first, then the code",
+    "forces clear requirements and testable design",
+    "slower at first",
+    "great for logic-heavy code, less for exploratory work"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What makes tests flaky, and how do you fix them?",
+   "covers": [
+    "depend on time, order, network or randomness",
+    "shared state between tests",
+    "fix with isolation, fakes, fixed seeds/clocks",
+    "quarantine and fix, don't ignore"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you test that your API handles 1,000 requests per second?",
+   "covers": [
+    "load test tool (k6, Locust)",
+    "staging environment like production",
+    "measure latency percentiles and errors",
+    "find the bottleneck and repeat"
+   ]
+  }
+ ]
+}

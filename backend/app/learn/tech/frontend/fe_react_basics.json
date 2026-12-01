@@ -1,0 +1,159 @@
+{
+ "id": "fe_react_basics",
+ "title": "React fundamentals",
+ "lecture": "FE-5",
+ "summary": "Components, JSX, props vs state, one-way data flow, virtual DOM and reconciliation, keys, controlled inputs",
+ "key_points": [
+  "UI = function of state: components return JSX describing the UI; React updates the DOM when state changes.",
+  "Props are inputs from the parent (read-only); state is data a component owns and changes.",
+  "One-way data flow: data goes down via props, events go up via callbacks; lift state up to share it.",
+  "Reconciliation: React compares the new element tree with the old one (virtual DOM diff) and applies minimal DOM changes; stable keys in lists matter.",
+  "Controlled inputs keep form values in state."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is React, and why use it?",
+   "covers": [
+    "library for building UIs from components",
+    "declarative: describe UI for a given state",
+    "React updates the DOM efficiently",
+    "reusable components"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Props vs state?",
+   "covers": [
+    "props: passed from parent, read-only",
+    "state: owned by the component, can change",
+    "changing state re-renders",
+    "props change when the parent re-renders"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain components with a daily-life example.",
+   "covers": [
+    "LEGO bricks",
+    "small pieces combine into bigger structures",
+    "the same brick is reused in many places",
+    "each brick has its own shape (props)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is JSX?",
+   "covers": [
+    "HTML-like syntax in JavaScript",
+    "compiled to React.createElement / jsx calls",
+    "can embed expressions in {}",
+    "not required but standard"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the virtual DOM, and how does reconciliation work?",
+   "covers": [
+    "lightweight description of the UI",
+    "on change, React builds a new tree and diffs it with the old",
+    "applies only the needed DOM updates",
+    "heuristics: same type = update, different = replace"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why do list items need stable keys?",
+   "covers": [
+    "help React match items between renders",
+    "index keys break with reordering/insertion",
+    "wrong state attached to wrong items",
+    "use a unique id"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does 'lifting state up' mean?",
+   "covers": [
+    "move shared state to the closest common parent",
+    "pass it down as props",
+    "children update via callbacks",
+    "single source of truth"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Controlled vs uncontrolled inputs?",
+   "covers": [
+    "controlled: value from state, onChange updates it",
+    "uncontrolled: DOM keeps the value, read with a ref",
+    "controlled allows validation and formatting",
+    "uncontrolled is simpler for basic forms"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you structure components for a product listing page with filters?",
+   "covers": [
+    "page component holds filter state",
+    "FilterPanel and ProductList as children",
+    "props down, callbacks up",
+    "fetch data based on filters"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why should state be treated as immutable in React?",
+   "covers": [
+    "React compares references to detect changes",
+    "mutating doesn't trigger re-render reliably",
+    "create new objects/arrays (spread, map)",
+    "enables memoisation"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is prop drilling, and how do you avoid it?",
+   "covers": [
+    "passing props through many layers that don't use them",
+    "Context for widely used data",
+    "state management libraries",
+    "component composition (children)"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is React's rendering model with concurrent features (briefly)?",
+   "covers": [
+    "rendering can be interrupted and prioritised",
+    "urgent updates (typing) before transitions",
+    "useTransition, Suspense",
+    "smoother UIs on slow devices"
+   ]
+  }
+ ]
+}
