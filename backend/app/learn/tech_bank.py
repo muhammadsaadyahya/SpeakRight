@@ -42,7 +42,7 @@ class TechQuestion(BaseModel):
 class TechTopic(BaseModel):
     id: str
     title: str
-    lecture: str = ""  # e.g. "L11" (syllabus code), "P1" (practice), "AI-1"
+    lecture: str = ""  # short code shown next to the title
     ai_specific: bool = False
     summary: str  # one line under the title in lists
     key_points: list[str] = Field(min_length=3)

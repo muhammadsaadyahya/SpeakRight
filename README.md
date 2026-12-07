@@ -1,52 +1,107 @@
 # SpeakRight
 
-AI interview and communication coach: practise spoken, adaptive mock interviews and get feedback on **what you said** (content, STAR structure) and **how you said it** (pace, fillers, pitch, pauses, confidence).
+An AI interview coach for Android. An interviewer asks questions out loud, listens to your spoken answers and asks follow-ups. Afterwards you get a report on **what** you said (correctness, structure) and **how** you said it (pace, fillers, pauses, pitch, confidence).
 
-Flutter app (repo root) + FastAPI backend ([backend/](backend/)). Bring-your-own-key (Groq Whisper + Gemini) in v1.
+Flutter app + FastAPI backend. You bring your own Groq and Gemini API keys.
 
-> Status: **v1, week 1**. Backend skeleton, key verification, provider interfaces, on-device database, turn detection and the microphone spike (Mic Lab).
+**How it was built:** with Claude Code, which wrote most of the code. I made the product and design decisions and did the hands-on testing on my own phone.
 
-## Docs
-- [docs/IDEA.md](docs/IDEA.md): product idea and locked v1 decisions
-- [docs/BRD.md](docs/BRD.md) · [docs/PRD.md](docs/PRD.md) · [docs/TRD.md](docs/TRD.md)
-- [docs/SPIKE-week1-mic.md](docs/SPIKE-week1-mic.md): week-1 mic/VAD/filler spike
+<!-- SCREENSHOT 1: home screen -> docs/screenshots/home.png -->
+<!-- SCREENSHOT 2: live interview, listening -> docs/screenshots/interview.png -->
+<!-- SCREENSHOT 3: report, score and "Fix this first" -> docs/screenshots/report.png -->
+<!-- SCREENSHOT 4: Technical prep areas -> docs/screenshots/technical-prep.png -->
+
+## Status
+
+A working prototype, tested mostly with one voice on one phone (Samsung Galaxy A15). It is not on the Play Store and has no hosted backend.
+
+**Used on the phone, before the latest Flutter upgrade**
+- Live spoken interviews with follow-ups: 8 roles, 4 levels, 5/15/30 minutes
+- Feedback report, interview history and Learn speaking exercises
+- Hold to think during an interview
+
+**Built, but not yet tested on a device** (automated tests only)
+- The current build, after the upgrade to Flutter 3.50.1
+- On-phone transcription with Whisper tiny.en
+- Free Indian English voice, and the chosen voice in Retry, Learn and Technical prep
+- Hold to think in Retry, Learn and Technical prep
+- Retrying an answer with a before/after comparison, and the Gemini voice in the app
+- Technical prep: 7 areas, 77 topics, 923 questions, with a checklist-based check of each spoken answer
+
+**Not finished**
+- Scoring weights are starting points, not validated on a large dataset
+- Rising or falling sentence endings are experimental (7 of 12 correct), so they are shown but not scored
+- The Technical prep questions were drafted with AI and still need a full review
+- iOS is untested
+
+## Voice pipeline
+
+```
+Phone: mic (16 kHz) -> Silero VAD finds the end of your answer -> WAV
+Backend: Whisper (words + timestamps) -> interviewer LLM (next question, strict JSON)
+Phone: the question is spoken -> the mic listens again
+After the interview: pitch and timing analysis + report LLM -> scores computed in Python
+```
+
+| Step | Default | Alternative |
+|---|---|---|
+| End of answer | Silero VAD on the phone, 3 s of silence (1-6 s setting) | "Done" button |
+| Speech to text | Groq `whisper-large-v3-turbo` | Whisper tiny.en on the phone; falls back to Groq if it fails |
+| Interviewer | Groq `gpt-oss-120b` | Gemini Flash-Lite as automatic backup |
+| Voice | The phone's own text-to-speech | Gemini TTS, or Indic Tiny TTS on the backend |
+| Report | Gemini Flash-Lite judges the content | Groq `gpt-oss-120b` as backup |
+
+Measured during development:
+- **Reply time:** median 1.68 s from the end of an answer to the spoken reply, over 9 turns on the phone ([TRD](docs/TRD.md)).
+- **Fillers:** Whisper usually removes "um" and "uh". A filler-heavy prompt raised the share kept from 8% to 83% by count, or 61% when matched by time (10 clips, 36 fillers; [results](docs/SPIKE-week1-fillers-podcast.md)).
+
+## Tech stack
+
+- **App:** Flutter, Riverpod, sqflite, dio, `vad` (Silero), flutter_secure_storage
+- **Backend:** Python 3.11, FastAPI, httpx, librosa, ONNX Runtime
+- **Storage:** SQLite and recordings on the phone; the backend is stateless
 
 ## Run it
 
-**Backend** (Python 3.11):
-```bash
+You need Python 3.11, Flutter 3.50.1, an Android phone with USB debugging, and Groq and Gemini API keys (entered in the app). Commands are for Windows PowerShell.
+
+Backend:
+```powershell
 cd backend
 py -3.11 -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
-copy .env.example .env        # config only; user keys arrive per request
-uvicorn app.main:app --host 0.0.0.0 --port 8000
-pytest                        # tests use fake providers: no keys, no network
+copy .env.example .env
+uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
+The first start downloads the Indian voice model (about 90 MB) in the background.
 
-**App** (real Android phone, USB or wireless debugging):
-```bash
-flutter run
-flutter test
+App, in a second terminal at the repo root:
+```powershell
+powershell -ExecutionPolicy Bypass -File tool\run-phone.ps1
 ```
-In debug builds the home screen has **Mic Lab (dev)** for the week-1 spike.
+This forwards port 8000 from the phone to the laptop, then runs the app.
 
-## Layout
+## Tests
+
+```powershell
+cd backend; pytest      # 199 passed
+flutter test            # 84 passed (from the repo root)
 ```
-lib/            Flutter app (core/, features/, providers/)
-test/           Flutter tests
-assets/vad/     Bundled Silero VAD v5 model (no CDN download)
-backend/app/    FastAPI: api/, core/ (config, key redaction), providers/, analysis/
-backend/tests/  pytest (incl. key-leak test)
-backend/scripts filler_test.py, spike_mic_analyze.py
-docs/           IDEA, BRD, PRD, TRD, spike reports
-```
+Results from 7 December 2026. The tests use fake providers, so they need no API keys. One of them checks that keys never reach logs or responses.
 
-## Privacy and keys
-- User API keys live only in `flutter_secure_storage` on the phone and travel per request in headers (`X-STT-Key`, `X-LLM-Key`). The backend never stores, logs or returns them.
-- The backend keeps no audio. Recordings stay on the phone.
-- Audio is processed by Groq and Google Gemini under their own policies.
+## Privacy
 
-## Third-party licences
-- **Silero VAD** model (`assets/vad/silero_vad_v5.onnx`): © Silero Team, **MIT licence**, https://github.com/snakers4/silero-vad. The file is the v5 model as distributed for the `vad` Flutter package.
-- Dart and Python packages: see `pubspec.yaml` / `backend/requirements.txt` for their own licences.
+- API keys are kept in the phone's secure storage and sent with each request. The backend never stores or logs them.
+- The backend keeps no audio. Recordings stay on the phone and are deleted after 7 days by default.
+- Groq and Google process audio and text under their own policies.
+
+## Docs
+
+[Idea](docs/IDEA.md) · [Business requirements](docs/BRD.md) · [Product requirements](docs/PRD.md) · [Technical design](docs/TRD.md) · [Mic and VAD tests](docs/SPIKE-week1-mic.md) · [Backend](backend/README.md)
+
+## Third-party credits
+
+- **Silero VAD** model (`assets/vad/`): Silero Team, MIT, https://github.com/snakers4/silero-vad
+- **Indic Tiny TTS** by Sulabh Katiyar, https://huggingface.co/sulabhkatiyar/indic-tiny-tts-english. Code MIT (included in `backend/app/vendor/`, import paths changed); model weights CC-BY-4.0 (downloaded, not included). Trained on the LIMMITS 2024 / SYSPIN corpus, © Indian Institute of Science, Bangalore, CC-BY-4.0. Details in its [licence file](backend/app/vendor/indic_tiny_tts/LICENSE.md).
+- **Fonts:** Inter and Plus Jakarta Sans, SIL Open Font License (`assets/fonts/`)

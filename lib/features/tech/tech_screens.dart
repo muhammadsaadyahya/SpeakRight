@@ -14,15 +14,12 @@ import 'tech_repository.dart';
 /// ordered fundamentals -> intermediate -> advanced. Content comes from the backend's
 /// modular JSON bank; mastery (weak / good / strong) from the phone's topic_attempts table.
 
-/// The 10 planned areas, in the owner's order. Areas the backend doesn't have yet show
+/// The areas, in display order. Areas the backend doesn't have yet show
 /// as "Coming soon".
 const techAreaPlan = [
-  ('ai_engineer', 'AI Engineer', Icons.auto_awesome_rounded),
   ('aiml', 'AI / ML', Icons.psychology_rounded),
-  ('system_design', 'System Design', Icons.hub_rounded),
   ('backend', 'Backend', Icons.dns_rounded),
   ('frontend', 'Frontend', Icons.web_rounded),
-  ('dsa', 'DSA', Icons.account_tree_rounded),
   ('oop', 'OOP', Icons.category_rounded),
   ('lld', 'Low Level Design', Icons.schema_rounded),
   ('db', 'Databases', Icons.storage_rounded),

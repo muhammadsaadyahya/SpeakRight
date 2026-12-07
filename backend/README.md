@@ -11,11 +11,18 @@ uvicorn app.main:app --host 0.0.0.0 --port 8000   # phone on the same Wi-Fi uses
 pytest
 ```
 
-## Endpoints (week 1)
+## Endpoints
 | | |
 |---|---|
 | `GET /health` | `{status, version}` |
-| `POST /v1/keys/verify` | Headers `X-STT-Key` (Groq) and/or `X-LLM-Key` (Gemini) → `{stt: {ok, code, message}, llm: {...}}`. Nothing stored |
+| `POST /v1/keys/verify` | Checks the keys sent in the headers. Nothing stored |
+| `POST /v1/interview/start`, `/turn` | First question; then answer in, next question out (optionally with streamed voice) |
+| `POST /v1/interview/say`, `/voice-preview` | Speaks one line in the chosen server voice |
+| `POST /v1/analysis/acoustic` | Pitch and volume for one answer |
+| `POST /v1/report` | Full feedback report (JSON in, no audio) |
+| `POST /v1/answers/evaluate` | Scores a retried answer |
+| `POST /v1/practice/speech`, `GET /v1/practice/random-question` | Learn exercises |
+| `GET /v1/tech/areas`, `GET /v1/tech/topics/{area_id}/{topic_id}`, `POST /v1/tech/answer` | Technical prep |
 
 ## Key safety (TRD §8)
 - Keys come only from request headers, go straight into a provider object for that request, and are sent to providers in headers (`Authorization: Bearer`, `x-goog-api-key`), never in URLs.

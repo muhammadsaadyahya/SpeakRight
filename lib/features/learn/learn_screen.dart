@@ -68,7 +68,7 @@ class LearnScreen extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Technical prep', style: context.tt.titleMedium),
                   const SizedBox(height: 2),
-                  Text('System design, AI engineering, DSA and more: topic by topic, '
+                  Text('Backend, databases, operating systems and more: topic by topic, '
                       'fundamentals to advanced.', style: context.tt.bodySmall),
                 ]),
               ),

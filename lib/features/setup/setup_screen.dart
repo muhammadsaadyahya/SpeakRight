@@ -14,7 +14,6 @@ const roles = {
   'frontend': 'Frontend',
   'backend': 'Backend',
   'aiml': 'AI / ML',
-  'ai_engineer': 'AI Engineer',
   'hr': 'HR / Behavioural',
   'product': 'Product',
   'system_design': 'System design',
@@ -28,7 +27,6 @@ const roleInfo = <String, (IconData, String)>{
   'frontend': (Icons.web_rounded, 'UI, JS, React'),
   'backend': (Icons.dns_rounded, 'APIs, databases'),
   'aiml': (Icons.psychology_rounded, 'Models, data'),
-  'ai_engineer': (Icons.auto_awesome_rounded, 'LLMs, RAG, agents'),
   'hr': (Icons.groups_rounded, 'STAR stories'),
   'product': (Icons.lightbulb_rounded, 'Product sense'),
   'system_design': (Icons.account_tree_rounded, 'Scale, trade-offs'),
@@ -118,7 +116,8 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
   @override
   Widget build(BuildContext context) {
     final settings = ref.watch(settingsProvider).value;
-    _role ??= settings?.lastRole ?? 'backend';
+    // A saved role this version doesn't have falls back to Backend.
+    _role ??= roles.containsKey(settings?.lastRole) ? settings!.lastRole : 'backend';
     _level ??= settings?.lastLevel ?? 'junior';
     _length ??= settings?.lastLengthMin ?? 15;
     _mode ??= settings?.lastMode ?? 'general';
