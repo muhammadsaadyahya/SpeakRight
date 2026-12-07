@@ -35,7 +35,8 @@ from app.core.config import Settings, get_settings
 from app.core.errors import ApiError, ProviderError, to_api_error
 from app.engine.models import Level, Role
 from app.providers.base import Transcript
-from app.providers.factory import build_report_llm, build_stt
+from app.providers.factory import build_report_llm
+from app.api.stt_input import get_transcript
 from app.providers.groq_stt import FILLER_PROMPT
 from app.analysis import text_metrics as tm
 from app.report.builder import AnswerIn, assemble, build_report, judge
@@ -108,7 +109,8 @@ async def evaluate_answer(
     role: Role = Form(...),
     level: Level = Form(...),
     speech_regions: str | None = Form(None, description="Phone VAD [[startMs, endMs], ...]"),
-    stt: Creds = Depends(creds("stt")),
+    transcript: str | None = Form(None, description="On-phone Whisper result (JSON); skips Groq"),
+    stt: Creds | None = Depends(creds("stt", required=False)),
     primary: Creds = Depends(creds("report_llm")),
     fallback: Creds | None = Depends(creds("report_llm_fallback", required=False)),
     client: httpx.AsyncClient = Depends(get_http_client),
@@ -118,20 +120,16 @@ async def evaluate_answer(
     The headline scores of the interview don't change (PRD F5 AC4); the app keeps this
     result next to the original answer."""
     t_start = time.perf_counter()
-    data = await audio.read()
-    mime, filename = detect_audio(data, settings.max_audio_bytes)
+    data = await audio.read()  # also needed for pitch, so it comes even with a phone transcript
     try:
         # The question carries the topic's key terms, which helps Whisper spell them.
-        t = await build_stt(stt, client, settings).transcribe(
-            data, mime, prompt=f"{question[:300]} {FILLER_PROMPT}", filename=filename)
-    except ProviderError as err:
+        t = await get_transcript(
+            phone_transcript=transcript, data=data, stt=stt,
+            prompt=f"{question[:300]} {FILLER_PROMPT}", speech_regions=speech_regions,
+            client=client, settings=settings)
+    except ApiError:
         del data
-        raise to_api_error(err) from None
-    if speech_regions:
-        try:
-            t = snap_to_speech(t, json.loads(speech_regions))
-        except ValueError:
-            pass
+        raise
     stt_ms = (time.perf_counter() - t_start) * 1000
 
     answer = AnswerIn(question=question, question_type=question_type, transcript=t)
@@ -170,27 +168,23 @@ async def practice_speech(
     prompt: str = Form("", max_length=2000),
     reference_text: str = Form("", max_length=3000, description="Reading practice: the text read aloud"),
     speech_regions: str | None = Form(None, description="Phone VAD [[startMs, endMs], ...]"),
-    stt: Creds = Depends(creds("stt")),
+    transcript: str | None = Form(None, description="On-phone Whisper result (JSON); skips Groq"),
+    stt: Creds | None = Depends(creds("stt", required=False)),
     client: httpx.AsyncClient = Depends(get_http_client),
     settings: Settings = Depends(get_settings),
 ):
     """Voice training (Learn tab): how you SPOKE, not what you said. Same metrics, targets
     and tips as the report (speech_feedback), for one practice recording."""
-    data = await audio.read()
-    mime, filename = detect_audio(data, settings.max_audio_bytes)
+    data = await audio.read()  # also needed for pitch, so it comes even with a phone transcript
     try:
         # Reading practice: NOT prompted with the text, or Whisper would "hear" skipped words.
         stt_prompt = FILLER_PROMPT if reference_text else f"{prompt[:300]} {FILLER_PROMPT}"
-        t = await build_stt(stt, client, settings).transcribe(data, mime, prompt=stt_prompt,
-                                                              filename=filename)
-    except ProviderError as err:
+        t = await get_transcript(
+            phone_transcript=transcript, data=data, stt=stt, prompt=stt_prompt,
+            speech_regions=speech_regions, client=client, settings=settings)
+    except ApiError:
         del data
-        raise to_api_error(err) from None
-    if speech_regions:
-        try:
-            t = snap_to_speech(t, json.loads(speech_regions))
-        except ValueError:
-            pass
+        raise
     if not any(ch.isalnum() for ch in t.text):
         del data
         raise ApiError(422, "NO_SPEECH", "We couldn't hear you. Try again a little louder.")

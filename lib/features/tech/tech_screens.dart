@@ -5,6 +5,7 @@ import '../../app/providers.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../interview/turn_detector.dart';
+import '../interview/widgets/hold_to_think.dart';
 import '../interview/widgets/listening_indicator.dart';
 import 'tech_practice_controller.dart';
 import 'tech_repository.dart';
@@ -554,15 +555,24 @@ class _TechQuestionScreenState extends ConsumerState<TechQuestionScreen> {
           ),
           if (s.busy) ...[
             const SizedBox(height: 18),
-            ListeningIndicator(phase: s.micPhase, size: 92),
-            const SizedBox(height: 6),
-            Text(switch (s.phase) {
-              TechPhase.listening when s.turnState == TurnState.armed => 'Pause to finish, or tap Done',
-              TechPhase.listening => "Speak when you're ready",
-              TechPhase.speaking => 'Listen to the question',
-              TechPhase.analysing => 'Checking which key points you covered…',
-              _ => '',
-            }, style: context.tt.bodySmall, textAlign: TextAlign.center),
+            HoldToThink(
+              listening: s.phase == TechPhase.listening,
+              onHold: s.onHold,
+              setHold: c.setHold,
+              voiceNote: s.voiceNote,
+              child: Column(children: [
+                ListeningIndicator(phase: s.micPhase, size: 92),
+                const SizedBox(height: 6),
+                Text(switch (s.phase) {
+                  TechPhase.listening when s.onHold => 'Thinking time: auto-end paused while you hold',
+                  TechPhase.listening when s.turnState == TurnState.armed => 'Pause to finish, or tap Done',
+                  TechPhase.listening => "Speak when you're ready",
+                  TechPhase.speaking => 'Listen to the question',
+                  TechPhase.analysing => 'Checking which key points you covered…',
+                  _ => '',
+                }, style: context.tt.bodySmall, textAlign: TextAlign.center),
+              ]),
+            ),
           ] else if (s.result == null && s.phase != TechPhase.error) ...[
             const SizedBox(height: 18),
             Text('Tap Answer. Explain it the way you would in an interview.',

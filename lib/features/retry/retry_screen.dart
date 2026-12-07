@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../interview/turn_detector.dart';
+import '../interview/widgets/hold_to_think.dart';
 import '../interview/widgets/listening_indicator.dart';
 import '../report/report_screen.dart';
 import 'retry_controller.dart';
@@ -56,11 +57,20 @@ class _RetryScreenState extends ConsumerState<RetryScreen> {
                           "Your interview's scores won't change.",
                           style: context.tt.bodyMedium),
                       ),
+                    // The whole middle area is the press-and-hold target, as in the interview.
                     Expanded(
-                      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      child: HoldToThink(
+                      listening: s.phase == RetryPhase.listening,
+                      onHold: s.onHold,
+                      setHold: c.setHold,
+                      voiceNote: s.voiceNote,
+                      fill: true,
+                      child: Column(mainAxisSize: MainAxisSize.min, children: [
                         ListeningIndicator(phase: s.micPhase, size: 104),
                         const SizedBox(height: 6),
                         Text(switch (s.phase) {
+                          RetryPhase.listening when s.onHold =>
+                            'Thinking time: auto-end paused while you hold',
                           RetryPhase.listening when s.turnState == TurnState.armed =>
                             'Pause to finish, or tap Done',
                           RetryPhase.listening => "Speak when you're ready",
@@ -73,6 +83,7 @@ class _RetryScreenState extends ConsumerState<RetryScreen> {
                           Text(s.error!.message, textAlign: TextAlign.center),
                         ],
                       ]),
+                      ),
                     ),
                     if (s.phase == RetryPhase.listening)
                       FilledButton.icon(onPressed: c.done, icon: const Icon(Icons.check_rounded),

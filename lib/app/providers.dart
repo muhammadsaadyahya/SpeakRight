@@ -4,14 +4,18 @@ import 'package:sqflite/sqflite.dart';
 
 import '../core/api/api_client.dart';
 import '../core/api/key_headers.dart';
+import '../core/api/voice_stream.dart';
 import '../core/db/local_db.dart';
 import '../core/db/session_repository.dart';
 import '../core/settings/app_settings.dart';
+import '../core/stt/device_stt.dart';
 import '../core/storage/document_store.dart';
 import '../core/storage/key_store.dart';
 import '../core/storage/recording_cleaner.dart';
 import '../features/interview/mic/mic_stream.dart';
+import '../features/settings/voice_catalog.dart';
 import '../providers/tts/flutter_tts_provider.dart';
+import '../providers/tts/line_speaker.dart';
 import '../providers/tts/pcm_voice_player.dart';
 import '../providers/tts/tts_provider.dart';
 
@@ -69,6 +73,55 @@ final historyProvider = FutureProvider.autoDispose<List<SessionSummary>>(
 
 /// Plays the streamed Gemini interviewer voice (premium); overridden in tests.
 final voicePlayerProvider = Provider<VoicePlayer>((ref) => PcmVoicePlayer());
+
+/// Reads a question aloud outside an interview (Retry, Learn, Technical prep) in the voice
+/// picked in Settings: Gemini (needs the Gemini key; the free Indian voice is its backup),
+/// the free Indian voice (no key), or the phone voice.
+/// Everything is read up front, so it still works if [ref]'s owner is closing.
+LineSpeaker lineSpeakerFor(Ref ref, AppSettings s) {
+  final keys = ref.read(keyHeadersProvider);
+  final api = ref.read(apiClientProvider.future);
+  final gender = (interviewerById(s.interviewer) ?? interviewers.first).gender;
+  return LineSpeaker(
+    tts: ref.read(ttsProvider),
+    player: ref.read(voicePlayerProvider),
+    phoneVoice: s.voice,
+    rate: s.ttsRate,
+    serverVoice: s.serverVoice,
+    fallbackVoice: indianVoiceFor(gender),
+    fetch: !s.usesServerVoice
+        ? null
+        : (text, voice, fallback) async {
+            // only Gemini needs the key; each request gets only the keys it needs
+            final headers = isIndianVoice(voice) ? <String, String>{} : await keys.forCaps([Capability.tts]);
+            final resp = await (await api).say(voice: voice, text: text, headers: headers, fallback: fallback);
+            return resp['_voice'] as VoiceStream?;
+          },
+  );
+}
+
+/// On-phone Whisper (optional, Settings → Transcription); overridden in tests.
+final deviceSttProvider = Provider<DeviceStt>((ref) {
+  final stt = DeviceStt();
+  ref.onDispose(stt.release);
+  return stt;
+});
+
+/// The answer's transcript made ON the phone when that mode is on, else null (the backend
+/// then transcribes the uploaded audio with Groq). Any problem (model missing, Whisper
+/// error) also returns null, so the answer still gets through via Groq.
+Future<Map<String, dynamic>?> phoneTranscriptFor(
+    Ref ref, AppSettings s, String wavPath, String prompt) async {
+  if (!s.sttOnDevice) return null;
+  final stt = ref.read(deviceSttProvider);
+  try {
+    if (!await stt.isDownloaded()) return null;
+    final t = await stt.transcribe(wavPath, prompt: prompt);
+    return (t['text'] as String).trim().isEmpty ? null : t; // nothing heard: let Groq try
+  } catch (_) {
+    return null;
+  }
+}
 
 /// Deletes old answer recordings (PRD F7 AC4/AC5); overridden in tests.
 final recordingCleanerProvider = FutureProvider<RecordingCleaner>((ref) async => RecordingCleaner(

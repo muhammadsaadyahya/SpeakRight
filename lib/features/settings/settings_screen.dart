@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/providers.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/api/api_client.dart';
+import '../../core/stt/device_stt.dart';
 import '../interview/turn_detector.dart';
 import '../onboarding/key_setup_screen.dart';
 import '../onboarding/privacy_screen.dart';
@@ -154,7 +155,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       (interviewerById(s.interviewer) ?? interviewers.first).name, size: 38),
                   title: const Text('Interviewer & voice'),
                   subtitle: Text('${(interviewerById(s.interviewer) ?? interviewers.first).name} · '
-                      '${s.usesGemini ? 'Natural Gemini voice' : 'Phone voice'}'),
+                      '${(s.usesGemini ? 'Natural Gemini voice' : s.usesIndianVoice ? 'Indian voice (free)' : 'Phone voice')}'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                 ),
               ),
@@ -197,6 +198,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 onChanged: (v) => ctl.save(s.copyWith(haptic: v)),
               ),
               const SizedBox(height: 16),
+              const _TranscriptionSection(),
+              const SizedBox(height: 16),
               const Eyebrow('Recordings'),
               const SizedBox(height: 6),
               Text('Your answer recordings stay only on this phone. Reports and transcripts are '
@@ -238,5 +241,110 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         },
       ),
     );
+  }
+}
+
+
+/// Transcription: Groq (default, most accurate) or Whisper tiny.en ON the phone (owner
+/// 2026-12-03: private, no Groq key needed for it, but less accurate and uses the CPU).
+/// Switching to the phone downloads the model once (with progress); it can be removed.
+class _TranscriptionSection extends ConsumerStatefulWidget {
+  const _TranscriptionSection();
+  @override
+  ConsumerState<_TranscriptionSection> createState() => _TranscriptionSectionState();
+}
+
+class _TranscriptionSectionState extends ConsumerState<_TranscriptionSection> {
+  double? _progress; // non-null while downloading
+  String? _error;
+  late Future<bool> _downloaded = ref.read(deviceSttProvider).isDownloaded();
+
+  Future<void> _usePhone(AppSettings s) async {
+    final stt = ref.read(deviceSttProvider);
+    if (!await stt.isDownloaded()) {
+      setState(() {
+        _progress = 0;
+        _error = null;
+      });
+      try {
+        await stt.download(onProgress: (f) {
+          if (mounted) setState(() => _progress = f);
+        });
+      } catch (_) {
+        if (mounted) {
+          setState(() {
+            _progress = null;
+            _error = "Couldn't download the speech model. Check your internet and try again.";
+          });
+        }
+        return;
+      }
+    }
+    await ref.read(settingsProvider.notifier).save(s.copyWith(sttOnDevice: true));
+    if (mounted) {
+      setState(() {
+        _progress = null;
+        _downloaded = Future.value(true);
+      });
+    }
+  }
+
+  Future<void> _removeModel(AppSettings s) async {
+    await ref.read(deviceSttProvider).deleteModel();
+    await ref.read(settingsProvider.notifier).save(s.copyWith(sttOnDevice: false));
+    if (mounted) setState(() => _downloaded = Future.value(false));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = ref.watch(settingsProvider).value;
+    if (s == null) return const SizedBox.shrink();
+    final ctl = ref.read(settingsProvider.notifier);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const Eyebrow('Transcription'),
+      const SizedBox(height: 8),
+      SelectTile(
+        icon: Icons.cloud_rounded,
+        title: 'Groq Whisper (recommended)',
+        subtitle: "Most accurate, and keeps your 'um's for the filler score. Your answer audio is "
+            'sent to Groq to be transcribed.',
+        selected: !s.sttOnDevice,
+        onTap: () { if (_progress == null) ctl.save(s.copyWith(sttOnDevice: false)); },
+      ),
+      const SizedBox(height: 10),
+      SelectTile(
+        icon: Icons.phone_android_rounded,
+        title: 'On this phone (private)',
+        subtitle: 'Whisper runs on your phone, so Groq never hears you. Less accurate: more '
+            "mistakes and fewer 'um's counted. Uses battery and can warm the phone in long "
+            'interviews. One-time download: ${DeviceStt.sizeLabel}.',
+        selected: s.sttOnDevice,
+        onTap: () { if (_progress == null) _usePhone(s); }, // ignored while downloading
+      ),
+      if (_progress != null) ...[
+        const SizedBox(height: 10),
+        LinearProgressIndicator(value: _progress == 0 ? null : _progress),
+        const SizedBox(height: 4),
+        Text('Downloading the speech model… ${((_progress ?? 0) * 100).round()}%',
+            style: context.tt.bodySmall),
+      ],
+      if (_error != null) ...[
+        const SizedBox(height: 8),
+        Text(_error!, style: context.tt.bodySmall?.copyWith(color: context.cs.error)),
+      ],
+      FutureBuilder<bool>(
+        future: _downloaded,
+        builder: (context, snap) => snap.data == true && _progress == null
+            ? Align(
+                alignment: Alignment.centerLeft,
+                child: TextButton.icon(
+                  onPressed: () => _removeModel(s),
+                  icon: const Icon(Icons.delete_outline_rounded),
+                  label: Text('Remove the speech model (${DeviceStt.sizeLabel})'),
+                ),
+              )
+            : const SizedBox.shrink(),
+      ),
+    ]);
   }
 }

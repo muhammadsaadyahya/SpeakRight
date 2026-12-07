@@ -21,7 +21,7 @@ CAPABILITY_LABEL = {
     "report_llm_fallback": "backup report",
     "tts": "interviewer voice",
 }
-PROVIDER_LABEL = {"groq": "Groq", "gemini": "Gemini"}
+PROVIDER_LABEL = {"groq": "Groq", "gemini": "Gemini", "indic": "The Indian voice"}
 
 
 class ProviderError(Exception):

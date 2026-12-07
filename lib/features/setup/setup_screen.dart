@@ -148,7 +148,9 @@ class _SetupScreenState extends ConsumerState<SetupScreen> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Your interviewer: ${who.name}', style: context.tt.titleSmall),
                   Text(who.traits, style: context.tt.bodySmall),
-                  Text(settings?.usesGemini == true ? 'Natural Gemini voice' : 'Phone voice',
+                  Text(settings?.usesGemini == true
+                          ? 'Natural Gemini voice'
+                          : settings?.usesIndianVoice == true ? 'Indian voice (free)' : 'Phone voice',
                       style: context.tt.labelSmall),
                 ]),
               ),

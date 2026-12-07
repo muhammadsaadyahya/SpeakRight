@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../app/theme.dart';
 import '../../app/widgets.dart';
 import '../interview/turn_detector.dart';
+import '../interview/widgets/hold_to_think.dart';
 import '../interview/widgets/listening_indicator.dart';
 import '../report/report_screen.dart' show HighlightedTranscript, SpeechItem;
 import '../../app/providers.dart';
@@ -186,15 +187,24 @@ class _PracticeScreenState extends ConsumerState<PracticeScreen> {
           // ------------------------------------------------ recording state
           if (busy) ...[
             const SizedBox(height: 18),
-            ListeningIndicator(phase: s.micPhase, size: 92),
-            const SizedBox(height: 6),
-            Text(switch (s.phase) {
-              PracticePhase.listening when s.turnState == TurnState.armed => 'Pause to finish, or tap Done',
-              PracticePhase.listening => p.format == ExerciseFormat.read ? 'Start reading' : "Speak when you're ready",
-              PracticePhase.speaking => p.format == ExerciseFormat.repeat ? 'Listen carefully' : 'Get ready',
-              PracticePhase.analysing => 'Checking how it went…',
-              _ => '',
-            }, style: context.tt.bodySmall, textAlign: TextAlign.center),
+            HoldToThink(
+              listening: s.phase == PracticePhase.listening,
+              onHold: s.onHold,
+              setHold: c.setHold,
+              voiceNote: s.voiceNote,
+              child: Column(children: [
+                ListeningIndicator(phase: s.micPhase, size: 92),
+                const SizedBox(height: 6),
+                Text(switch (s.phase) {
+                  PracticePhase.listening when s.onHold => 'Thinking time: auto-end paused while you hold',
+                  PracticePhase.listening when s.turnState == TurnState.armed => 'Pause to finish, or tap Done',
+                  PracticePhase.listening => p.format == ExerciseFormat.read ? 'Start reading' : "Speak when you're ready",
+                  PracticePhase.speaking => p.format == ExerciseFormat.repeat ? 'Listen carefully' : 'Get ready',
+                  PracticePhase.analysing => 'Checking how it went…',
+                  _ => '',
+                }, style: context.tt.bodySmall, textAlign: TextAlign.center),
+              ]),
+            ),
           ] else if (s.attempts.isEmpty) ...[
             const SizedBox(height: 18),
             Text('Read the lesson, then tap Start.', style: context.tt.bodySmall, textAlign: TextAlign.center),

@@ -8,7 +8,8 @@ import '../../core/api/api_client.dart';
 import '../../core/api/key_headers.dart';
 import '../../core/permissions/mic_permission.dart';
 import '../../core/platform/screen_awake.dart';
-import '../../providers/tts/tts_provider.dart';
+import '../../core/stt/device_stt.dart' show fillerPrompt;
+import '../../providers/tts/line_speaker.dart';
 import '../interview/interview_controller.dart' show micPermissionProvider, recordingsDirProvider;
 import '../interview/mic/answer_recorder.dart';
 import '../interview/mic/mic_stream.dart';
@@ -20,7 +21,8 @@ enum TechPhase { ready, speaking, listening, analysing, feedback, error }
 
 class TechPracticeState {
   const TechPracticeState({this.phase = TechPhase.ready, this.prob = 0,
-      this.turnState = TurnState.idle, this.result, this.error});
+      this.turnState = TurnState.idle, this.result, this.error, this.onHold = false,
+      this.voiceNote});
   final TechPhase phase;
   final double prob;
   final TurnState turnState;
@@ -28,6 +30,12 @@ class TechPracticeState {
   /// The /v1/tech/answer body of the latest attempt.
   final Map<String, dynamic>? result;
   final ApiException? error;
+
+  /// Press and hold to think: silence won't end the answer while held.
+  final bool onHold;
+
+  /// Why the phone voice is reading instead of the Gemini voice (null = all fine).
+  final String? voiceNote;
 
   bool get busy => phase == TechPhase.speaking || phase == TechPhase.listening || phase == TechPhase.analysing;
 
@@ -39,13 +47,15 @@ class TechPracticeState {
       };
 
   TechPracticeState copyWith({TechPhase? phase, double? prob, TurnState? turnState,
-          Map<String, dynamic>? result, ApiException? error}) =>
+          Map<String, dynamic>? result, ApiException? error, bool? onHold, String? voiceNote}) =>
       TechPracticeState(
         phase: phase ?? this.phase,
         prob: prob ?? this.prob,
         turnState: turnState ?? this.turnState,
         result: result ?? this.result,
         error: error,
+        onHold: onHold ?? this.onHold,
+        voiceNote: voiceNote ?? this.voiceNote,
       );
 }
 
@@ -55,7 +65,7 @@ class TechPracticeState {
 class TechPracticeController extends Notifier<TechPracticeState> {
   MicStream? _mic;
   AnswerRecorder? _rec;
-  TtsProvider? _tts;
+  LineSpeaker? _voice;
 
   @override
   TechPracticeState build() {
@@ -76,14 +86,15 @@ class TechPracticeController extends Notifier<TechPracticeState> {
     await ScreenAwake.set(true);
     await _mic!.open();
     if (!ref.mounted) return;
-    _tts = ref.read(ttsProvider);
-    await _tts!.speak(question['q'] as String, voice: settings.voice, rate: settings.ttsRate);
+    _voice ??= lineSpeakerFor(ref, settings);
+    await _voice!.speak(question['q'] as String);
     if (!ref.mounted) return;
 
     final docs = await ref.read(recordingsDirProvider)();
     final repo = await ref.read(sessionRepositoryProvider.future);
     final path = p.join(docs, 'recordings', 'practice', '${repo.newId()}.wav');
-    state = state.copyWith(phase: TechPhase.listening, turnState: TurnState.waitingForSpeech);
+    state = state.copyWith(phase: TechPhase.listening, turnState: TurnState.waitingForSpeech,
+        onHold: false, voiceNote: _voice!.note);
     var frames = 0;
     final rec = await _rec!.listen(
       wavPath: path,
@@ -94,6 +105,7 @@ class TechPracticeController extends Notifier<TechPracticeState> {
     );
     await _closeMic();
     if (!ref.mounted || rec.cancelled) return;
+    state = state.copyWith(onHold: false);
     if (!rec.heardSpeech) {
       await AnswerRecorder.deleteIfExists(rec.path);
       return _fail(ApiException('NO_SPEECH', "We didn't hear you. Try again when you're ready."));
@@ -103,13 +115,17 @@ class TechPracticeController extends Notifier<TechPracticeState> {
     try {
       final api = await ref.read(apiClientProvider.future);
       final keys = ref.read(keyHeadersProvider);
+      // On-phone Whisper (if on): only the transcript is sent, no audio and no Groq key.
+      final phone = await phoneTranscriptFor(ref, settings, rec.path, '${question['q']} $fillerPrompt');
       final result = await api.techAnswer(
         wavPath: rec.path,
         areaId: areaId,
         topicId: topicId,
         questionId: question['id'] as String,
-        headers: await keys.forCaps([Capability.stt, Capability.reportLlm, Capability.reportLlmFallback]),
+        headers: await keys.forCaps(
+            [if (phone == null) Capability.stt, Capability.reportLlm, Capability.reportLlmFallback]),
         speechRegions: rec.speechRegions,
+        phoneTranscript: phone,
       );
       await (await ref.read(techRepositoryProvider.future)).saveAttempt(
           areaId: areaId, topicId: topicId, questionId: question['id'] as String,
@@ -129,6 +145,13 @@ class TechPracticeController extends Notifier<TechPracticeState> {
 
   void done() => _rec?.done();
 
+  /// Press and hold anywhere on the listening area while you think (as in the interview).
+  void setHold(bool on) {
+    if (state.phase != TechPhase.listening || _rec == null || state.onHold == on) return;
+    _rec!.setHold(on);
+    state = state.copyWith(onHold: on);
+  }
+
   void _fail(ApiException e) {
     if (ref.mounted) state = state.copyWith(phase: TechPhase.error, error: e);
   }
@@ -143,7 +166,7 @@ class TechPracticeController extends Notifier<TechPracticeState> {
   void _cleanup() {
     _rec?.cancel();
     unawaited(_closeMic());
-    unawaited(_tts?.stop());
+    unawaited(_voice?.stop());
   }
 }
 

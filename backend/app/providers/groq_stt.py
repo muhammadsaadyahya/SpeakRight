@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import logging
+
 import httpx
 
 from app.core.config import Settings
-from app.core.errors import ProviderBadResponseError
+from app.core.errors import ProviderBadResponseError, ProviderUnavailableError
 from app.providers.base import Segment, Transcript, Word
 from app.providers.http_errors import network_errors, raise_for_provider_status
+
+logger = logging.getLogger("speakright.provider")  # safe details only, never keys
 
 # Whisper tends to "clean up" speech and drop fillers. A prompt that is
 # itself full of fillers nudges it to keep them (TRD §4.4). Tested in week 1
@@ -46,16 +50,32 @@ class GroqWhisperStt:
         }
         if prompt:
             data["prompt"] = prompt
-        async with network_errors(self.name, "stt"):
-            resp = await self._client.post(
-                f"{self._settings.groq_base_url}/audio/transcriptions",
-                headers=self._headers(),
-                data=data,
-                files={"file": (filename, audio, mime)},
-                timeout=self._settings.provider_timeout_s,
-            )
-        raise_for_provider_status(resp, self.name, "stt")
-        return parse_verbose_json(resp)
+        timeout = self.timeout_for(len(audio))
+        # One automatic retry when Groq timed out, dropped the connection or had a 5xx
+        # (all "unavailable"): before this, the user had to press retry by hand. A wrong
+        # key, rate limit or bad audio would fail again, so those are not retried.
+        for attempt in (1, 2):
+            try:
+                async with network_errors(self.name, "stt"):
+                    resp = await self._client.post(
+                        f"{self._settings.groq_base_url}/audio/transcriptions",
+                        headers=self._headers(),
+                        data=data,
+                        files={"file": (filename, audio, mime)},
+                        timeout=timeout,
+                    )
+                raise_for_provider_status(resp, self.name, "stt")
+                return parse_verbose_json(resp)
+            except ProviderUnavailableError as err:
+                if attempt == 2:
+                    raise
+                logger.warning("STT groq failed (%s); retrying once", err.detail)
+        raise AssertionError("unreachable")
+
+    def timeout_for(self, n_bytes: int) -> float:
+        """Longer answers = bigger uploads, so they get more time (see config)."""
+        s = self._settings
+        return s.stt_timeout_s + s.stt_timeout_per_mb_s * n_bytes / 1_000_000
 
     async def verify(self) -> None:
         async with network_errors(self.name, "stt"):

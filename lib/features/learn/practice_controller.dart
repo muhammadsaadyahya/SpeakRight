@@ -8,7 +8,8 @@ import '../../core/api/api_client.dart';
 import '../../core/api/key_headers.dart';
 import '../../core/permissions/mic_permission.dart';
 import '../../core/platform/screen_awake.dart';
-import '../../providers/tts/tts_provider.dart';
+import '../../core/stt/device_stt.dart' show fillerPrompt;
+import '../../providers/tts/line_speaker.dart';
 import '../interview/interview_controller.dart' show micPermissionProvider, recordingsDirProvider;
 import '../interview/mic/answer_recorder.dart';
 import '../interview/mic/mic_stream.dart';
@@ -25,6 +26,8 @@ class PracticeState {
     this.turnState = TurnState.idle,
     this.attempts = const [],
     this.error,
+    this.onHold = false,
+    this.voiceNote,
   });
   final PracticePhase phase;
   final double prob;
@@ -35,6 +38,12 @@ class PracticeState {
   final List<Map<String, dynamic>> attempts;
   final ApiException? error;
 
+  /// Press and hold to think: silence won't end the answer while held.
+  final bool onHold;
+
+  /// Why the phone voice is reading instead of the Gemini voice (null = all fine).
+  final String? voiceNote;
+
   MicPhase get micPhase => switch (phase) {
         PracticePhase.speaking => MicPhase.interviewerSpeaking,
         PracticePhase.listening => MicPhase.listening,
@@ -43,13 +52,16 @@ class PracticeState {
       };
 
   PracticeState copyWith({PracticePhase? phase, double? prob, TurnState? turnState,
-          List<Map<String, dynamic>>? attempts, ApiException? error}) =>
+          List<Map<String, dynamic>>? attempts, ApiException? error, bool? onHold,
+          String? voiceNote}) =>
       PracticeState(
         phase: phase ?? this.phase,
         prob: prob ?? this.prob,
         turnState: turnState ?? this.turnState,
         attempts: attempts ?? this.attempts,
         error: error,
+        onHold: onHold ?? this.onHold,
+        voiceNote: voiceNote ?? this.voiceNote,
       );
 }
 
@@ -59,7 +71,7 @@ class PracticeState {
 class PracticeController extends Notifier<PracticeState> {
   MicStream? _mic;
   AnswerRecorder? _rec;
-  TtsProvider? _tts; // kept: providers can't be read while this one is disposed
+  LineSpeaker? _voice; // kept: providers can't be read while this one is disposed
 
   @override
   PracticeState build() {
@@ -82,16 +94,17 @@ class PracticeController extends Notifier<PracticeState> {
     await ScreenAwake.set(true);
     await _mic!.open();
     if (!ref.mounted) return;
-    _tts = ref.read(ttsProvider);
+    _voice ??= lineSpeakerFor(ref, settings);
     // read: the text is on screen, so only a short cue; repeat/answer: say the line/question
     final say = practice.format == ExerciseFormat.read ? 'Read the text when you are ready.' : prompt;
-    await _tts!.speak(say, voice: settings.voice, rate: settings.ttsRate);
+    await _voice!.speak(say);
     if (!ref.mounted) return;
 
     final docs = await ref.read(recordingsDirProvider)();
     final repo = await ref.read(sessionRepositoryProvider.future);
     final path = p.join(docs, 'recordings', 'practice', '${repo.newId()}.wav');
-    state = state.copyWith(phase: PracticePhase.listening, turnState: TurnState.waitingForSpeech);
+    state = state.copyWith(phase: PracticePhase.listening, turnState: TurnState.waitingForSpeech,
+        onHold: false, voiceNote: _voice!.note);
     var frames = 0;
     final rec = await _rec!.listen(
       wavPath: path,
@@ -102,6 +115,7 @@ class PracticeController extends Notifier<PracticeState> {
     );
     await _closeMic();
     if (!ref.mounted || rec.cancelled) return;
+    state = state.copyWith(onHold: false);
     if (!rec.heardSpeech) {
       await AnswerRecorder.deleteIfExists(rec.path);
       return _fail(ApiException('NO_SPEECH', "We didn't hear you. Try again when you're ready."));
@@ -111,12 +125,19 @@ class PracticeController extends Notifier<PracticeState> {
     try {
       final api = await ref.read(apiClientProvider.future);
       final keys = ref.read(keyHeadersProvider);
+      final speech = practice.kind == PracticeKind.speech;
+      // Reading practice: NOT prompted with the text, or Whisper would "hear" skipped words.
+      final reading = speech && practice.format != ExerciseFormat.answer;
+      // On-phone Whisper (if on): Groq isn't needed; the audio still goes up for pitch.
+      final phone = await phoneTranscriptFor(
+          ref, settings, rec.path, reading ? fillerPrompt : '$prompt $fillerPrompt');
       final Map<String, dynamic> result;
-      if (practice.kind == PracticeKind.speech) {
+      if (speech) {
         result = await api.practiceSpeech(
           wavPath: rec.path,
           prompt: prompt,
-          headers: await keys.forCaps([Capability.stt]),
+          phoneTranscript: phone,
+          headers: await keys.forCaps([if (phone == null) Capability.stt]),
           speechRegions: rec.speechRegions,
           // read / repeat: the exact text, so reading accuracy can be checked
           referenceText: practice.format == ExerciseFormat.answer ? '' : prompt.replaceAll('/', ''),
@@ -128,8 +149,10 @@ class PracticeController extends Notifier<PracticeState> {
           questionType: practice.track.questionType,
           role: settings.lastRole,
           level: settings.lastLevel,
-          headers: await keys.forCaps([Capability.stt, Capability.reportLlm, Capability.reportLlmFallback]),
+          headers: await keys.forCaps(
+              [if (phone == null) Capability.stt, Capability.reportLlm, Capability.reportLlmFallback]),
           speechRegions: rec.speechRegions,
+          phoneTranscript: phone,
         );
         result = Map<String, dynamic>.from(resp['answer'] as Map);
       }
@@ -144,6 +167,13 @@ class PracticeController extends Notifier<PracticeState> {
   }
 
   void done() => _rec?.done();
+
+  /// Press and hold anywhere on the listening area while you think (as in the interview).
+  void setHold(bool on) {
+    if (state.phase != PracticePhase.listening || _rec == null || state.onHold == on) return;
+    _rec!.setHold(on);
+    state = state.copyWith(onHold: on);
+  }
 
   /// New prompt: forget the attempts.
   void reset() => state = const PracticeState();
@@ -162,7 +192,7 @@ class PracticeController extends Notifier<PracticeState> {
   void _cleanup() {
     _rec?.cancel();
     unawaited(_closeMic());
-    unawaited(_tts?.stop());
+    unawaited(_voice?.stop());
   }
 }
 

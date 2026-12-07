@@ -50,6 +50,8 @@ backend/venv/
 backend/.env
 backend/**/__pycache__/
 backend/.pytest_cache/
+# Free Indian voice model, downloaded on first run (~90 MB)
+backend/.cache/
 backend/.mypy_cache/
 backend/.ruff_cache/
 backend/htmlcov/

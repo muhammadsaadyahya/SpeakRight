@@ -12,6 +12,7 @@ import 'package:speakright/core/db/session_repository.dart';
 import 'package:speakright/core/permissions/mic_permission.dart';
 import 'package:speakright/core/settings/app_settings.dart';
 import 'package:speakright/core/storage/key_store.dart';
+import 'package:speakright/core/stt/device_stt.dart';
 import 'package:speakright/features/interview/interview_controller.dart';
 import 'package:speakright/features/retry/retry_controller.dart';
 import 'package:speakright/features/settings/voice_picker_screen.dart';
@@ -27,6 +28,23 @@ class FakeSettings extends SettingsController {
       ttsVoice: 'en-gb-x-rjs-network', ttsVoiceLocale: 'en-GB');
   @override
   Future<void> save(AppSettings s) async => state = AsyncData(s);
+}
+
+/// On-phone Whisper switched on (the model is "downloaded").
+class PhoneSttSettings extends FakeSettings {
+  @override
+  Future<AppSettings> build() async => (await super.build()).copyWith(sttOnDevice: true);
+}
+
+class FakeDeviceStt extends DeviceStt {
+  final prompts = <String>[];
+  @override
+  Future<bool> isDownloaded() async => true;
+  @override
+  Future<Map<String, dynamic>> transcribe(String wavPath, {required String prompt}) async {
+    prompts.add(prompt);
+    return {'text': 'I would add an index', 'words': [], 'segments': [], 'duration_s': 1.5};
+  }
 }
 
 void main() {
@@ -159,5 +177,31 @@ void main() {
     expect(back.ttsRate, 1.1);
     expect(AppSettings.fromRows({'tts_rate': '3.0'}).ttsRate, 1.2); // clamped to the slider
     expect(const AppSettings().voice, isNull); // phone default
+  });
+
+  test('on-phone Whisper: the phone transcript is sent and no Groq key is needed', () async {
+    final stt = FakeDeviceStt();
+    container.dispose();
+    container = ProviderContainer(overrides: [
+      settingsProvider.overrideWith(PhoneSttSettings.new),
+      deviceSttProvider.overrideWithValue(stt),
+      apiClientProvider.overrideWith(
+          (ref) async => ApiClient('http://laptop:8000', dio: Dio()..httpClientAdapter = backend)),
+      sessionRepositoryProvider.overrideWith((ref) async => repo),
+      keyHeadersProvider.overrideWithValue(
+          KeyHeaders(MemoryKeyStore({ProviderKey.stt: 'gsk_test', ProviderKey.llm: 'AIza_test'}))),
+      ttsProvider.overrideWithValue(tts),
+      micStreamFactoryProvider.overrideWithValue(() => mic),
+      recordingsDirProvider.overrideWithValue(() async => tmp.path),
+      micPermissionProvider.overrideWithValue(() async => MicPermissionResult.granted),
+    ]);
+    final s = await retryOnce(await turn());
+    expect(s.phase, RetryPhase.done);
+    final req = backend.requests.single;
+    expect(req.headers.containsKey('X-STT-Key'), isFalse); // Groq not needed
+    final fields = Map.fromEntries((req.data as FormData).fields);
+    expect(fields['transcript'], contains('I would add an index'));
+    expect((req.data as FormData).files.single.key, 'audio'); // still sent, for pitch
+    expect(stt.prompts.single, startsWith('How do indexes speed up reads?')); // question helps spelling
   });
 }

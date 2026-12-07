@@ -24,7 +24,8 @@ def anyio_backend():
 @pytest.fixture
 def settings() -> Settings:
     # _env_file=None: tests never read the developer's real .env
-    return Settings(_env_file=None)
+    # indic_tts_preload=False: tests never download the Indian voice model
+    return Settings(_env_file=None, indic_tts_preload=False)
 
 
 @pytest.fixture

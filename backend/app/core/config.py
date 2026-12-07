@@ -67,6 +67,15 @@ class Settings(BaseSettings):
     report_llm_fallback_timeout_s: float = 60.0
 
     provider_timeout_s: float = 8.0
+    # Free Indian voice on our server (owner 2026-12-03, app/providers/indic_tts.py).
+    indic_tts_dir: Path = BACKEND_DIR / ".cache" / "indic_tts"  # ~90 MB, git-ignored
+    indic_tts_threads: int = 2  # CPU threads per line (the dev laptop has 2 cores)
+    indic_tts_preload: bool = True  # download + load in the background at startup
+    # Transcription (owner incident 2026-11-26): a flat 8 s failed on long answers, since
+    # the laptop must upload the whole WAV to Groq first (~32 KB per second of speech).
+    # Wait 15 s + 5 s per MB instead (45 s answer ~1.4 MB -> ~22 s; 3 min ~5.8 MB -> ~44 s).
+    stt_timeout_s: float = 15.0
+    stt_timeout_per_mb_s: float = 5.0
     max_audio_bytes: int = 10 * 1024 * 1024
 
     # Dev-only keys for scripts/. API endpoints never read these.

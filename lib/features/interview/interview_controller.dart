@@ -8,12 +8,14 @@ import '../../app/providers.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/voice_stream.dart';
 import '../../providers/tts/pcm_voice_player.dart';
+import '../settings/voice_catalog.dart';
 import '../../core/api/key_headers.dart';
 import '../../core/db/session_repository.dart';
 import '../../core/permissions/mic_permission.dart';
 import '../../core/platform/screen_awake.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/storage/document_store.dart';
+import '../../core/stt/device_stt.dart' show fillerPrompt;
 import '../../providers/tts/tts_provider.dart';
 import '../report/analysis_queue.dart';
 import 'mic/answer_recorder.dart';
@@ -159,6 +161,9 @@ class InterviewController extends Notifier<InterviewUiState> {
   final Stopwatch _sw = Stopwatch();
 
   Map<String, dynamic> _engineState = {};
+  // Whisper prompt for the next answer (topic key terms + fillers), from the backend; used
+  // only by on-phone Whisper (Groq gets it on the server).
+  String? _sttPrompt;
   String? _sessionId;
   String _docsDir = '';
   int _turnIdx = 0;
@@ -170,10 +175,11 @@ class InterviewController extends Notifier<InterviewUiState> {
   bool _repeatRequested = false;
   // The last real question (not the "Take your time…" reprompt), so Repeat replays it.
   ({String text, String kind, String? type})? _asked;
-  // Premium Gemini voice (week 4): streamed with each reply; the phone voice is the fallback.
+  // Server voice (Gemini week 4, free Indian voice 2026-12-03): streamed with each reply.
+  // Gemini fails -> the Indian voice; that fails too -> the phone voice.
   VoicePlayer? _voice;
   StreamSubscription<TtsEvent>? _voiceSub;
-  bool _geminiOff = false; // turned off for this interview after a limit/key error
+  String? _switchedVoice; // set for the rest of the interview after a fallback ('' = phone)
   bool _lastAudioIsAsked = false; // the player's saved audio is the current question
   bool _ending = false;
   Future<RecordedAnswer>? _inFlight; // the answer being recorded right now
@@ -239,7 +245,8 @@ class InterviewController extends Notifier<InterviewUiState> {
             mode: mode,
             cvText: cv,
             jdText: jd,
-            ttsVoice: _wantGemini ? _settings.geminiVoice : '',
+            ttsVoice: _voiceNow,
+            ttsFallback: _fallbackVoice,
             persona: _settings.interviewer),
         _mic!.open(),
       ]);
@@ -252,6 +259,7 @@ class InterviewController extends Notifier<InterviewUiState> {
     }
 
     _engineState = Map<String, dynamic>.from(resp['state'] as Map);
+    _sttPrompt = resp['stt_prompt'] as String?;
     _sessionId = await _repo.createSession(
         role: role, level: level, lengthMin: lengthMin, engineState: _engineState);
     await ref.read(settingsProvider.notifier).save(
@@ -267,24 +275,45 @@ class InterviewController extends Notifier<InterviewUiState> {
         voice: resp['_voice'] as VoiceStream?);
   }
 
-  bool get _wantGemini => _settings.usesGemini && !_geminiOff;
+  /// The server voice to ask for now ('' = the phone speaks).
+  String get _voiceNow => _switchedVoice ?? _settings.serverVoice;
 
-  /// Speaks [message]: the streamed Gemini voice when it came with the reply, else (or if
+  /// Only Gemini needs the Gemini key (each request gets only the keys it needs).
+  bool get _wantGemini => _voiceNow.isNotEmpty && !isIndianVoice(_voiceNow);
+
+  /// With Gemini, the free Indian voice of the interviewer's gender is the backup.
+  String get _fallbackVoice => _wantGemini
+      ? indianVoiceFor((interviewerById(_settings.interviewer) ?? interviewers.first).gender)
+      : '';
+
+  /// Speaks [message]: the streamed server voice when it came with the reply, else (or if
   /// no audio arrived) the phone's own voice. Completes when speech has finished.
   Future<void> _say(String message, VoiceStream? voice, {bool asked = false}) async {
     if (voice != null && _voice != null) {
       final played = await _voice!.play(voice.pcm, sampleRate: voice.sampleRate);
+      final switched = await voice.fallback;
       final err = await voice.error;
+      if (switched != null && switched.isNotEmpty && _switchedVoice != switched) {
+        // Gemini failed (e.g. the free tier's 10 a day): stay on the Indian voice instead
+        // of waiting on Gemini every turn.
+        _switchedVoice = switched;
+        if (ref.mounted) {
+          state = state.copyWith(backupNote: err == null && played > 0
+              ? "The Gemini voice isn't available, so the free Indian voice is speaking for the rest of this interview."
+              : null);
+        }
+      }
       if (played > 0) {
         _lastAudioIsAsked = asked;
         return;
       }
       if (err != null) {
-        _geminiOff = true; // e.g. the free tier's 10 a day: don't wait on it every turn
+        final wasGemini = _wantGemini;
+        _switchedVoice = ''; // phone voice for the rest of the interview
         if (ref.mounted) {
-          state = state.copyWith(backupNote: err.contains('RATE_LIMITED')
+          state = state.copyWith(backupNote: wasGemini && err.contains('RATE_LIMITED')
               ? "Gemini voice limit reached, so the phone's voice is speaking for the rest of this interview."
-              : "The Gemini voice isn't available right now, so the phone's voice is speaking.");
+              : "The server voice isn't available right now, so the phone's voice is speaking.");
         }
       }
     }
@@ -367,10 +396,16 @@ class InterviewController extends Notifier<InterviewUiState> {
     _engineState['elapsed_s'] = _sw.elapsedMilliseconds / 1000;
     final noAnswer = rec.reason == TurnEndReason.noAnswer || !rec.heardSpeech;
 
+    // On-phone Whisper (if switched on): no Groq key and no audio upload for this turn.
+    final phone = noAnswer
+        ? null
+        : await phoneTranscriptFor(ref, _settings, rec.path, _sttPrompt ?? fillerPrompt);
+    if (!_alive) return;
+
     final Map<String, dynamic> resp;
     try {
       final headers = await _keys.forCaps([
-        if (!noAnswer) Capability.stt,
+        if (!noAnswer && phone == null) Capability.stt,
         Capability.liveLlm,
         Capability.liveLlmFallback,
         if (_wantGemini) Capability.tts,
@@ -378,7 +413,7 @@ class InterviewController extends Notifier<InterviewUiState> {
       resp = await _api.turn(state: _engineState, headers: headers,
           wavPath: noAnswer ? null : rec.path, noAnswer: noAnswer,
           liveSpeed: _settings.interviewerSpeed, speechRegions: rec.speechRegions,
-          ttsVoice: _wantGemini ? _settings.geminiVoice : '');
+          ttsVoice: _voiceNow, ttsFallback: _fallbackVoice, phoneTranscript: phone);
     } on ApiException catch (e) {
       _latencyFrom = null;
       // Keep the recording: Retry resends the SAME audio (PRD US-3.6 AC2).
@@ -415,6 +450,7 @@ class InterviewController extends Notifier<InterviewUiState> {
           sessionId: _sessionId!, turnId: turnId, wavPath: rec.path, transcript: transcript);
     }
     _engineState = Map<String, dynamic>.from(resp['state'] as Map);
+    _sttPrompt = resp['stt_prompt'] as String?;
     await _repo.updateSession(_sessionId!, engineState: _engineState);
     if (text.isNotEmpty) state = state.copyWith(answers: state.answers + 1);
     _noteBackup(resp['llm']);

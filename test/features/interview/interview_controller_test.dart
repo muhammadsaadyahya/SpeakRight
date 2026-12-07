@@ -287,6 +287,28 @@ void main() {
       sub.close();
     });
 
+    test('Gemini fails: the free Indian voice says the line instead, and the app says why', () async {
+      final body = [
+        jsonEncode({...opening, 'audio': {'format': 'pcm_s16le', 'sample_rate': 24000}}),
+        jsonEncode({'voice_fallback': {'code': 'TTS_RATE_LIMITED', 'voice': 'indic-female'}}),
+        jsonEncode({'pcm': base64Encode(List.filled(8, 1))}),
+        jsonEncode({'end': true}),
+      ].join('\n');
+      backend.routes['/v1/interview/start'] = (_) => (200, RawBody(body));
+      final sub = c.listen(interviewControllerProvider, (_, __) {});
+      final listening = Completer<void>();
+      mic.onResume = () { if (!listening.isCompleted) listening.complete(); };
+      unawaited(c.read(interviewControllerProvider.notifier).start(role: 'backend', level: 'junior', lengthMin: 5));
+      await listening.future.timeout(const Duration(seconds: 5));
+      final req = backend.requests.firstWhere((r) => r.path == '/v1/interview/start');
+      expect((req.data as Map)['tts_fallback'], 'indic-female'); // the default interviewer is female
+      expect(voice.played, [8]); // the Indian voice played
+      expect(tts.spoken, isEmpty); // not the phone voice
+      expect(c.read(interviewControllerProvider).backupNote, contains('free Indian voice'));
+      await c.read(interviewControllerProvider.notifier).endInterview();
+      sub.close();
+    });
+
     test('a Gemini limit falls back to the phone voice and says why', () async {
       backend.routes['/v1/interview/start'] = (_) => (200, RawBody(ndjson(opening, fail: true)));
       final sub = c.listen(interviewControllerProvider, (_, __) {});
@@ -305,7 +327,7 @@ void main() {
 class GeminiSettings extends SettingsController {
   @override
   Future<AppSettings> build() async => const AppSettings(backendUrl: 'http://laptop:8000',
-      silenceMs: 1000, privacyAccepted: true, geminiVoice: 'en-in-advisor-6');
+      silenceMs: 1000, privacyAccepted: true, serverVoice: 'en-in-advisor-6');
   @override
   Future<void> save(AppSettings s) async => state = AsyncData(s);
 }

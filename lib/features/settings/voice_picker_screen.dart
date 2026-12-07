@@ -7,6 +7,7 @@ import '../../app/widgets.dart';
 import '../../core/api/api_client.dart';
 import '../../core/api/key_headers.dart';
 import '../../core/api/voice_stream.dart';
+import '../../core/settings/app_settings.dart';
 import '../../providers/tts/pcm_voice_player.dart';
 import '../../providers/tts/tts_provider.dart';
 import 'voice_catalog.dart';
@@ -41,8 +42,9 @@ const _regions = {
 /// Interviewer + voice (PRD F7 AC2; owner design 2026-11-27). Two separate choices:
 /// 1. Your interviewer: a named person whose traits change HOW questions are asked.
 ///    Works with any voice.
-/// 2. Voice: the free phone voice, or (premium) the interviewer's own natural Gemini voice,
-///    which needs a Gemini key with billing; the phone voice is always the fallback.
+/// 2. Voice: the free phone voice; the free Indian voice made on our server (2026-12-03);
+///    or (premium) the interviewer's own natural Gemini voice, which needs a Gemini key with
+///    billing. Gemini falls back to the Indian voice, which falls back to the phone voice.
 class VoicePickerScreen extends ConsumerStatefulWidget {
   const VoicePickerScreen({super.key});
   @override
@@ -65,24 +67,29 @@ class _VoicePickerScreenState extends ConsumerState<VoicePickerScreen> {
     if (mounted) setState(() => _playing = null);
   }
 
-  /// Preview an interviewer in the voice they will actually use (Gemini or phone).
-  Future<void> _previewInterviewer(Interviewer i, bool gemini) async {
+  /// Preview an interviewer in the voice they will actually use (Gemini, Indian or phone).
+  Future<void> _previewInterviewer(Interviewer i, AppSettings s) async {
     final line = "Hi, I'm ${i.name}. Tell me about a project you're proud of, and what you'd do "
         'differently.';
-    if (!gemini) return _previewPhone(null, text: line);
+    if (!s.usesServerVoice) return _previewPhone(null, text: line);
+    final indian = s.usesIndianVoice;
+    final voiceId = indian ? indianVoiceFor(i.gender) : i.voiceId;
     setState(() {
       _playing = i.id;
       _previewError = null;
     });
     try {
       final api = await ref.read(apiClientProvider.future);
-      final headers = await ref.read(keyHeadersProvider).forCaps([Capability.tts]);
-      final resp = await api.voicePreview(voice: i.voiceId, text: line, headers: headers);
+      final headers =
+          indian ? <String, String>{} : await ref.read(keyHeadersProvider).forCaps([Capability.tts]);
+      final resp = await api.voicePreview(voice: voiceId, text: line, headers: headers);
       final voice = resp['_voice'] as VoiceStream?;
       final played = voice == null ? 0 : await _player.play(voice.pcm, sampleRate: voice.sampleRate);
       final err = voice == null ? null : await voice.error;
       if (played == 0 && mounted) {
-        setState(() => _previewError = err != null && err.contains('RATE_LIMITED')
+        setState(() => _previewError = indian
+            ? "Couldn't play the Indian voice. Check that the SpeakRight server is running."
+            : err != null && err.contains('RATE_LIMITED')
             ? 'Gemini voice limit reached. Free keys get about 10 lines a day; enable billing '
                 'on your Gemini key for interviews.'
             : "Couldn't play the Gemini voice. Check your Gemini key in Settings.");
@@ -147,8 +154,11 @@ class _VoicePickerScreenState extends ConsumerState<VoicePickerScreen> {
                   selected: s.interviewer == i.id,
                   onTap: () => ctl.save(s.copyWith(
                     interviewer: i.id,
-                    // the Gemini voice follows the interviewer when it is on
-                    geminiVoice: s.usesGemini ? i.voiceId : '',
+                    // the server voice follows the interviewer (their Gemini voice, or the
+                    // Indian voice of their gender)
+                    serverVoice: s.usesGemini
+                        ? i.voiceId
+                        : s.usesIndianVoice ? indianVoiceFor(i.gender) : '',
                   )),
                 ),
                 const SizedBox(height: 10),
@@ -156,7 +166,7 @@ class _VoicePickerScreenState extends ConsumerState<VoicePickerScreen> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
-                  onPressed: () => _previewInterviewer(who, s.usesGemini),
+                  onPressed: () => _previewInterviewer(who, s),
                   icon: Icon(_playing == who.id || _playing == ''
                       ? Icons.graphic_eq_rounded
                       : Icons.play_circle_fill_rounded),
@@ -172,8 +182,17 @@ class _VoicePickerScreenState extends ConsumerState<VoicePickerScreen> {
                 icon: Icons.phone_android_rounded,
                 title: 'Phone voice · free',
                 subtitle: 'Instant and private: speech is made on your phone. Pick it below.',
-                selected: !s.usesGemini,
-                onTap: () => ctl.save(s.copyWith(geminiVoice: '')),
+                selected: !s.usesServerVoice,
+                onTap: () => ctl.save(s.copyWith(serverVoice: '')),
+              ),
+              const SizedBox(height: 10),
+              SelectTile(
+                icon: Icons.record_voice_over_rounded,
+                title: 'Indian voice · free',
+                subtitle: 'An Indian English ${who.gender.toLowerCase()} voice made on the SpeakRight '
+                    'server. No key or limit. Clearer than the phone voice, less expressive than Gemini.',
+                selected: s.usesIndianVoice,
+                onTap: () => ctl.save(s.copyWith(serverVoice: indianVoiceFor(who.gender))),
               ),
               const SizedBox(height: 10),
               SelectTile(
@@ -185,10 +204,10 @@ class _VoicePickerScreenState extends ConsumerState<VoicePickerScreen> {
                 title: "Natural Gemini voice · ${who.name}'s own voice",
                 subtitle: 'Indian English with real intonation. Requires a Gemini key with billing '
                     '(about 2–3 cents per interview); free keys get about 10 lines a day. '
-                    'Falls back to the phone voice.',
+                    'Falls back to the free Indian voice.',
                 tags: const ['Premium'],
                 selected: s.usesGemini,
-                onTap: () => ctl.save(s.copyWith(geminiVoice: who.voiceId)),
+                onTap: () => ctl.save(s.copyWith(serverVoice: who.voiceId)),
               ),
               if (_previewError != null) ...[
                 const SizedBox(height: 10),
@@ -200,8 +219,8 @@ class _VoicePickerScreenState extends ConsumerState<VoicePickerScreen> {
               const SizedBox(height: 22),
               Text('Phone voices', style: context.tt.titleMedium),
               const SizedBox(height: 4),
-              Text(s.usesGemini
-                  ? 'Used when the Gemini voice is unavailable.'
+              Text(s.usesServerVoice
+                  ? 'Used when the server voice is unavailable.'
                   : 'Pick the one you like best.', style: context.tt.bodySmall),
               const SizedBox(height: 12),
               SrCard(

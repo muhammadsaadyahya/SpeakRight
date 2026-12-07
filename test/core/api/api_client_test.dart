@@ -73,4 +73,15 @@ void main() {
   test('ApiException.toString never contains headers', () {
     expect(ApiException('X', 'y').toString(), 'ApiException(X)');
   });
+
+  test('upload timeouts grow with the answer (slow mobile data)', () {
+    const base = Duration(seconds: 75);
+    final short = uploadTimeouts(0, base);
+    expect(short.send, const Duration(seconds: 15));
+    expect(short.receive, const Duration(seconds: 105)); // + 2 x 15 s for transcription
+
+    final long = uploadTimeouts(5760000, base); // 3-minute WAV, ~5.8 MB
+    expect(long.send.inSeconds, 107); // 15 s + 92 s at 0.5 Mbps
+    expect(long.receive.inSeconds, 162); // 75 s + 2 x (15 s + 28.8 s)
+  });
 }

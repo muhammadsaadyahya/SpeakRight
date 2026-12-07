@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:dio/dio.dart';
 
@@ -32,6 +33,22 @@ const interviewTimeout = Duration(seconds: 75);
 
 /// The report can take a while (one AI pass + backup), and pitch analysis ~22 s per answer.
 const reportTimeout = Duration(seconds: 150);
+
+/// Timeouts for a request that uploads an answer of [bytes] (slow-internet fix, 2026-12-03).
+///
+/// dio's sendTimeout covers the WHOLE upload, so the old fixed 15 s failed for answers
+/// longer than about a minute on slow mobile data (a WAV is ~32 KB per second of speech).
+/// Now: 15 s + the time the file takes at 0.5 Mbps (below our 1-5 Mbps design range), so a
+/// 3-minute answer (~5.8 MB) gets ~107 s.
+///
+/// The wait for the reply ([base] = what the endpoint needs after transcription) also grows,
+/// because the server waits 15 s + 5 s per MB for Groq and retries once (backend config).
+({Duration send, Duration receive}) uploadTimeouts(int bytes, Duration base) {
+  const bytesPerSecond = 62500; // 0.5 Mbps
+  final sendMs = 15000 + bytes * 1000 ~/ bytesPerSecond;
+  final sttMs = 2 * (15000 + 5 * bytes ~/ 1000); // 2 tries x (15 s + 5 s per MB)
+  return (send: Duration(milliseconds: sendMs), receive: base + Duration(milliseconds: sttMs));
+}
 
 /// Talks to the SpeakRight backend with dio (TRD O4).
 /// No logging interceptor on purpose: request headers carry API keys.
@@ -99,6 +116,12 @@ class ApiClient {
         status: e.response?.statusCode);
   }
 
+  /// [base] options plus timeouts sized for uploading the WAV at [wavPath].
+  static Future<Options> _upload(String wavPath, Options base, Duration receiveBase) async {
+    final t = uploadTimeouts(await File(wavPath).length(), receiveBase);
+    return base.copyWith(sendTimeout: t.send, receiveTimeout: t.receive);
+  }
+
   Future<String> health() => _call(() => _dio.get('/health'), (d) => '${d['version']}');
 
   /// Returns results keyed by capability name (stt, live_llm, ...).
@@ -123,6 +146,7 @@ class ApiClient {
     String cvText = '',
     String jdText = '',
     String ttsVoice = '',
+    String ttsFallback = '',
     String persona = '',
   }) =>
       _callVoice(
@@ -138,6 +162,7 @@ class ApiClient {
               if (cvText.isNotEmpty) 'cv_text': cvText,
               if (jdText.isNotEmpty) 'jd_text': jdText,
               if (ttsVoice.isNotEmpty) 'tts_voice': ttsVoice,
+              if (ttsFallback.isNotEmpty) 'tts_fallback': ttsFallback,
               if (persona.isNotEmpty) 'persona': persona,
             },
             options: extra.copyWith(headers: headers, receiveTimeout: interviewTimeout)),
@@ -153,26 +178,37 @@ class ApiClient {
     String liveSpeed = 'thorough',
     List<List<int>>? speechRegions,
     String ttsVoice = '',
+    String ttsFallback = '',
+    Map<String, dynamic>? phoneTranscript,
   }) async {
+    // On-phone Whisper: send its transcript instead of the audio (no upload, no Groq key).
+    final sendAudio = wavPath != null && !noAnswer && phoneTranscript == null;
     final form = FormData.fromMap({
       'state': jsonEncode(state),
+      if (phoneTranscript != null && !noAnswer) 'transcript': jsonEncode(phoneTranscript),
       if (ttsVoice.isNotEmpty) 'tts_voice': ttsVoice,
+      if (ttsFallback.isNotEmpty) 'tts_fallback': ttsFallback,
       if (speechRegions != null && speechRegions.isNotEmpty && !noAnswer)
         'speech_regions': jsonEncode(speechRegions),
       'no_answer': noAnswer ? 'true' : 'false',
       'live_speed': liveSpeed,
-      if (wavPath != null && !noAnswer)
+      if (sendAudio)
         'audio': await MultipartFile.fromFile(wavPath,
             filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
     });
+    final timeouts = sendAudio
+        ? await _upload(wavPath, Options(), interviewTimeout)
+        : Options(receiveTimeout: interviewTimeout);
     return _callVoice(
       (extra) => _dio.post('/v1/interview/turn', data: form,
-          options: extra.copyWith(headers: headers, receiveTimeout: interviewTimeout)),
+          options: extra.copyWith(headers: headers, sendTimeout: timeouts.sendTimeout,
+              receiveTimeout: timeouts.receiveTimeout)),
       ttsVoice.isNotEmpty,
     );
   }
 
-  /// Hear a Gemini interviewer (Settings → Interviewer voice). Needs the TTS key.
+  /// Hear an interviewer voice (Settings → Interviewer voice). Gemini voices need the TTS
+  /// key; the free Indian voices need no key.
   Future<Map<String, dynamic>> voicePreview({
     required String voice,
     required String text,
@@ -185,6 +221,21 @@ class ApiClient {
         true,
       );
 
+  /// Speak one line in a server voice (Gemini or the free Indian one) outside an interview
+  /// (Retry, Learn, Technical prep). [fallback]: the Indian voice to use if Gemini fails.
+  Future<Map<String, dynamic>> say({
+    required String voice,
+    required String text,
+    required Map<String, String> headers,
+    String fallback = '',
+  }) =>
+      _callVoice(
+        (extra) => _dio.post('/v1/interview/say',
+            data: {'voice': voice, 'text': text, if (fallback.isNotEmpty) 'fallback': fallback},
+            options: extra.copyWith(headers: headers, receiveTimeout: interviewTimeout)),
+        true,
+      );
+
   /// Learn > Voice training: how you spoke (pace, pauses, fillers…), no AI judge.
   Future<Map<String, dynamic>> practiceSpeech({
     required String wavPath,
@@ -192,18 +243,21 @@ class ApiClient {
     required Map<String, String> headers,
     List<List<int>>? speechRegions,
     String referenceText = '',
+    Map<String, dynamic>? phoneTranscript,
   }) async {
     final form = FormData.fromMap({
       'prompt': prompt,
+      // the audio still goes up (pitch analysis); the transcript just skips Groq
+      if (phoneTranscript != null) 'transcript': jsonEncode(phoneTranscript),
       if (referenceText.isNotEmpty) 'reference_text': referenceText,
       if (speechRegions != null && speechRegions.isNotEmpty)
         'speech_regions': jsonEncode(speechRegions),
       'audio': await MultipartFile.fromFile(wavPath,
           filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
     });
+    final options = await _upload(wavPath, Options(headers: headers), reportTimeout);
     return _call(
-      () => _dio.post('/v1/practice/speech', data: form,
-          options: Options(headers: headers, receiveTimeout: reportTimeout)),
+      () => _dio.post('/v1/practice/speech', data: form, options: options),
       (d) => Map<String, dynamic>.from(d as Map),
     );
   }
@@ -227,9 +281,12 @@ class ApiClient {
     required String level,
     required Map<String, String> headers,
     List<List<int>>? speechRegions,
+    Map<String, dynamic>? phoneTranscript,
   }) async {
     final form = FormData.fromMap({
       'question': question,
+      // the audio still goes up (pitch analysis); the transcript just skips Groq
+      if (phoneTranscript != null) 'transcript': jsonEncode(phoneTranscript),
       'question_type': questionType,
       'role': role,
       'level': level,
@@ -238,9 +295,9 @@ class ApiClient {
       'audio': await MultipartFile.fromFile(wavPath,
           filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
     });
+    final options = await _upload(wavPath, Options(headers: headers), reportTimeout);
     return _call(
-      () => _dio.post('/v1/answers/evaluate', data: form,
-          options: Options(headers: headers, receiveTimeout: reportTimeout)),
+      () => _dio.post('/v1/answers/evaluate', data: form, options: options),
       (d) => Map<String, dynamic>.from(d as Map),
     );
   }
@@ -266,6 +323,7 @@ class ApiClient {
     required String questionId,
     required Map<String, String> headers,
     List<List<int>>? speechRegions,
+    Map<String, dynamic>? phoneTranscript,
   }) async {
     final form = FormData.fromMap({
       'area_id': areaId,
@@ -273,12 +331,18 @@ class ApiClient {
       'question_id': questionId,
       if (speechRegions != null && speechRegions.isNotEmpty)
         'speech_regions': jsonEncode(speechRegions),
-      'audio': await MultipartFile.fromFile(wavPath,
-          filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
+      // On-phone Whisper: only the transcript is needed here (no pitch in this check).
+      if (phoneTranscript != null)
+        'transcript': jsonEncode(phoneTranscript)
+      else
+        'audio': await MultipartFile.fromFile(wavPath,
+            filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
     });
+    final options = phoneTranscript != null
+        ? Options(headers: headers, receiveTimeout: reportTimeout)
+        : await _upload(wavPath, Options(headers: headers), reportTimeout);
     return _call(
-      () => _dio.post('/v1/tech/answer', data: form,
-          options: Options(headers: headers, receiveTimeout: reportTimeout)),
+      () => _dio.post('/v1/tech/answer', data: form, options: options),
       (d) => Map<String, dynamic>.from(d as Map),
     );
   }
@@ -293,9 +357,10 @@ class ApiClient {
       'audio': await MultipartFile.fromFile(wavPath,
           filename: 'answer.wav', contentType: DioMediaType('audio', 'wav')),
     });
+    // No transcription here, but the same upload allowance.
+    final options = await _upload(wavPath, Options(), reportTimeout);
     return _call(
-      () => _dio.post('/v1/analysis/acoustic', data: form,
-          options: Options(receiveTimeout: reportTimeout)),
+      () => _dio.post('/v1/analysis/acoustic', data: form, options: options),
       (d) => Map<String, dynamic>.from(d as Map),
     );
   }

@@ -25,7 +25,8 @@ from app.core.config import Settings, get_settings
 from app.core.errors import ApiError, ProviderError, to_api_error
 from app.learn.tech_bank import area_index, find_question, get_topic
 from app.learn.tech_judge import check_answer
-from app.providers.factory import build_report_llm, build_stt
+from app.providers.factory import build_report_llm
+from app.api.stt_input import get_transcript
 from app.providers.groq_stt import FILLER_PROMPT
 
 router = APIRouter(prefix="/v1/tech")
@@ -46,12 +47,13 @@ async def topic(area_id: str, topic_id: str):
 
 @router.post("/answer")
 async def answer(
-    audio: UploadFile = File(...),
+    audio: UploadFile | None = File(None),
     area_id: str = Form(..., max_length=60),
     topic_id: str = Form(..., max_length=80),
     question_id: str = Form(..., max_length=20),
     speech_regions: str | None = Form(None, description="Phone VAD [[startMs, endMs], ...]"),
-    stt: Creds = Depends(creds("stt")),
+    transcript: str | None = Form(None, description="On-phone Whisper result (JSON); replaces audio"),
+    stt: Creds | None = Depends(creds("stt", required=False)),
     primary: Creds = Depends(creds("report_llm")),
     fallback: Creds | None = Depends(creds("report_llm_fallback", required=False)),
     client: httpx.AsyncClient = Depends(get_http_client),
@@ -62,21 +64,15 @@ async def answer(
     if t_topic is None or q is None:
         raise ApiError(404, "NOT_FOUND", "That question doesn't exist.")
     t_start = time.perf_counter()
-    data = await audio.read()
-    mime, filename = detect_audio(data, settings.max_audio_bytes)
+    data = await audio.read() if audio is not None and not transcript else None
     try:
         # The topic title + question help Whisper spell the technical words.
-        tr = await build_stt(stt, client, settings).transcribe(
-            data, mime, prompt=f"{t_topic.title}. {q.q[:300]} {FILLER_PROMPT}", filename=filename)
-    except ProviderError as err:
-        raise to_api_error(err) from None
+        tr = await get_transcript(
+            phone_transcript=transcript, data=data, stt=stt,
+            prompt=f"{t_topic.title}. {q.q[:300]} {FILLER_PROMPT}", speech_regions=speech_regions,
+            client=client, settings=settings)
     finally:
         del data  # nothing kept
-    if speech_regions:
-        try:
-            tr = snap_to_speech(tr, json.loads(speech_regions))
-        except ValueError:
-            pass
     if not any(ch.isalnum() for ch in tr.text):
         raise ApiError(422, "NO_SPEECH", "We couldn't hear an answer. Try again a little louder.")
     stt_ms = (time.perf_counter() - t_start) * 1000

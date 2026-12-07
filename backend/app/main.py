@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import threading
 from contextlib import asynccontextmanager
 
 import httpx
@@ -57,12 +58,25 @@ class SecretScopeMiddleware:
             end_request_scope(token)
 
 
+def _preload_indic(settings: Settings) -> None:
+    from app.providers.indic_tts import load_model
+
+    try:
+        load_model(settings)
+    except Exception as err:  # noqa: BLE001  the voice is optional: log and carry on
+        logger.warning("Indian voice not loaded (%s); it will retry on first use", type(err).__name__)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_level)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI):
+        if settings.indic_tts_preload:
+            # Download (first run, ~90 MB) and load the free Indian voice in the background,
+            # so the first line spoken with it doesn't wait. Startup isn't delayed.
+            threading.Thread(target=_preload_indic, args=(settings,), daemon=True).start()
         async with httpx.AsyncClient() as client:
             app.state.http = client
             yield

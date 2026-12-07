@@ -18,9 +18,10 @@ class AppSettings {
     this.lastMode = 'general',
     this.ttsVoice = '',
     this.ttsVoiceLocale = '',
-    this.geminiVoice = '',
+    this.serverVoice = '',
     this.interviewer = 'ananya',
     this.autoDeleteDays = 7,
+    this.sttOnDevice = false,
   });
 
   /// Set at build time: flutter run --dart-define=BACKEND_URL=http://192.168.1.7:8000
@@ -49,10 +50,14 @@ class AppSettings {
   final String ttsVoice;
   final String ttsVoiceLocale;
 
-  /// Premium Gemini interviewer (a library voice id, e.g. en-in-advisor-6). When set,
-  /// the backend streams this voice; the phone voice above is the automatic fallback.
-  final String geminiVoice;
-  bool get usesGemini => geminiVoice.isNotEmpty;
+  /// The voice made on our server and streamed to the phone: a Gemini library voice id
+  /// (premium, e.g. en-in-advisor-6, needs the Gemini key) or a free Indian voice
+  /// ("indic-female" / "indic-male", owner 2026-12-03, no key). Empty = the phone speaks.
+  /// Stored under the older key 'gemini_voice', so existing settings keep working.
+  final String serverVoice;
+  bool get usesServerVoice => serverVoice.isNotEmpty;
+  bool get usesIndianVoice => isIndianVoice(serverVoice);
+  bool get usesGemini => usesServerVoice && !usesIndianVoice;
 
   /// The interviewer's personality (voice_catalog.dart): changes how questions are asked.
   final String interviewer;
@@ -60,6 +65,10 @@ class AppSettings {
   /// Delete answer recordings older than this many days; 0 = never (PRD F7 AC4).
   final int autoDeleteDays;
   static const autoDeleteOptions = [1, 3, 7, 30, 0];
+
+  /// Transcribe answers ON the phone (Whisper tiny.en) instead of with Groq (owner
+  /// 2026-12-03). Off by default: Groq is far more accurate. See core/stt/device_stt.dart.
+  final bool sttOnDevice;
 
   TtsVoice? get voice =>
       ttsVoice.isEmpty ? null : TtsVoice(name: ttsVoice, locale: ttsVoiceLocale);
@@ -77,9 +86,10 @@ class AppSettings {
     String? lastMode,
     String? ttsVoice,
     String? ttsVoiceLocale,
-    String? geminiVoice,
+    String? serverVoice,
     String? interviewer,
     int? autoDeleteDays,
+    bool? sttOnDevice,
   }) =>
       AppSettings(
         backendUrl: backendUrl ?? this.backendUrl,
@@ -94,9 +104,10 @@ class AppSettings {
         lastMode: lastMode ?? this.lastMode,
         ttsVoice: ttsVoice ?? this.ttsVoice,
         ttsVoiceLocale: ttsVoiceLocale ?? this.ttsVoiceLocale,
-        geminiVoice: geminiVoice ?? this.geminiVoice,
+        serverVoice: serverVoice ?? this.serverVoice,
         interviewer: interviewer ?? this.interviewer,
         autoDeleteDays: autoDeleteDays ?? this.autoDeleteDays,
+        sttOnDevice: sttOnDevice ?? this.sttOnDevice,
       );
 
   Map<String, String> toRows() => {
@@ -112,9 +123,10 @@ class AppSettings {
         'last_mode': lastMode,
         'tts_voice': ttsVoice,
         'tts_voice_locale': ttsVoiceLocale,
-        'gemini_voice': geminiVoice,
+        'gemini_voice': serverVoice,
         'interviewer': interviewer,
         'auto_delete_days': '$autoDeleteDays',
+        'stt_on_device': sttOnDevice ? '1' : '0',
       };
 
   static AppSettings fromRows(Map<String, String> r) {
@@ -134,12 +146,13 @@ class AppSettings {
       lastMode: modes.contains(r['last_mode']) ? r['last_mode']! : d.lastMode,
       ttsVoice: r['tts_voice'] ?? '',
       ttsVoiceLocale: r['tts_voice_locale'] ?? '',
-      geminiVoice: r['gemini_voice'] ?? '',
+      serverVoice: r['gemini_voice'] ?? '',
       interviewer: r['interviewer'] ?? d.interviewer,
       autoDeleteDays: autoDeleteOptions.contains(int.tryParse(r['auto_delete_days'] ?? ''))
           ? int.parse(r['auto_delete_days']!)
           : d.autoDeleteDays,
       ttsRate: (double.tryParse(r['tts_rate'] ?? '') ?? d.ttsRate).clamp(0.8, 1.2),
+      sttOnDevice: r['stt_on_device'] == '1',
     );
   }
 }
@@ -162,3 +175,10 @@ class SettingsRepository {
     await batch.commit(noResult: true);
   }
 }
+
+/// The free Indian voices run on our server (backend app/providers/indic_tts.py).
+bool isIndianVoice(String voice) => voice.startsWith('indic-');
+
+/// The Indian voice for an interviewer of this gender (also Gemini's automatic backup).
+String indianVoiceFor(String gender) =>
+    gender.toLowerCase().startsWith('m') ? 'indic-male' : 'indic-female';

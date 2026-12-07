@@ -300,3 +300,37 @@ def test_voice_preview_streams_audio_and_needs_the_tts_key(make_client):
     assert lines[0]["audio"]["sample_rate"] == 24000 and lines[-1] == {"end": True}
     r = client.post("/v1/interview/voice-preview", json={"voice": "x", "text": "Hi"})
     assert r.status_code == 401 and r.json()["error"]["code"] == "TTS_KEY_MISSING"
+
+
+def test_say_streams_a_long_question_and_needs_the_tts_key(make_client):
+    client, _ = make_client(tts_handler())
+    text = "Walk me through how you would design a rate limiter. " * 10  # > 300 chars
+    r = client.post("/v1/interview/say", headers=TTS_HEADERS,
+                    json={"voice": "en-in-advisor-6", "text": text})
+    lines = [json.loads(x) for x in r.text.splitlines()]
+    assert lines[0]["message"] == text and lines[-1] == {"end": True}
+    r = client.post("/v1/interview/say", json={"voice": "x", "text": "Hi"})
+    assert r.status_code == 401 and r.json()["error"]["code"] == "TTS_KEY_MISSING"
+
+
+def test_turn_accepts_the_phones_own_transcript_without_audio_or_groq_key(make_client):
+    client, seen = make_client(provider_handler())
+    phone = {"text": "Um, I would add an index.", "duration_s": 2.0,
+             "words": [{"text": "Um,", "start": 0.0, "end": 0.3}, {"text": "I", "start": 0.5, "end": 0.6},
+                       {"text": "would", "start": 0.6, "end": 0.8}, {"text": "add", "start": 0.8, "end": 1.0},
+                       {"text": "an", "start": 1.0, "end": 1.1}, {"text": "index.", "start": 1.1, "end": 1.5}],
+             "segments": [{"text": "Um, I would add an index.", "start": 0.0, "end": 1.5}]}
+    r = client.post("/v1/interview/turn", headers=key_headers("live_llm", "live_llm_fallback"),
+                    data={"state": json.dumps(STATE), "transcript": json.dumps(phone)})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["transcript"]["text"] == "Um, I would add an index."
+    assert body["stt_prompt"]  # for the phone's Whisper on the next answer
+    assert not any(x.url.path.endswith("/audio/transcriptions") for x in seen)  # Groq not called
+
+
+def test_a_bad_phone_transcript_is_rejected(make_client):
+    client, _ = make_client(provider_handler())
+    r = client.post("/v1/interview/turn", headers=key_headers("live_llm", "live_llm_fallback"),
+                    data={"state": json.dumps(STATE), "transcript": "{not json"})
+    assert r.status_code == 422 and r.json()["error"]["code"] == "VALIDATION_ERROR"

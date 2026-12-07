@@ -1,7 +1,7 @@
 import httpx
 import pytest
 
-from app.core.errors import ProviderAuthError, ProviderBadResponseError
+from app.core.errors import ProviderAuthError, ProviderBadResponseError, ProviderUnavailableError
 from app.providers.groq_stt import FILLER_PROMPT, GroqWhisperStt
 
 VERBOSE = {
@@ -57,3 +57,52 @@ async def test_bad_response_shape(settings):
     ) as client:
         with pytest.raises(ProviderBadResponseError):
             await GroqWhisperStt("k", client, settings).transcribe(b"x", "audio/wav")
+
+
+@pytest.mark.anyio
+async def test_retries_once_when_groq_is_unavailable(settings):
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        if len(calls) == 1:
+            raise httpx.ReadTimeout("slow", request=request)
+        return httpx.Response(200, json=VERBOSE)
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        t = await GroqWhisperStt("k", client, settings).transcribe(b"x", "audio/wav")
+    assert len(calls) == 2 and t.text == "Um, I added an index."
+
+
+@pytest.mark.anyio
+async def test_gives_up_after_the_retry(settings):
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(503, json={})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(ProviderUnavailableError):
+            await GroqWhisperStt("k", client, settings).transcribe(b"x", "audio/wav")
+    assert len(calls) == 2
+
+
+@pytest.mark.anyio
+async def test_no_retry_for_a_bad_key(settings):
+    calls = []
+
+    def handler(request):
+        calls.append(request)
+        return httpx.Response(401, json={})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(ProviderAuthError):
+            await GroqWhisperStt("k", client, settings).transcribe(b"x", "audio/wav")
+    assert len(calls) == 1
+
+
+def test_timeout_grows_with_the_answer(settings):
+    stt = GroqWhisperStt("k", None, settings)
+    assert stt.timeout_for(0) == 15.0
+    assert stt.timeout_for(5_760_000) == pytest.approx(43.8)  # 3-min WAV
