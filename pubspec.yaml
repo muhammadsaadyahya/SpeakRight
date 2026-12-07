@@ -55,6 +55,7 @@ dependencies:
   permission_handler: ^12.0.1
   flutter_svg: ^2.3.0
   flutter_pcm_sound: 3.3.3
+  flutter_whisper_ggml: ^0.1.0
 
 dev_dependencies:
   flutter_test:
