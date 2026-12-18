@@ -1,0 +1,42 @@
+{
+  "id": "sd_p3_file_sync",
+  "title": "Design file storage and sync (Google Drive)",
+  "lecture": "P3",
+  "summary": "Practice problem: chunking, deduplication, sync conflicts, object storage",
+  "key_points": [
+    "Users upload files, see them on all devices, share them, and keep version history. Files can be large; networks unreliable.",
+    "Files are split into chunks (e.g. 4 MB) stored in object storage, named by their content hash. Metadata (file tree, versions, chunk list, permissions) lives in a database.",
+    "Only changed chunks are uploaded (delta sync), and identical chunks are stored once (deduplication).",
+    "Sync: each device keeps a local state; a notification service (long polling/WebSocket) tells devices something changed; they fetch the new metadata and missing chunks.",
+    "Conflicts: two devices edit the same file offline. Usually keep both ('conflicted copy') or last-writer-wins with version history; real-time co-editing (Docs) needs OT/CRDTs.",
+    "Downloads via CDN/presigned URLs; quotas, sharing ACLs and encryption."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are the requirements of a Google Drive-like system?",
+     "covers": ["upload, download and organise files in folders", "sync across devices automatically", "share with permissions", "version history; reliable with big files and bad networks"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "Why split files into chunks?",
+     "covers": ["resumable uploads: retry only failed chunks", "parallel upload and download", "upload only changed chunks", "deduplicate identical chunks"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "You edit a document on your laptop and it appears on your phone a few seconds later. What steps made that happen?",
+     "covers": ["laptop client detects the change and uploads changed chunks", "server updates metadata and creates a new version", "server notifies your other devices", "phone downloads the new metadata and chunks"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What goes in object storage and what goes in the database?",
+     "covers": ["object storage: the chunk bytes", "database: file names, folders, owners, versions, chunk lists, sharing permissions", "metadata needs queries and transactions", "chunks need cheap, durable storage"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "How does deduplication work, and what does it save?",
+     "covers": ["each chunk named by a hash of its content", "if the hash already exists, don't upload or store again", "saves storage and bandwidth (same file uploaded by many users)", "reference counting before deleting chunks"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "What is delta sync?",
+     "covers": ["compare the chunk hashes of old and new versions", "upload only chunks that changed", "big savings for small edits to large files", "the new version reuses unchanged chunks"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "How do devices learn that a file has changed?",
+     "covers": ["a notification service with long polling or WebSockets", "server pushes 'something changed' with a cursor/version", "device fetches changes since its last cursor", "polling as fallback; push notifications for mobile"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "Two devices edit the same file while offline and both come online. How do you handle the conflict?",
+     "covers": ["detect it: both edits based on the same old version", "keep both: save one as a 'conflicted copy'", "or last writer wins, with the other kept in version history", "let the user resolve"]},
+    {"id": "q9", "depth": "advanced", "type": "theory", "q": "How is version history stored efficiently?",
+     "covers": ["each version is a list of chunk hashes", "unchanged chunks shared between versions", "only new chunks cost storage", "old versions pruned by policy"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "How would you design sharing a folder with edit access to other users?",
+     "covers": ["permissions (ACL) stored in metadata per file/folder", "inherited by children unless overridden", "checked on every request", "shared users' devices notified of changes"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "How is real-time co-editing (Google Docs) different from file sync?",
+     "covers": ["edits are small operations, not whole files", "operations sent live to a server", "operational transformation or CRDTs merge concurrent edits", "everyone converges to the same document"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "Estimate storage: 50 million users, average 10 GB each. What does that imply?",
+     "covers": ["500 PB of raw data", "object storage with replication or erasure coding", "dedup and compression reduce it", "cold data in cheaper storage tiers"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "Draw the high-level architecture.",
+     "covers": ["client with local sync engine and chunker", "upload/download service with presigned URLs to object storage", "metadata service + SQL database (sharded by user)", "notification service and queue for processing (thumbnails, search indexing)"]}
+  ]
+}

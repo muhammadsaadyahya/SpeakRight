@@ -1,0 +1,42 @@
+{
+  "id": "sd_l07_sql_nosql",
+  "title": "SQL vs NoSQL",
+  "lecture": "L7",
+  "summary": "Tables, keys, joins, transactions, ACID, normalization, NoSQL types, BASE, how to choose",
+  "key_points": [
+    "SQL (relational): tables with a fixed schema, primary and foreign keys, joins, and transactions with ACID guarantees. PostgreSQL, MySQL.",
+    "ACID: Atomic (all or nothing), Consistent (rules always hold), Isolated (concurrent transactions don't interfere), Durable (committed = saved).",
+    "Normalization removes duplicate data (less anomaly, more joins). Denormalization copies data for faster reads (harder updates).",
+    "NoSQL types: key-value (Redis, DynamoDB), document (MongoDB), wide-column (Cassandra), graph (Neo4j).",
+    "BASE: Basically Available, Soft state, Eventually consistent; NoSQL often trades strict consistency for scale and availability.",
+    "Choose by data shape and access pattern: relationships + transactions -> SQL; huge scale, simple lookups, flexible schema -> NoSQL. Default to SQL when unsure."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is a relational database? Explain tables, primary keys and foreign keys.",
+     "covers": ["data in tables of rows and columns with a fixed schema", "primary key uniquely identifies a row", "foreign key links to a row in another table", "joins combine related tables"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What does ACID stand for? Explain each letter.",
+     "covers": ["Atomicity: all steps happen or none", "Consistency: data rules and constraints always hold", "Isolation: concurrent transactions don't see each other's half-done work", "Durability: once committed, survives a crash"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Explain a database transaction using a money transfer between two friends.",
+     "covers": ["debit from A and credit to B must both happen", "if the credit fails, the debit is rolled back", "no one should see money missing in the middle", "once confirmed, it stays even if the app crashes"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What are the four main types of NoSQL databases? Give an example and use case for each.",
+     "covers": ["key-value: Redis/DynamoDB, sessions and caches", "document: MongoDB, flexible JSON-like records such as product catalogues", "wide-column: Cassandra, huge write-heavy data like messages or time series", "graph: Neo4j, relationships like friends-of-friends"]},
+    {"id": "q5", "depth": "fundamentals", "type": "theory", "q": "What are normalization and denormalization, and what is the trade-off?",
+     "covers": ["normalization: each fact stored once, split into tables", "fewer update anomalies, but more joins", "denormalization: copy data to avoid joins", "faster reads, but updates must change many copies"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "What is BASE, and how does it differ from ACID?",
+     "covers": ["Basically Available, Soft state, Eventually consistent", "favours availability and scale over immediate consistency", "replicas may briefly disagree", "ACID favours correctness at the cost of scaling effort"]},
+    {"id": "q7", "depth": "intermediate", "type": "scenario", "q": "Which database would you choose for an e-commerce orders and payments system, and why?",
+     "covers": ["SQL (PostgreSQL/MySQL)", "orders, items, users and payments are related", "transactions needed: stock and payment must stay correct", "strong consistency matters more than extreme write scale"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "Which database would you use to store billions of chat messages, and why?",
+     "covers": ["a wide-column store like Cassandra (or HBase)", "huge write volume, scales horizontally", "access pattern is simple: messages of a chat ordered by time", "partition by chat id, cluster by timestamp"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "A product catalogue where every category has different fields (phones have RAM, shirts have size). SQL or a document DB?",
+     "covers": ["document DB (MongoDB) handles varying fields naturally", "SQL alternative: JSONB column in PostgreSQL", "searching/filtering may need a search engine", "orders and payments can still stay in SQL"]},
+    {"id": "q10", "depth": "intermediate", "type": "theory", "q": "Is it true that NoSQL is always faster and more scalable than SQL? Explain.",
+     "covers": ["not always; it depends on the access pattern", "NoSQL scales simple lookups by key easily", "SQL can scale far with indexes, replicas and sharding", "NoSQL struggles with joins and ad-hoc queries"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "What are isolation levels, and what problems does each prevent?",
+     "covers": ["read uncommitted, read committed, repeatable read, serializable", "dirty reads, non-repeatable reads, phantom reads", "higher isolation = fewer anomalies but less concurrency", "most databases default to read committed or repeatable read"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "Your social app needs a friends-of-friends recommendation feature. How would you store and query it?",
+     "covers": ["a graph database makes multi-hop queries natural", "in SQL it needs self-joins that get slow", "or precompute recommendations offline", "store core user data in SQL, graph for relationships"]},
+    {"id": "q13", "depth": "advanced", "type": "theory", "q": "What is polyglot persistence? When is it worth it, and what does it cost?",
+     "covers": ["using different databases for different needs in one system", "e.g. PostgreSQL for orders, Redis for cache, Elasticsearch for search", "each fits its job better", "cost: more operations, data syncing between stores"]}
+  ]
+}

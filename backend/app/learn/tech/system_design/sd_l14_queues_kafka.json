@@ -1,0 +1,42 @@
+{
+  "id": "sd_l14_queues_kafka",
+  "title": "Message queues and Kafka",
+  "lecture": "L14",
+  "summary": "Producers/consumers, decoupling, spikes, delivery guarantees, DLQ, ordering, queue vs pub/sub, Kafka topics/partitions/consumer groups/offsets, event-driven",
+  "key_points": [
+    "A producer puts messages in a queue; consumers process them later. This decouples services and absorbs traffic spikes.",
+    "Delivery guarantees: at-most-once (may lose), at-least-once (may duplicate, so consumers must be idempotent), exactly-once (hard, limited support).",
+    "Messages that keep failing go to a dead letter queue (DLQ) for inspection instead of blocking the queue.",
+    "Queue (point-to-point): each message is handled by one consumer. Pub/sub: each subscriber gets its own copy.",
+    "Kafka: an append-only log. Topics split into partitions (ordering only within a partition); consumer groups share partitions; each consumer tracks its offset; messages are kept and can be replayed.",
+    "Event-driven architecture: services publish events ('OrderPlaced') and others react, instead of calling each other directly."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is a message queue, and what problems does it solve?",
+     "covers": ["producers add messages, consumers process them later", "decouples services: they don't need to be up at the same time", "absorbs traffic spikes", "moves slow work out of the user's request"]},
+    {"id": "q2", "depth": "fundamentals", "type": "daily_life", "q": "Give a daily-life example of a message queue.",
+     "covers": ["a restaurant order slip on the kitchen rail", "the waiter (producer) doesn't wait for the cook", "cooks (consumers) take slips at their own pace", "a rush builds up slips instead of turning customers away"]},
+    {"id": "q3", "depth": "fundamentals", "type": "theory", "q": "What is the difference between a queue and pub/sub?",
+     "covers": ["queue: each message goes to one consumer", "pub/sub: every subscriber gets a copy", "queue for distributing work", "pub/sub for broadcasting events to several services"]},
+    {"id": "q4", "depth": "fundamentals", "type": "scenario", "q": "When a user signs up you send a welcome email, create a profile and notify analytics. Where would a queue help?",
+     "covers": ["the sign-up request returns quickly", "email and analytics happen asynchronously", "an email provider outage doesn't fail sign-ups", "retries happen automatically"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Explain at-most-once, at-least-once and exactly-once delivery.",
+     "covers": ["at-most-once: never duplicated, may be lost", "at-least-once: never lost, may be duplicated", "exactly-once: hard, needs transactions/deduplication", "most systems use at-least-once + idempotent consumers"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "Why must consumers be idempotent, and how do you make them so?",
+     "covers": ["with at-least-once delivery the same message can arrive twice", "processing twice could charge twice or send two emails", "store processed message ids and skip repeats", "or use upserts / unique constraints"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "What is a dead letter queue, and why do you need one?",
+     "covers": ["a queue for messages that failed after several retries", "a 'poison' message would otherwise block or loop forever", "engineers can inspect and replay them", "alert when the DLQ grows"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "Explain Kafka topics, partitions, consumer groups and offsets.",
+     "covers": ["topic = a named stream of events", "partitions split a topic for parallelism; order is kept only within a partition", "consumer group: each partition read by one consumer in the group", "offset = position each group has read up to; can rewind and replay"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "Kafka or RabbitMQ: which would you pick for (a) sending emails and (b) tracking every click for analytics? Why?",
+     "covers": ["emails: RabbitMQ/SQS, a simple task queue with acks and retries", "clicks: Kafka, huge volume, kept for replay, many consumers", "Kafka is a log, messages stay after reading", "RabbitMQ removes messages once processed"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "Events for the same order must be processed in order (created, paid, shipped). How do you guarantee that in Kafka?",
+     "covers": ["use order_id as the message key", "same key goes to the same partition", "one consumer per partition processes in order", "ordering across different orders is not needed"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "What is back-pressure, and what happens if consumers are slower than producers for hours?",
+     "covers": ["the queue keeps growing (consumer lag)", "messages get old; storage may fill", "scale out consumers (up to the number of partitions)", "slow down producers or drop low-priority work"]},
+    {"id": "q12", "depth": "advanced", "type": "theory", "q": "What is event-driven architecture, and what are its pros and cons?",
+     "covers": ["services publish events and others react", "loose coupling: add new consumers without changing the producer", "harder to trace the flow and debug", "eventual consistency between services"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "Your service updates the database and then publishes an event, but sometimes crashes in between. What goes wrong, and what is the fix?",
+     "covers": ["database changed but event never sent (or sent but DB rolled back)", "other services get out of sync", "transactional outbox: write the event to an outbox table in the same transaction", "a relay publishes outbox rows to the queue"]}
+  ]
+}

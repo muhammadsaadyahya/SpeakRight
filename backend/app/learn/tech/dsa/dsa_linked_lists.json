@@ -1,0 +1,159 @@
+{
+ "id": "dsa_linked_lists",
+ "title": "Linked lists",
+ "lecture": "DS-4",
+ "summary": "Singly/doubly linked lists, operations and costs, sentinel nodes, real-world uses",
+ "key_points": [
+  "A linked list is a chain of nodes; each node holds a value and a pointer to the next (and previous, in a doubly linked list).",
+  "Insert/delete at a known node is O(1); finding the i-th element is O(n). No contiguous memory.",
+  "Dummy (sentinel) head nodes simplify edge cases like deleting the first node.",
+  "Patterns on linked lists: fast & slow pointers, in-place reversal, merging.",
+  "Real use: LRU cache (hash map + doubly linked list), undo history, OS free lists, adjacency lists."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a linked list, and how does it differ from an array?",
+   "covers": [
+    "nodes connected by pointers",
+    "not contiguous in memory",
+    "O(1) insert/delete at a known position, O(n) access by index",
+    "extra memory per node for pointers"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the difference between a singly and a doubly linked list?",
+   "covers": [
+    "singly: next pointer only",
+    "doubly: next and previous",
+    "doubly can move backwards and delete a node in O(1) given the node",
+    "doubly uses more memory"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of a linked list.",
+   "covers": [
+    "a treasure hunt: each clue tells you where the next one is",
+    "you can't jump to clue 7 directly",
+    "adding a clue in between only changes two clues",
+    "or a train with coaches linked together"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a dummy (sentinel) node, and why use one?",
+   "covers": [
+    "a fake node before the real head",
+    "removes special cases for an empty list or deleting the head",
+    "code becomes simpler and less error-prone",
+    "return dummy.next at the end"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are the costs of common linked list operations?",
+   "covers": [
+    "access/search: O(n)",
+    "insert/delete at head: O(1)",
+    "insert/delete at tail: O(1) with a tail pointer, else O(n)",
+    "delete a given node: O(1) doubly, O(n) singly (need previous)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How does an LRU cache use a hash map and a doubly linked list together?",
+   "covers": [
+    "hash map: key -> node for O(1) lookup",
+    "list keeps usage order, most recent at the front",
+    "on access, move the node to the front in O(1)",
+    "evict from the tail when full"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your browser's back and forward buttons: what data structure would you use and why?",
+   "covers": [
+    "doubly linked list of pages (or two stacks)",
+    "move backward and forward one step",
+    "visiting a new page drops the forward history",
+    "O(1) per move"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you merge two sorted linked lists (idea and complexity)?",
+   "covers": [
+    "dummy head, compare the two heads",
+    "attach the smaller and advance that list",
+    "attach the remainder when one ends",
+    "O(n + m) time, O(1) extra space"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How would you find the middle node of a linked list in one pass?",
+   "covers": [
+    "slow pointer moves 1 step, fast moves 2",
+    "when fast reaches the end, slow is in the middle",
+    "O(n) time, O(1) space",
+    "no need to count length first"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why are linked lists often slower than arrays in practice, even for inserts?",
+   "covers": [
+    "you must first walk to the position: O(n)",
+    "nodes are scattered: cache misses",
+    "allocation per node is costly",
+    "arrays with shifting are often faster for small/medium n"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where are linked lists used in operating systems and libraries?",
+   "covers": [
+    "free memory block lists in allocators",
+    "process/thread queues in schedulers",
+    "hash map chaining buckets",
+    "LinkedHashMap keeps insertion order"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you detect if two linked lists intersect, and at which node?",
+   "covers": [
+    "compare tails: same tail means they intersect",
+    "or two pointers that switch to the other list's head at the end",
+    "they meet at the intersection after at most m + n steps",
+    "O(m + n) time, O(1) space"
+   ]
+  }
+ ]
+}

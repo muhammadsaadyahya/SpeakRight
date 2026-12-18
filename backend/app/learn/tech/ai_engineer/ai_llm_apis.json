@@ -1,0 +1,159 @@
+{
+ "id": "ai_llm_apis",
+ "title": "Working with LLM APIs",
+ "lecture": "W1-2",
+ "summary": "Request/response shape, keys, parameters, streaming, errors and rate limits, cost tracking, your first AI mini project",
+ "key_points": [
+  "An LLM call is an HTTP request: model, messages, parameters (max tokens, temperature), optional tools/response schema; the response holds the text plus token usage.",
+  "Keep API keys on the server (env vars/secrets manager), never in the frontend or git.",
+  "Streaming (SSE) returns tokens as they're generated so users see progress immediately.",
+  "Handle errors: 429 rate limit (back off and retry), 5xx/timeouts (retry, then fall back to another model/provider), 400 (bad request, don't retry).",
+  "Log tokens and cost per request; set max output tokens; choose the smallest model that does the job."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does a typical chat completion request contain?",
+   "covers": [
+    "model name",
+    "messages with roles",
+    "parameters: max tokens, temperature",
+    "optional tools / response format"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why must API keys never be in a mobile app or frontend code?",
+   "covers": [
+    "anyone can extract them",
+    "attackers can spend your money",
+    "keep them on the backend",
+    "rotate keys if leaked"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain streaming responses using a daily-life example.",
+   "covers": [
+    "like a live cricket commentary vs a match report the next day",
+    "you get updates as they happen",
+    "the total time is similar but it feels faster",
+    "you can stop listening early"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What information does the API return besides the text?",
+   "covers": [
+    "token usage (input and output)",
+    "finish reason (stop, length, tool call)",
+    "model used",
+    "tool calls if any"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How should your code handle a 429 error?",
+   "covers": [
+    "it means rate limit exceeded",
+    "wait and retry with exponential backoff + jitter",
+    "respect the Retry-After header",
+    "fall back to another provider/key or queue the work"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does finish_reason 'length' mean, and what do you do?",
+   "covers": [
+    "output hit max tokens and was cut off",
+    "answer may be incomplete or JSON invalid",
+    "raise max tokens or ask for shorter output",
+    "detect it instead of trusting the text"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You built a 'summarise my PDF' mini project and it's slow and expensive. What do you check?",
+   "covers": [
+    "input size: are you sending the whole PDF each time?",
+    "model choice: smaller/faster model",
+    "chunk and summarise in parallel, then combine",
+    "cache summaries; stream the final answer"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you switch between OpenAI, Gemini and Groq without rewriting your app?",
+   "covers": [
+    "one interface (LlmProvider) in your code",
+    "adapters per provider",
+    "model ids in config",
+    "fallback through the same interface"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why should you set max_tokens on every request?",
+   "covers": [
+    "limits cost per request",
+    "limits latency",
+    "prevents runaway long outputs",
+    "forces concise answers"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you measure and control the cost of an AI feature in production?",
+   "covers": [
+    "log input/output tokens per request with the feature and user",
+    "dashboards of cost per feature/day",
+    "per-user quotas and alerts",
+    "prompt trimming, caching and model routing"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is prompt caching at the provider level, and when does it help?",
+   "covers": [
+    "provider reuses computation for a repeated prompt prefix",
+    "long system prompts or documents reused across calls",
+    "cheaper and lower time-to-first-token",
+    "keep the shared part at the start and unchanged"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your app's LLM call takes 8 seconds. Which levers reduce perceived and actual latency?",
+   "covers": [
+    "stream tokens to the user",
+    "smaller/faster model or a fast provider (e.g. Groq)",
+    "shorter prompts and outputs",
+    "parallelise independent calls; cache"
+   ]
+  }
+ ]
+}

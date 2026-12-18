@@ -1,0 +1,147 @@
+{
+ "id": "dsa_graph_patterns",
+ "title": "Graph patterns: BFS, DFS, cycles, topological sort",
+ "lecture": "P-12",
+ "summary": "Traversals, connected components, islands, cycle detection, topological sort, bipartite check, word ladder",
+ "key_points": [
+  "BFS (queue) explores level by level and gives shortest paths in unweighted graphs; DFS (stack/recursion) goes deep, good for components, cycles and paths.",
+  "Always keep a visited set; on grids mark cells. Both are O(V + E).",
+  "Cycle detection: undirected -> parent check or union-find; directed -> DFS with 3 colours (unvisited, in progress, done).",
+  "Topological sort orders a DAG so every edge goes forward: Kahn's algorithm (BFS on in-degree 0) or DFS postorder reversed. If not all nodes come out, there's a cycle.",
+  "Bipartite: 2-colour with BFS/DFS. Word ladder: BFS over words where edges connect words differing by one letter."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "When would you use BFS and when DFS?",
+   "covers": [
+    "BFS: shortest path in unweighted graphs, level-by-level",
+    "DFS: explore all paths, components, cycles, topological order",
+    "BFS uses a queue, DFS a stack/recursion",
+    "both O(V + E)"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain BFS with a daily-life example.",
+   "covers": [
+    "news spreading: you tell your friends, they tell theirs",
+    "everyone at distance 1 hears first, then distance 2",
+    "first time you reach someone is the shortest chain",
+    "like ripples in water"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why do you need a visited set in graph traversal?",
+   "covers": [
+    "graphs can have cycles",
+    "without it you loop forever or revisit nodes",
+    "each node processed once keeps O(V + E)",
+    "mark when enqueuing in BFS to avoid duplicates"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "Number of islands in a grid: how do you count them?",
+   "covers": [
+    "scan every cell",
+    "on unvisited land, start BFS/DFS and mark the whole island",
+    "count how many times you start",
+    "O(rows x cols)"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you detect a cycle in a directed graph?",
+   "covers": [
+    "DFS with three states: unvisited, visiting, done",
+    "an edge to a 'visiting' node means a back edge: cycle",
+    "or Kahn's algorithm leaving nodes unprocessed",
+    "O(V + E)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "What is topological sort, and how does Kahn's algorithm work?",
+   "covers": [
+    "order of a DAG where every edge points forward",
+    "compute in-degrees; queue nodes with in-degree 0",
+    "pop, append, decrease neighbours' in-degrees",
+    "if not all nodes are output, there's a cycle"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Course schedule: can you finish all courses given prerequisites? Which pattern and why?",
+   "covers": [
+    "courses are nodes, prerequisites are edges",
+    "possible only if there's no cycle",
+    "topological sort / cycle detection",
+    "the topological order is a valid study plan"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you check if a graph is bipartite?",
+   "covers": [
+    "colour the start node 0",
+    "BFS: colour neighbours the opposite colour",
+    "a neighbour with the same colour means not bipartite",
+    "handle every component"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Word ladder (shortest transformation from 'hit' to 'cog'): why BFS, and how do you find neighbours efficiently?",
+   "covers": [
+    "each word is a node, one-letter changes are edges",
+    "BFS gives the shortest sequence",
+    "generate patterns like 'h*t' and map pattern -> words",
+    "avoid comparing every pair of words"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Rotting oranges / multi-source BFS: what changes from normal BFS?",
+   "covers": [
+    "start with all sources in the queue at once",
+    "each BFS level is one minute",
+    "answer = number of levels",
+    "O(rows x cols)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where are BFS, DFS and topological sort used in real systems?",
+   "covers": [
+    "build tools and package managers (dependency order)",
+    "social networks: degrees of separation (BFS)",
+    "web crawlers (BFS)",
+    "garbage collectors marking reachable objects (DFS)"
+   ]
+  }
+ ]
+}

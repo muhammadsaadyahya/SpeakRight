@@ -1,0 +1,42 @@
+{
+  "id": "sd_l30_payments",
+  "title": "Design a payment system",
+  "lecture": "L30",
+  "summary": "Case study (Stripe/JazzCash checkout): idempotency, ledgers, reconciliation, consistency",
+  "key_points": [
+    "Requirements: accept payments from customers, pay merchants, refunds, history. Correctness over speed: never lose or double money; full audit trail.",
+    "Flow: client -> payment service (creates a payment with an idempotency key) -> payment service provider (PSP: Stripe, bank, card network) -> result via response or webhook.",
+    "Idempotency keys make every retry safe; payment status is a state machine (created -> pending -> succeeded/failed -> refunded).",
+    "Ledger: double-entry bookkeeping; every movement is a debit in one account and a credit in another; entries are append-only (fix mistakes with new entries, never edits).",
+    "Reconciliation: compare your records with the PSP/bank settlement files daily and investigate mismatches.",
+    "Strong consistency (SQL, transactions) for money; async parts (emails, analytics) via a queue with the outbox pattern. Card data never touches your servers (tokenisation, PCI DSS)."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What makes a payment system different from most other systems?",
+     "covers": ["correctness matters more than speed", "money must never be lost or charged twice", "full audit trail and regulations (PCI DSS)", "depends on external providers (banks, card networks)"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What is a payment service provider (PSP), and why don't most companies talk to card networks directly?",
+     "covers": ["a company like Stripe/PayPal that processes payments", "handles card networks, banks, fraud checks, compliance", "storing card data needs strict PCI compliance", "faster and cheaper to integrate"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "When you pay online and the page says 'Do not refresh or press back', what problem is the system worried about?",
+     "covers": ["a refresh could resend the payment request", "risk of double charging", "the payment may still be in progress with the bank", "good systems use idempotency keys so this warning isn't needed"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What are the states of a payment?",
+     "covers": ["created/initiated", "pending (waiting for PSP/bank)", "succeeded or failed", "refunded / partially refunded"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Explain idempotency keys in a payment API.",
+     "covers": ["client sends a unique key per payment attempt", "server stores key + result", "a retry with the same key returns the original result", "prevents double charges on timeouts and retries"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "What is a double-entry ledger, and why do payment systems use one?",
+     "covers": ["every transaction creates equal debit and credit entries", "the books always balance", "append-only: corrections are new entries", "makes errors detectable and gives an audit trail"]},
+    {"id": "q7", "depth": "intermediate", "type": "scenario", "q": "Your request to the PSP times out. You don't know if the customer was charged. What do you do?",
+     "covers": ["mark the payment as pending/unknown, don't retry blindly", "query the PSP for the payment status with the same idempotency key", "wait for the webhook", "reconciliation catches anything missed"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "Why would you choose a SQL database for payments?",
+     "covers": ["ACID transactions", "strong consistency", "constraints (unique idempotency key, foreign keys)", "mature tooling for audits and reporting"]},
+    {"id": "q9", "depth": "intermediate", "type": "theory", "q": "What is reconciliation, and why is it necessary?",
+     "covers": ["comparing internal records with PSP/bank reports", "finds missing, duplicate or mismatched payments", "networks and webhooks can fail silently", "mismatches go to automatic fixes or manual review"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "How do you safely handle webhooks from the PSP?",
+     "covers": ["verify the signature", "process idempotently (event id), webhooks can repeat or come out of order", "respond quickly, do work asynchronously", "state machine only moves forward (ignore stale events)"]},
+    {"id": "q11", "depth": "advanced", "type": "scenario", "q": "After payment succeeds you must create the order, send a receipt and update analytics. How do you make sure none are lost?",
+     "covers": ["update payment status and write an outbox event in one transaction", "relay publishes events to a queue", "consumers are idempotent", "retries + dead letter queue for failures"]},
+    {"id": "q12", "depth": "advanced", "type": "theory", "q": "How do you keep card data out of your system, and why?",
+     "covers": ["the PSP's hosted form/SDK collects card details", "you only get a token", "avoids heavy PCI DSS scope", "a breach of your servers doesn't leak cards"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "Design a wallet (like JazzCash/Easypaisa balance) where users send money to each other.",
+     "covers": ["accounts and ledger entries in SQL; balance derived from or checked against the ledger", "transfer = one transaction: debit sender, credit receiver, check sufficient balance with locking", "idempotency key per transfer", "fraud limits, audit logs and daily reconciliation"]}
+  ]
+}

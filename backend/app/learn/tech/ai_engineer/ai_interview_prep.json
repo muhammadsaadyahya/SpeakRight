@@ -1,0 +1,159 @@
+{
+ "id": "ai_interview_prep",
+ "title": "AI engineer interview prep",
+ "lecture": "B-1",
+ "summary": "What AI engineer interviews ask, explaining projects, resume bullets, must-know concepts, live coding and system design rounds",
+ "key_points": [
+  "Rounds: resume/project deep dive, AI concepts (LLMs, RAG, agents, evals), coding (Python/DSA), AI system design, behavioural.",
+  "Project deep dive: explain the problem, your role, architecture, numbers (latency, accuracy, users), trade-offs and failures honestly.",
+  "Must-know: tokens/context, prompting, structured output, embeddings + RAG + evaluation, agents/tools/MCP, guardrails, cost/latency, fine-tuning vs RAG.",
+  "Resume bullets: action + what you built + technology + measurable result.",
+  "Show judgement: when not to use AI, how you measure quality, how you handle failures."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What rounds should you expect in an AI engineer interview?",
+   "covers": [
+    "project/resume deep dive",
+    "AI concepts",
+    "coding",
+    "AI system design and behavioural"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you write a strong resume bullet for an AI project?",
+   "covers": [
+    "start with an action verb",
+    "what you built and with which technologies",
+    "a measurable result",
+    "e.g. 'Built a RAG assistant over 500 PDFs with Qdrant; 85% answer accuracy on a 100-question eval'"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Tell me about an AI tool you use every day and one improvement you'd make as an engineer.",
+   "covers": [
+    "names a real tool",
+    "describes how it probably works",
+    "identifies a concrete weakness",
+    "proposes a realistic improvement with trade-offs"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "scenario",
+   "q": "Explain your best AI project in two minutes.",
+   "covers": [
+    "problem and users",
+    "architecture in one sentence",
+    "your specific contribution",
+    "results and one key trade-off"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain RAG end to end, as you would to an interviewer.",
+   "covers": [
+    "ingestion: chunk, embed, store",
+    "query: embed, retrieve, rerank",
+    "generate with context and citations",
+    "evaluate retrieval and answers"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you answer 'How did you evaluate your AI system?'",
+   "covers": [
+    "golden dataset",
+    "metrics for retrieval and generation",
+    "LLM judge calibrated with human checks",
+    "results and what you changed because of them"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "The interviewer asks 'Why didn't you just use ChatGPT?' about your project. How do you answer?",
+   "covers": [
+    "specific need: private data, structured output, integration, cost",
+    "your system adds retrieval/tools/workflow",
+    "measured benefits",
+    "honest about where a plain LLM would be enough"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are the most common AI concepts interviewers test?",
+   "covers": [
+    "tokens, context window, temperature",
+    "embeddings, RAG, chunking, vector DBs",
+    "agents, tools, MCP, LangGraph",
+    "evals, guardrails, hallucinations, cost/latency"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Design a simple AI system on a whiteboard: 'a chatbot over a company's docs'. What do you cover?",
+   "covers": [
+    "requirements and scale",
+    "ingestion and retrieval design",
+    "LLM gateway, streaming, citations",
+    "evals, security (tenant isolation), monitoring"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "The interviewer pushes: 'Your RAG gives a wrong answer. Debug it live.' What steps do you take?",
+   "covers": [
+    "check retrieved chunks first",
+    "if missing: chunking/embedding/search issue",
+    "if present: prompt/model issue",
+    "add the case to evals after fixing"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you show good engineering judgement about AI in interviews?",
+   "covers": [
+    "say when AI is not needed",
+    "talk about failure modes and fallbacks",
+    "measure instead of guessing",
+    "consider cost, privacy and safety"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you prepare for an AI engineer interview in two weeks?",
+   "covers": [
+    "revise concepts with spoken practice",
+    "rehearse project deep dives with numbers",
+    "practise AI system design out loud",
+    "build/refresh one small project and keep up with new tools"
+   ]
+  }
+ ]
+}

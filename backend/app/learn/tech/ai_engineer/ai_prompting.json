@@ -1,0 +1,159 @@
+{
+ "id": "ai_prompting",
+ "title": "Prompt engineering",
+ "lecture": "W2-1",
+ "summary": "Clear instructions, roles, few-shot examples, chain of thought, delimiters, prompt chaining, iterating with tests",
+ "key_points": [
+  "A good prompt states the task, context, constraints and output format clearly; put stable instructions in the system prompt.",
+  "Few-shot: show 1-5 examples of input -> desired output; the model copies the pattern.",
+  "Chain of thought / step-by-step reasoning improves multi-step problems (reasoning models do this internally).",
+  "Delimiters (tags, ```) separate instructions from data and reduce prompt injection risk.",
+  "Prompt chaining splits a big task into steps (extract -> analyse -> write), each easier to test. Iterate prompts against a test set, not by vibes."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What makes a prompt good?",
+   "covers": [
+    "clear task and goal",
+    "relevant context",
+    "constraints (length, tone, what not to do)",
+    "explicit output format"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is few-shot prompting, and when does it help?",
+   "covers": [
+    "include examples of input and expected output",
+    "model follows the pattern",
+    "helps for formats, tone, classification labels",
+    "costs extra tokens per call"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain prompt engineering with a daily-life example.",
+   "covers": [
+    "briefing a new intern or a tailor",
+    "vague request -> vague result",
+    "specific measurements, examples and deadline -> what you wanted",
+    "you improve the brief after seeing the first result"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is chain-of-thought prompting?",
+   "covers": [
+    "ask the model to reason step by step before answering",
+    "improves maths, logic, multi-step tasks",
+    "costs more tokens and time",
+    "reasoning models do it internally"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why separate instructions from user data with delimiters or tags?",
+   "covers": [
+    "model can tell what is data vs instruction",
+    "reduces prompt injection",
+    "easier parsing",
+    "e.g. <document>...</document>"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is prompt chaining, and why use it instead of one huge prompt?",
+   "covers": [
+    "break a task into sequential calls",
+    "each step simpler and more reliable",
+    "intermediate outputs can be validated",
+    "can use cheaper models for easy steps"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your classifier prompt sometimes returns 'Positive.' and sometimes 'positive sentiment'. How do you fix it?",
+   "covers": [
+    "give the exact allowed labels",
+    "use structured output / enum schema",
+    "few-shot examples",
+    "low temperature"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How do you know if a new prompt version is better than the old one?",
+   "covers": [
+    "a fixed test set of inputs with expected outputs",
+    "run both versions and compare scores",
+    "LLM-as-judge or exact checks",
+    "version prompts and keep the results"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What should go in the system prompt vs the user message?",
+   "covers": [
+    "system: role, rules, format, safety, things that don't change",
+    "user: the specific request and data",
+    "keeps behaviour consistent across turns",
+    "stable system prompt also helps caching"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are common prompt failure modes, and how do you guard against them?",
+   "covers": [
+    "ignores constraints in long prompts: put key rules at start/end",
+    "over-long or contradictory instructions",
+    "injection from user data",
+    "test edge cases, validate outputs in code"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Design prompts for an AI interviewer that must ask exactly one question per turn and react honestly.",
+   "covers": [
+    "system prompt with persona, rules and an example",
+    "structured output: reaction, question, action",
+    "code checks the reply has one question",
+    "versioned prompt + evals on recorded sessions"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "When should you stop prompt-tuning and choose another approach?",
+   "covers": [
+    "model lacks knowledge: use RAG",
+    "needs actions/data: tools",
+    "consistent style/format at scale: fine-tuning",
+    "task too complex: break into a workflow"
+   ]
+  }
+ ]
+}

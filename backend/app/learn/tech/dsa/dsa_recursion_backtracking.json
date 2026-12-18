@@ -1,0 +1,159 @@
+{
+ "id": "dsa_recursion_backtracking",
+ "title": "Recursion and backtracking",
+ "lecture": "P-10",
+ "summary": "Base case + recursive case, call stack, subsets, permutations, combinations, N-queens style search with pruning",
+ "key_points": [
+  "Recursion solves a problem by calling itself on smaller inputs. It needs a base case and progress toward it.",
+  "Every call uses stack space; deep recursion can overflow. Recursion trees show complexity.",
+  "Backtracking explores choices: choose -> explore -> un-choose. It builds candidates and abandons (prunes) a path as soon as it can't lead to a valid answer.",
+  "Classic: subsets (2^n), permutations (n!), combinations / combination sum, N-queens, Sudoku, word search.",
+  "Exponential by nature: only for small n; pruning and memoisation (-> DP) make it practical."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the two parts every recursive function needs?",
+   "covers": [
+    "a base case that stops recursion",
+    "a recursive case on a smaller input",
+    "must move toward the base case",
+    "else infinite recursion and stack overflow"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain recursion with a daily-life example.",
+   "covers": [
+    "Russian nesting dolls: open one, find a smaller one, until the smallest",
+    "or standing in a long line and asking the person in front 'what's your position?'",
+    "each answer builds on the smaller one",
+    "the smallest doll / first person is the base case"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is backtracking?",
+   "covers": [
+    "build a solution step by step",
+    "try a choice, explore, then undo it",
+    "abandon paths that can't work (pruning)",
+    "explores a tree of choices"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the risk of recursion, and how do you avoid it?",
+   "covers": [
+    "stack overflow on deep recursion",
+    "each call uses stack memory",
+    "convert to iteration with an explicit stack",
+    "or use tail recursion/memoisation where supported"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you generate all subsets of a set? What is the complexity?",
+   "covers": [
+    "for each element: include or exclude",
+    "recursion depth n, 2^n leaves",
+    "O(n x 2^n) to build them all",
+    "or iterate with bitmasks"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you generate all permutations, and how many are there?",
+   "covers": [
+    "pick an unused element for each position",
+    "mark used, recurse, unmark (backtrack)",
+    "n! permutations",
+    "O(n x n!)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Combination sum (numbers that add up to a target): where does pruning help?",
+   "covers": [
+    "sort candidates",
+    "stop when the running sum exceeds the target",
+    "start index avoids duplicate combinations",
+    "pruning cuts large parts of the tree"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you solve a Sudoku with backtracking?",
+   "covers": [
+    "find an empty cell",
+    "try digits 1-9 that are valid in its row, column and box",
+    "recurse; undo if stuck",
+    "constraint checks prune most branches"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "When does recursion become dynamic programming?",
+   "covers": [
+    "the same subproblems are solved repeatedly",
+    "cache results (memoisation)",
+    "exponential becomes polynomial",
+    "e.g. Fibonacci, climbing stairs"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "N-queens: what state do you track to check a placement in O(1)?",
+   "covers": [
+    "one queen per row, choose a column",
+    "sets for used columns, diagonals (r - c) and anti-diagonals (r + c)",
+    "place, recurse, remove",
+    "prunes invalid boards early"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Word search in a grid: how do you avoid using a cell twice and backtrack correctly?",
+   "covers": [
+    "DFS from each cell matching the first letter",
+    "mark the cell visited during the path",
+    "unmark when returning",
+    "stop early on mismatch"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where does backtracking appear in real software?",
+   "covers": [
+    "solvers: Sudoku, scheduling, timetabling",
+    "regex engines",
+    "constraint satisfaction (configuration tools)",
+    "game AI search (with pruning)"
+   ]
+  }
+ ]
+}

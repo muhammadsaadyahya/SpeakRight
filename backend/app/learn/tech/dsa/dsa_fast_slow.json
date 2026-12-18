@@ -1,0 +1,147 @@
+{
+ "id": "dsa_fast_slow",
+ "title": "Fast and slow pointers",
+ "lecture": "P-2",
+ "summary": "Floyd's cycle detection: linked list cycles, cycle start, middle node, happy number, duplicate number",
+ "key_points": [
+  "Two pointers move at different speeds (slow 1 step, fast 2 steps). If there is a cycle, fast eventually meets slow; if not, fast reaches the end.",
+  "Cycle start: after they meet, reset one pointer to the head; move both 1 step; they meet at the cycle's start.",
+  "Middle of a list: when fast reaches the end, slow is in the middle.",
+  "Works on anything that behaves like a linked list: number sequences (happy number), array values as next indexes (find the duplicate).",
+  "O(n) time and O(1) space, vs a visited hash set that needs O(n) space."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "Explain the fast and slow pointer technique.",
+   "covers": [
+    "slow moves 1 step, fast moves 2",
+    "fast reaching the end means no cycle",
+    "if they meet, there is a cycle",
+    "O(n) time, O(1) space"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain why fast and slow pointers meet in a cycle using a daily-life example.",
+   "covers": [
+    "two runners on a circular track at different speeds",
+    "the faster one laps the slower one",
+    "on a straight road they never meet",
+    "the gap closes by one step each move"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "How do you find the middle of a linked list in one pass?",
+   "covers": [
+    "slow 1 step, fast 2 steps",
+    "when fast reaches the end, slow is at the middle",
+    "no need to count length",
+    "O(n), O(1)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why not just use a hash set to detect a cycle?",
+   "covers": [
+    "hash set works: store visited nodes",
+    "needs O(n) extra memory",
+    "fast/slow uses O(1)",
+    "interviewers ask for the O(1) version"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "After detecting a cycle, how do you find where it starts?",
+   "covers": [
+    "reset one pointer to the head",
+    "move both 1 step at a time",
+    "they meet at the cycle start",
+    "because head-to-start distance equals meeting-point-to-start distance (mod cycle length)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Happy number: how is it a cycle-detection problem?",
+   "covers": [
+    "repeatedly replace n with the sum of squares of its digits",
+    "either reaches 1 or loops forever",
+    "treat the sequence as a linked list",
+    "fast/slow detects the loop without a set"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Find the duplicate number in an array of n+1 numbers in range 1..n, without modifying it and in O(1) space.",
+   "covers": [
+    "treat value as a pointer to the next index",
+    "the duplicate creates a cycle",
+    "Floyd's algorithm finds the cycle start = duplicate",
+    "O(n) time, O(1) space"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you check if a linked list is a palindrome in O(1) space?",
+   "covers": [
+    "find the middle with fast/slow",
+    "reverse the second half",
+    "compare both halves",
+    "restore the list afterwards"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Reorder list (L0, Ln, L1, Ln-1, ...): which patterns combine here?",
+   "covers": [
+    "fast/slow to find the middle",
+    "in-place reversal of the second half",
+    "merge the two halves alternately",
+    "O(n) time, O(1) space"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where does cycle detection matter in real systems?",
+   "covers": [
+    "detecting infinite loops in linked data or state machines",
+    "deadlock detection (cycles in wait-for graphs)",
+    "detecting redirect loops",
+    "pseudo-random number generator period detection"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why is fast/slow guaranteed to meet inside a cycle and not jump over each other?",
+   "covers": [
+    "inside the cycle, fast gains exactly 1 step per move",
+    "the gap shrinks by 1 each time",
+    "it must hit 0",
+    "meets within one loop length"
+   ]
+  }
+ ]
+}

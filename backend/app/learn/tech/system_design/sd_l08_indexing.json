@@ -1,0 +1,43 @@
+{
+  "id": "sd_l08_indexing",
+  "title": "Indexing",
+  "lecture": "L8",
+  "summary": "Full scan vs index, B-tree and LSM-tree intuition, primary/secondary/composite indexes, why indexes slow writes",
+  "key_points": [
+    "Without an index the database does a full table scan: O(n). An index is a separate sorted structure pointing to rows: about O(log n).",
+    "B-tree: a balanced, wide tree kept sorted on disk. Great for reads and range queries; used by PostgreSQL and MySQL.",
+    "LSM-tree: writes go to memory and are flushed as sorted files that are merged later. Very fast writes; reads may check several files. Used by Cassandra and RocksDB.",
+    "Primary index = on the primary key. Secondary index = on other columns. Composite index = several columns; the order matters (leftmost prefix).",
+    "Every index speeds reads but slows writes and uses storage, because each insert/update must also update the index."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is a database index, and why does it make queries faster?",
+     "covers": ["a separate sorted structure pointing to rows", "avoids scanning every row", "lookup goes from O(n) to about O(log n)", "like a book's index"]},
+    {"id": "q2", "depth": "fundamentals", "type": "daily_life", "q": "Give a daily-life example of an index.",
+     "covers": ["the index at the back of a textbook or a phone contact list sorted by name", "you jump to the right page instead of reading every page", "it is kept separate from the content", "adding a new chapter means updating the index too"]},
+    {"id": "q3", "depth": "fundamentals", "type": "theory", "q": "What is a full table scan, and when is it acceptable?",
+     "covers": ["reading every row to find matches", "slow on large tables", "fine for small tables", "fine when you need most of the rows anyway"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "Why do indexes slow down writes?",
+     "covers": ["every insert/update/delete must also update each index", "more disk writes and locking", "extra storage", "so index only what queries need"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Explain the idea of a B-tree index and why databases use it.",
+     "covers": ["balanced tree with many keys per node (wide and shallow)", "few disk reads to find a key", "keys stay sorted, so range queries are fast", "default index in PostgreSQL/MySQL"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "What is an LSM-tree, and how does it differ from a B-tree?",
+     "covers": ["writes go to an in-memory table, flushed to sorted files on disk", "files are merged in the background (compaction)", "very fast writes, reads may check several files (bloom filters help)", "B-tree: faster reads, slower writes; LSM: the opposite"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "What is a composite index, and why does the column order matter?",
+     "covers": ["an index on several columns, e.g. (user_id, created_at)", "works for queries using the leftmost columns", "an index on (a, b) helps WHERE a = ? but not WHERE b = ? alone", "put the equality filter first, then the range/sort column"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "The query 'latest 20 orders of a user' is slow on a 50-million-row table. What index do you add, and why?",
+     "covers": ["composite index on (user_id, created_at DESC)", "finds the user's rows directly", "already sorted by time, so no sort step", "check with EXPLAIN"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "A teammate adds an index on every column to make everything fast. What problems will that cause?",
+     "covers": ["writes get much slower", "lots of extra storage", "the query planner may pick bad indexes", "index based on actual slow queries"]},
+    {"id": "q10", "depth": "intermediate", "type": "theory", "q": "What is the difference between a primary index and a secondary index?",
+     "covers": ["primary index on the primary key, usually decides the row order (clustered)", "secondary index on other columns", "secondary lookups may need an extra hop to the row", "a table has one primary but can have many secondary indexes"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "What is a covering index, and why is it fast?",
+     "covers": ["the index contains all columns the query needs", "the database answers from the index alone", "no extra lookup into the table", "trade-off: a bigger index"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "You index a 'status' column that has only three values (active/inactive/banned). Will it help? Why or why not?",
+     "covers": ["low cardinality: each value matches a huge share of rows", "the database may prefer a full scan", "helps only if one value is rare (e.g. banned)", "a partial index on the rare value or a composite index works better"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "You run a logging system ingesting 200,000 writes per second. Which kind of storage engine would you pick, and why?",
+     "covers": ["LSM-tree based store (Cassandra, RocksDB, ClickHouse-style)", "sequential writes are fast", "B-tree random writes would bottleneck", "reads are rarer and mostly by time range"]},
+    {"id": "q14", "depth": "advanced", "type": "theory", "q": "Why does WHERE LOWER(email) = '...' or LIKE '%gmail.com' often skip a normal index?",
+     "covers": ["the index stores the raw value, not the function result", "a leading wildcard can't use sorted order", "use an expression index on LOWER(email)", "use a reverse index or full-text search for suffix matching"]}
+  ]
+}

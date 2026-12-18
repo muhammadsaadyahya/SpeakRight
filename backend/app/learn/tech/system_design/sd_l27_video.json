@@ -1,0 +1,42 @@
+{
+  "id": "sd_l27_video",
+  "title": "Design a video streaming platform",
+  "lecture": "L27",
+  "summary": "Case study (YouTube/Netflix): upload pipeline, transcoding, adaptive bitrate, CDN, live traffic spikes",
+  "key_points": [
+    "Requirements: upload videos, watch smoothly on any device and network, search, view counts. Storage and bandwidth are the big costs.",
+    "Upload: resumable chunked upload straight to object storage (presigned URLs); metadata in a database.",
+    "Transcoding pipeline: a queue triggers workers that split the video into segments and encode many resolutions/bitrates (240p-4K) and codecs in parallel. A DAG of tasks: thumbnails, captions, moderation.",
+    "Adaptive bitrate streaming (HLS/DASH): video is cut into small segments listed in a manifest; the player switches quality per segment based on network speed.",
+    "Delivery: CDN edges serve segments; popular videos cached at the edge, long-tail fetched from origin. Netflix pushes content into ISP-hosted boxes.",
+    "Live streaming: ingest -> real-time transcoding -> short segments -> CDN. Spikes (cricket final) need pre-warmed CDN capacity."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are the main requirements and biggest challenges of a video platform?",
+     "covers": ["upload and watch videos smoothly on any device/network", "huge storage for many versions of each video", "huge bandwidth for delivery", "processing (transcoding) takes time and compute"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What is transcoding, and why is it needed?",
+     "covers": ["converting the uploaded video into other formats and resolutions", "devices support different codecs and screen sizes", "slow networks need lower bitrates", "smaller files save bandwidth"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "When your YouTube video goes blurry on slow internet and then sharp again, what is happening?",
+     "covers": ["adaptive bitrate streaming", "the video is split into small segments in several qualities", "the player measures your speed and picks the quality per segment", "it avoids buffering by lowering quality"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "Why are videos served from a CDN?",
+     "covers": ["massive bandwidth that origin servers can't handle", "edges near users reduce buffering and latency", "popular videos cached at many edges", "cheaper per GB delivered"]},
+    {"id": "q5", "depth": "intermediate", "type": "scenario", "q": "Describe the upload flow of a 2 GB video from a phone.",
+     "covers": ["app gets presigned URLs and uploads in chunks (resumable)", "file lands in object storage", "metadata saved with status 'processing'", "an event triggers the transcoding pipeline; status 'ready' when done"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "How would you design the transcoding pipeline to be fast and reliable?",
+     "covers": ["split the video into segments, transcode them in parallel on many workers", "tasks driven by a queue (DAG: resolutions, thumbnails, captions)", "retry failed tasks; idempotent workers", "autoscale workers with the queue length"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "Explain how HLS/DASH streaming works.",
+     "covers": ["video encoded at several bitrates", "each version cut into few-second segments", "a manifest lists all segments and qualities", "player downloads segments over HTTP and switches quality as needed"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "Most videos get few views but a few get millions. How does this affect storage and caching?",
+     "covers": ["long tail: most videos rarely watched", "popular videos cached at CDN edges", "rarely watched ones served from origin, maybe fewer pre-made resolutions", "cold videos moved to cheaper storage tiers"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "How would you count views for billions of plays per day?",
+     "covers": ["player sends view events to a queue/Kafka", "stream processing aggregates counts", "write totals periodically, not per view", "filter bots/duplicates; approximate counts shown live"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "A cricket final is streamed live to 30 million people. What is different from on-demand video, and how do you prepare?",
+     "covers": ["real-time ingest and transcoding with low delay", "short segments (2-4 s) pushed to CDNs continuously", "everyone requests the same latest segment at once: request collapsing at edges", "pre-warm and reserve CDN capacity, multiple CDNs, load tests"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "How does Netflix reduce bandwidth costs at scale?",
+     "covers": ["Open Connect: cache servers placed inside ISPs", "pre-load popular content during off-peak hours", "efficient codecs and per-title encoding", "traffic stays inside the ISP network"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "How do you resume a video where the user stopped, across devices?",
+     "covers": ["client sends watch progress every few seconds", "stored per user + video in a fast store (key-value)", "last write wins is acceptable", "loaded when the video opens on any device"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "How do you stop uploads of copyrighted or harmful content?",
+     "covers": ["fingerprinting audio/video and matching against a database (like Content ID)", "ML moderation as a pipeline step", "human review queue for borderline cases", "video not public until checks pass, or taken down quickly"]}
+  ]
+}

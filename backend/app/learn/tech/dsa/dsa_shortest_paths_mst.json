@@ -1,0 +1,147 @@
+{
+ "id": "dsa_shortest_paths_mst",
+ "title": "Shortest paths and minimum spanning trees",
+ "lecture": "P-13",
+ "summary": "Dijkstra, Bellman-Ford, BFS for unweighted, Prim's and Kruskal's MST, when to use which",
+ "key_points": [
+  "Unweighted graph: BFS gives shortest paths in O(V + E).",
+  "Dijkstra: non-negative weights; always expand the closest unvisited node using a min-heap: O((V + E) log V).",
+  "Bellman-Ford: relaxes all edges V - 1 times; works with negative weights and detects negative cycles: O(V x E).",
+  "Minimum spanning tree: connect all nodes with minimum total edge weight and no cycles. Prim's (grow from a node with a heap) or Kruskal's (sort edges, add if no cycle using union-find).",
+  "Real use: maps and navigation, network routing, laying cables/pipes at minimum cost."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the shortest path problem, and which algorithm fits an unweighted graph?",
+   "covers": [
+    "fewest total cost from source to target",
+    "unweighted: BFS",
+    "first time BFS reaches a node is the shortest",
+    "O(V + E)"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain Dijkstra's idea with a daily-life example.",
+   "covers": [
+    "planning the fastest route across a city",
+    "always settle the nearest unvisited place first",
+    "update travel times of its neighbours",
+    "once settled, its time can't improve"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a minimum spanning tree?",
+   "covers": [
+    "connects all nodes",
+    "no cycles, V - 1 edges",
+    "minimum total edge weight",
+    "not the same as shortest paths from one node"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does Dijkstra's algorithm work, and what is its complexity?",
+   "covers": [
+    "distances start at infinity, source 0",
+    "min-heap picks the closest unsettled node",
+    "relax its edges (update shorter distances)",
+    "O((V + E) log V)"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why does Dijkstra fail with negative edge weights?",
+   "covers": [
+    "it assumes a settled node's distance is final",
+    "a negative edge found later could make it shorter",
+    "greedy choice breaks",
+    "use Bellman-Ford instead"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does Bellman-Ford work, and when would you use it?",
+   "covers": [
+    "relax every edge V - 1 times",
+    "handles negative weights",
+    "one more pass that still improves = negative cycle",
+    "O(V x E), slower than Dijkstra"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Compare Prim's and Kruskal's algorithms.",
+   "covers": [
+    "Prim: grow one tree from a start node using a min-heap of edges",
+    "Kruskal: sort all edges, add the cheapest that doesn't form a cycle (union-find)",
+    "both O(E log E) / O(E log V)",
+    "Kruskal suits sparse edge lists, Prim dense graphs"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A city wants to connect 50 villages with roads at minimum total cost. Which algorithm and why?",
+   "covers": [
+    "minimum spanning tree",
+    "every village connected, no wasted cycles",
+    "Kruskal or Prim",
+    "edge weights = construction cost"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Currency exchange: detecting an arbitrage opportunity. Which algorithm?",
+   "covers": [
+    "nodes are currencies, edges are exchange rates",
+    "use -log(rate) as weights",
+    "an arbitrage = negative cycle",
+    "Bellman-Ford detects it"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Network delay time / cheapest flight within K stops: how do you adapt shortest paths?",
+   "covers": [
+    "network delay: Dijkstra from the source, answer = max distance",
+    "K stops: Bellman-Ford limited to K + 1 rounds, or BFS with state (node, stops)",
+    "state must include the constraint",
+    "prune when a state is worse"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How do real navigation apps find routes fast on graphs with millions of nodes?",
+   "covers": [
+    "Dijkstra alone is too slow at that scale",
+    "A* uses a distance heuristic to search toward the goal",
+    "precomputation: contraction hierarchies",
+    "live traffic updates the edge weights"
+   ]
+  }
+ ]
+}

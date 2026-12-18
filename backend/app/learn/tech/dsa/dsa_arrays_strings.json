@@ -1,0 +1,159 @@
+{
+ "id": "dsa_arrays_strings",
+ "title": "Arrays and strings",
+ "lecture": "DS-2",
+ "summary": "Contiguous memory, indexing, dynamic arrays, string immutability, common operation costs",
+ "key_points": [
+  "An array stores elements in contiguous memory, so index access is O(1) and iteration is cache friendly.",
+  "Insert/delete in the middle is O(n) because elements shift. Appending to a dynamic array is O(1) amortised.",
+  "Strings are arrays of characters; in Java/Python they are immutable, so repeated concatenation creates new copies (use a builder/join).",
+  "Most array patterns (two pointers, sliding window, prefix sum, binary search) exist to avoid O(n^2) scans.",
+  "2D arrays (matrices) are arrays of arrays; grids are often treated as graphs."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why is accessing arr[i] O(1)?",
+   "covers": [
+    "elements are contiguous in memory",
+    "address = start + i x element size",
+    "one calculation, no searching",
+    "same for any i"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the cost of inserting or deleting in the middle of an array, and why?",
+   "covers": [
+    "O(n)",
+    "elements after the position must shift",
+    "appending at the end is O(1) amortised",
+    "linked lists avoid shifting but lose O(1) indexing"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain an array and its insert cost with a daily-life example.",
+   "covers": [
+    "a row of numbered seats in a cinema",
+    "finding seat 12 is instant (index)",
+    "inserting a person in the middle makes everyone shift one seat",
+    "adding at the end is easy if seats are free"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a dynamic array, and how does it grow?",
+   "covers": [
+    "array that resizes automatically (ArrayList, Python list, vector)",
+    "when full, allocate about double and copy",
+    "copy is O(n) but rare",
+    "append is O(1) amortised"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why is building a string with += in a loop slow in Java or Python, and what should you do?",
+   "covers": [
+    "strings are immutable",
+    "each += creates a new string and copies: O(n^2) total",
+    "use StringBuilder or ''.join(list)",
+    "O(n) total"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Compare arrays and linked lists.",
+   "covers": [
+    "array: O(1) index, cache friendly, costly middle inserts",
+    "linked list: O(1) insert/delete at a known node, O(n) access",
+    "linked list uses extra memory for pointers",
+    "arrays are faster in practice for most workloads"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You need to check if two strings are anagrams. What approaches exist and what are their complexities?",
+   "covers": [
+    "sort both and compare: O(n log n)",
+    "count characters with an array of 26 or a hash map: O(n)",
+    "lengths must match first",
+    "counting is faster, uses O(1) extra space for fixed alphabet"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Where are arrays used in real systems, and why?",
+   "covers": [
+    "image pixels, audio samples (contiguous, fast)",
+    "buffers in networking and files",
+    "database pages and columns (columnar storage)",
+    "anything needing fast index access and cache efficiency"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you rotate an array by k positions in O(n) time and O(1) extra space (idea only)?",
+   "covers": [
+    "k = k mod n",
+    "reverse the whole array",
+    "reverse the first k and the rest separately",
+    "each element moves a constant number of times"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why are arrays faster than linked lists in practice even when Big-O is the same?",
+   "covers": [
+    "CPU cache loads neighbouring memory together",
+    "arrays are contiguous, linked nodes are scattered",
+    "fewer cache misses",
+    "less memory overhead per element"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "You have a 1 GB log file and need the 10 most common lines. Can you load it into an array? What would you do?",
+   "covers": [
+    "may not fit in memory",
+    "stream line by line",
+    "count with a hash map (or hashes of lines), then heap of size 10",
+    "if counts don't fit: split into chunks by hash, count each"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How is a 2D matrix stored in memory, and why does loop order matter?",
+   "covers": [
+    "row-major (C, Java arrays of rows, NumPy default) stores rows contiguously",
+    "looping row by row walks memory sequentially",
+    "column-first loops jump around and miss cache",
+    "can be several times slower for big matrices"
+   ]
+  }
+ ]
+}

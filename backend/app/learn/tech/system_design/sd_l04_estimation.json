@@ -1,0 +1,41 @@
+{
+  "id": "sd_l04_estimation",
+  "title": "Measuring and estimating a system",
+  "lecture": "L4",
+  "summary": "Latency vs throughput, bandwidth, QPS, p50/p99, latency numbers, back-of-the-envelope estimation",
+  "key_points": [
+    "Latency = how long one request takes. Throughput = how many requests per second the system handles. Bandwidth = how much data per second the link can carry.",
+    "QPS = queries per second. Average QPS = daily requests / 86,400 (about 100k seconds). Peak is often 2-10x average.",
+    "Percentiles: p50 = typical user, p99 = the slowest 1%. Averages hide slow tails, so SLOs use p95/p99.",
+    "Latency numbers: memory ~100 ns, SSD read ~100 us, same data-centre round trip ~0.5 ms, cross-continent ~150 ms.",
+    "Back-of-the-envelope: users -> requests/day -> QPS -> storage/day -> bandwidth -> number of servers. Round numbers, state assumptions."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is the difference between latency, throughput and bandwidth?",
+     "covers": ["latency = time for one request", "throughput = requests (or work) per second", "bandwidth = maximum data per second a link carries", "low latency and high throughput are different goals"]},
+    {"id": "q2", "depth": "fundamentals", "type": "daily_life", "q": "Explain latency and throughput using a road or a queue from daily life.",
+     "covers": ["latency = how long one car takes to reach the end", "throughput = how many cars pass per minute", "more lanes raise throughput but not a single car's travel time", "a traffic jam (queue) raises latency"]},
+    {"id": "q3", "depth": "fundamentals", "type": "theory", "q": "What is QPS, and how do you go from daily active users to QPS?",
+     "covers": ["queries/requests per second", "users x requests per user per day = requests per day", "divide by about 100,000 seconds (86,400) for average QPS", "multiply by a peak factor (2-10x)"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What are p50 and p99 latency, and why not just use the average?",
+     "covers": ["p50 = half of requests are faster than this", "p99 = 99% are faster; the slowest 1% are worse", "averages hide slow outliers", "heavy users and big pages often land in the tail"]},
+    {"id": "q5", "depth": "fundamentals", "type": "theory", "q": "Roughly how fast are memory, SSD, a data-centre network hop and a cross-continent round trip?",
+     "covers": ["memory read ~100 nanoseconds", "SSD read ~100 microseconds (about 1000x slower than RAM)", "same data-centre round trip ~0.5 ms", "cross-continent ~100-150 ms"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "Why do we do back-of-the-envelope estimation in a design interview?",
+     "covers": ["decides the scale: one server or hundreds", "shows which part is the bottleneck (storage, QPS, bandwidth)", "justifies choices like caching or sharding", "shows structured thinking with stated assumptions"]},
+    {"id": "q7", "depth": "intermediate", "type": "scenario", "q": "An app has 10 million daily users, each making 20 requests a day. Estimate average and peak QPS.",
+     "covers": ["200 million requests per day", "divided by ~100k seconds = ~2,000 QPS average", "peak at 3-5x = 6,000-10,000 QPS", "state the assumptions out loud"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "Users upload 1 million photos a day, 2 MB each. Estimate storage per day and per 5 years.",
+     "covers": ["1M x 2 MB = 2 TB per day", "x 365 = ~730 TB per year", "x 5 = ~3.6 PB, more with replicas (x3)", "points to object storage, not a database"]},
+    {"id": "q9", "depth": "intermediate", "type": "theory", "q": "What is the difference between read-heavy and write-heavy systems, and why does the ratio matter?",
+     "covers": ["read-heavy: many more reads than writes (feeds, product pages)", "write-heavy: logs, metrics, chat messages", "read-heavy uses caching and read replicas", "write-heavy uses queues, sharding, write-optimised stores"]},
+    {"id": "q10", "depth": "intermediate", "type": "scenario", "q": "One server handles about 1,000 requests per second. How many servers do you need for 20,000 peak QPS?",
+     "covers": ["20,000 / 1,000 = 20 servers", "add headroom (run at 60-70%) = about 30", "plus spare servers for failures (N+1, N+2)", "spread across zones"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "Why is tail latency (p99) such a big problem in a system where one page calls many services?",
+     "covers": ["the page waits for the slowest call", "with many calls, at least one hitting its p99 becomes likely", "the user's typical experience becomes the services' tail", "fixes: timeouts, hedged requests, fewer sequential calls"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "Estimate the outgoing bandwidth for a video platform with 1 million concurrent viewers at 3 Mbps.",
+     "covers": ["1M x 3 Mbps = 3 Tbps", "far beyond a single data centre's uplink", "a CDN serves most of it from edges", "peak events need planning"]},
+    {"id": "q13", "depth": "advanced", "type": "theory", "q": "What is Little's law, and how does it help with capacity planning?",
+     "covers": ["concurrent requests = arrival rate x time in system", "example: 1,000 QPS x 0.2 s = 200 requests in flight", "tells how many threads/connections you need", "slower responses mean more concurrency needed"]}
+  ]
+}

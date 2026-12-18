@@ -1,0 +1,42 @@
+{
+  "id": "sd_l15_microservices",
+  "title": "Microservices, proxies and API gateways",
+  "lecture": "L15",
+  "summary": "Monolith vs microservices, service boundaries, service discovery, forward vs reverse proxy, Nginx, API gateways, when microservices are a bad idea",
+  "key_points": [
+    "Monolith: one codebase and deployment. Simple to build, test and debug; hard to scale teams and parts separately as it grows.",
+    "Microservices: small services owning one business capability and their own data, deployed independently. Team autonomy and independent scaling, at the cost of network calls, distributed failures and operational complexity.",
+    "Service boundaries follow business capabilities (orders, payments, users), not technical layers.",
+    "Service discovery: services find each other's current addresses through a registry (Consul, Kubernetes DNS).",
+    "Forward proxy acts for clients (hides the client). Reverse proxy acts for servers (Nginx): TLS, load balancing, caching, compression.",
+    "API gateway: one entry point for clients that handles routing, auth, rate limiting and aggregation. Microservices are a bad idea for small teams and unclear domains."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is the difference between a monolith and microservices?",
+     "covers": ["monolith: one codebase, one deployable", "microservices: many small independently deployed services", "each microservice owns its data", "they talk over the network"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What are the advantages of a monolith?",
+     "covers": ["simple to develop, test and deploy", "function calls instead of network calls", "easy transactions in one database", "best for small teams and early products"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Explain monolith vs microservices using a daily-life example.",
+     "covers": ["a small dhaba where one person cooks, serves and bills = monolith", "a big restaurant with separate kitchen, billing and delivery teams = microservices", "the small one is simpler and cheaper", "the big one scales but needs coordination"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What is the difference between a forward proxy and a reverse proxy?",
+     "covers": ["forward proxy sits in front of clients, hides them (e.g. office proxy, VPN)", "reverse proxy sits in front of servers, hides them", "reverse proxy does TLS termination, load balancing, caching", "Nginx is a common reverse proxy"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "What does an API gateway do?",
+     "covers": ["single entry point for all clients", "routes requests to the right service", "authentication, rate limiting, logging in one place", "can combine several service responses for the client"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "What is service discovery, and why is it needed in microservices?",
+     "covers": ["service instances start/stop and change IPs", "a registry keeps the current addresses", "clients or load balancers look services up by name", "Kubernetes DNS, Consul, Eureka"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "How do you decide service boundaries?",
+     "covers": ["around business capabilities (orders, payments, catalog)", "each service owns its data", "minimise chatty calls between services", "a team should own a service end to end"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "A startup of 4 developers wants to start with 12 microservices. What would you advise?",
+     "covers": ["start with a modular monolith", "microservices add deployment, monitoring, network failures", "the domain isn't stable yet, boundaries will be wrong", "split later when a clear need appears"]},
+    {"id": "q9", "depth": "intermediate", "type": "theory", "q": "Why should each microservice own its own database instead of sharing one?",
+     "covers": ["services can change their schema independently", "no hidden coupling through tables", "each can choose the right database type", "cost: no cross-service joins or transactions"]},
+    {"id": "q10", "depth": "advanced", "type": "theory", "q": "What new problems appear when you split a monolith into microservices?",
+     "covers": ["network calls can fail or be slow", "distributed transactions and data consistency", "harder debugging: need distributed tracing", "versioning APIs between services, more deployment work"]},
+    {"id": "q11", "depth": "advanced", "type": "scenario", "q": "Your product page calls 8 services one after another and is slow. How would you improve it?",
+     "covers": ["call independent services in parallel", "aggregate in a gateway or backend-for-frontend", "cache stable data", "timeouts and fallbacks so one slow service doesn't block the page"]},
+    {"id": "q12", "depth": "advanced", "type": "theory", "q": "What is a distributed monolith, and why is it the worst of both worlds?",
+     "covers": ["services that must be deployed together or share a database", "tight coupling remains", "plus network latency and failures", "comes from wrong boundaries"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "How would you migrate a large monolith to microservices safely?",
+     "covers": ["strangler fig: put a proxy in front, move one capability at a time", "start with a well-separated, high-value piece", "migrate its data, keep both running during the switch", "measure and roll back if needed"]}
+  ]
+}

@@ -1,0 +1,22 @@
+[
+  {"id": "aie_llm_basics", "title": "How LLMs generate text", "hint": "next-token prediction, tokens, context window, temperature, why they hallucinate", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "aie_api_calls", "title": "Calling LLM APIs in production", "hint": "keys on the backend, max tokens, streaming, 429 retries with backoff, provider fallback, cost tracking", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "aie_prompting", "title": "Prompt engineering", "hint": "clear instructions, few-shot, chain of thought, delimiters, versioning prompts, testing them", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "aie_structured_output", "title": "Structured outputs and function calling", "hint": "JSON mode vs strict schemas, Pydantic validation, retries, tool calling loop", "type": "technical", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "aie_embeddings", "title": "Embeddings and semantic search", "hint": "what an embedding is, cosine similarity, same model for docs and queries, keyword vs semantic", "type": "technical", "levels": ["intern", "junior", "mid"]},
+  {"id": "aie_rag", "title": "Building a RAG system", "hint": "ingestion, chunking, vector DB, retrieval, prompt with context, citations, saying 'I don't know'", "type": "technical", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "aie_chunking_retrieval", "title": "Chunking and advanced retrieval", "hint": "chunk size and overlap, hybrid search, reranking, query rewriting, parent-child chunks", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "aie_rag_eval", "title": "Evaluating a RAG system", "hint": "golden dataset, recall@k, faithfulness, answer relevance, LLM-as-judge calibration", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "aie_vector_db", "title": "Vector databases and multi-tenancy", "hint": "Qdrant/pgvector, HNSW, metadata filters, tenant isolation enforced in code", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "aie_agents", "title": "AI agents and tool use", "hint": "ReAct loop, tools, memory, stopping limits, workflow vs agent, human approval", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "aie_langgraph", "title": "LangGraph workflows", "hint": "nodes, edges, shared state, conditional routing, checkpoints, human-in-the-loop", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "aie_mcp", "title": "MCP (Model Context Protocol)", "hint": "host/client/server, tools/resources/prompts, why a standard, security of servers", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "aie_multi_agent", "title": "Multi-agent systems", "hint": "supervisor/worker, hand-offs, cost and failure modes, when not to use them", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "aie_observability", "title": "Observability and evaluation of AI apps", "hint": "tracing, tokens/latency/cost metrics, offline evals, trajectory evaluation, feedback loops", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "aie_guardrails", "title": "Guardrails and prompt injection", "hint": "direct vs indirect injection, least-privilege tools, output filtering, PII handling", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "aie_deployment", "title": "Deploying and scaling an AI backend", "hint": "FastAPI + Docker, streaming endpoints, background jobs, rate limits, cost at scale", "type": "technical", "levels": ["junior", "mid", "senior"]},
+  {"id": "aie_fine_tuning", "title": "Fine-tuning vs RAG vs prompting", "hint": "when each fits, LoRA/QLoRA, data quality, evaluating a fine-tuned model", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "aie_llm_system_design", "title": "Designing an LLM product end to end", "hint": "e.g. a support bot or document Q&A for many users: architecture, latency, cost, privacy, evals", "type": "technical", "levels": ["mid", "senior"]},
+  {"id": "aie_project_deep_dive", "title": "Walk through an AI project you built", "hint": "problem, architecture, your role, numbers (latency, accuracy), trade-offs, what failed", "type": "behavioural", "levels": ["intern", "junior", "mid", "senior"]},
+  {"id": "aie_ai_judgement", "title": "A time AI was the wrong tool", "hint": "a case where rules or simple code beat an LLM, or an AI feature that didn't work and what you learned", "type": "behavioural", "levels": ["junior", "mid", "senior"]}
+]

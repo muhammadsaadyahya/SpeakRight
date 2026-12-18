@@ -1,0 +1,147 @@
+{
+ "id": "dsa_tree_patterns",
+ "title": "Tree patterns",
+ "lecture": "P-11",
+ "summary": "DFS/BFS traversals, mirror/symmetric, search, validation, path sum, construction from traversals, LCA",
+ "key_points": [
+  "Most tree problems are DFS recursion: solve for left and right subtrees, combine at the node (height, diameter, path sums, balanced check).",
+  "BFS with a queue gives level-order answers: level averages, right side view, minimum depth.",
+  "Mirror/symmetric: compare left of one with right of the other recursively.",
+  "Validation (is BST) passes down allowed (min, max) ranges. Path sum passes down the remaining target.",
+  "Construction: preorder gives the root, inorder splits left/right subtrees. Lowest common ancestor: the node where p and q split."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "How do you find the height (max depth) of a binary tree?",
+   "covers": [
+    "height = 1 + max(height(left), height(right))",
+    "base case: empty node = 0",
+    "DFS, O(n)",
+    "or BFS counting levels"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain DFS vs BFS on a tree with a daily-life example.",
+   "covers": [
+    "exploring a family tree",
+    "DFS: follow one branch down to the youngest before going back",
+    "BFS: meet the whole generation before the next",
+    "BFS finds the closest relatives first"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "How do you get level-order traversal and why use a queue?",
+   "covers": [
+    "queue starts with the root",
+    "process nodes level by level using the queue size",
+    "enqueue children",
+    "FIFO order matches levels"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "How do you mirror (invert) a binary tree?",
+   "covers": [
+    "swap left and right children at every node",
+    "recursively for both subtrees",
+    "O(n)",
+    "symmetric check compares left.left with right.right"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Path sum: does any root-to-leaf path add up to a target?",
+   "covers": [
+    "DFS passing the remaining sum",
+    "at a leaf, check remaining == node value",
+    "return true if either side works",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you check if a tree is height-balanced in O(n)?",
+   "covers": [
+    "return the height from each subtree",
+    "return -1 (or a flag) if unbalanced",
+    "stop early when unbalanced",
+    "naive approach recomputes heights: O(n^2)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Diameter of a binary tree: what do you compute at each node?",
+   "covers": [
+    "longest path through the node = left height + right height",
+    "track the global maximum",
+    "return height to the parent",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you construct a tree from preorder and inorder traversals?",
+   "covers": [
+    "first preorder element is the root",
+    "find it in inorder: left part = left subtree, right part = right subtree",
+    "recurse with the right slices",
+    "hash map of inorder indexes for O(n)"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Lowest common ancestor in a binary tree: explain the recursion.",
+   "covers": [
+    "if node is null, p or q, return it",
+    "recurse left and right",
+    "both non-null: this node is the LCA",
+    "else return the non-null side"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Serialize and deserialize a binary tree: what approach and why?",
+   "covers": [
+    "preorder with null markers",
+    "deserialise by reading in the same order",
+    "or level order with nulls",
+    "O(n), used to send trees over a network/store them"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where do tree patterns show up in real systems?",
+   "covers": [
+    "folder size calculation (postorder)",
+    "HTML/DOM traversal and rendering",
+    "organisation charts: lowest common manager (LCA)",
+    "syntax trees in compilers, scene graphs"
+   ]
+  }
+ ]
+}

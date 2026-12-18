@@ -1,0 +1,42 @@
+{
+  "id": "sd_l28_ticket_booking",
+  "title": "Design a ticket booking system",
+  "lecture": "L28",
+  "summary": "Case study (BookMyShow / concert tickets): concurrency, seat locking, virtual waiting room",
+  "key_points": [
+    "Requirements: browse events and seat maps, pick seats, pay, get tickets. No seat may ever be sold twice; the hard part is huge concurrency at sale start.",
+    "Seat holds: when a user selects a seat it is held for a few minutes (status HELD with expiry) while they pay; released if payment doesn't finish.",
+    "Preventing double booking: an atomic conditional update (UPDATE ... WHERE status='AVAILABLE'), pessimistic row locks (SELECT FOR UPDATE), or optimistic locking with a version number. Redis locks with TTL for fast holds.",
+    "Payment: idempotency keys; confirm the booking only after payment succeeds; refund if the hold expired meanwhile.",
+    "Flash sales: a virtual waiting room (queue) admits users in batches so the booking system isn't overwhelmed; fair and transparent.",
+    "Read-heavy browsing is cached; seat availability shown may be slightly stale but booking is strictly checked."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are the requirements of a ticket booking system, and what is the hardest part?",
+     "covers": ["browse events, see seats, book and pay", "a seat must never be sold twice", "huge spikes when popular sales open", "strong consistency for seats, availability for browsing"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What is a race condition in seat booking?",
+     "covers": ["two users see seat A5 free at the same time", "both try to book", "without protection both succeed (double booking)", "needs atomic checks or locks"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "When you select seats on a movie app, there is a timer. What is it for, as a system design?",
+     "covers": ["a temporary hold on the seats", "nobody else can take them while you pay", "if the timer ends, the seats are released", "prevents seats being blocked forever by people who leave"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What are the seat states in a booking system?",
+     "covers": ["available", "held (with an expiry time and a user)", "booked after payment", "held -> available when the hold expires"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Compare pessimistic and optimistic locking for booking seats.",
+     "covers": ["pessimistic: lock the row (SELECT FOR UPDATE) before changing", "safe, but holds locks and can reduce throughput", "optimistic: update only if the version is unchanged, retry on conflict", "optimistic is better when conflicts are rare; under heavy contention many retries"]},
+    {"id": "q6", "depth": "intermediate", "type": "scenario", "q": "Write the logic (in words) to hold a seat safely in SQL.",
+     "covers": ["single atomic update: set status HELD, user, expiry WHERE seat id AND status = AVAILABLE (or expired hold)", "check rows affected: 1 = success, 0 = taken", "no separate read-then-write", "for several seats, do it in one transaction"]},
+    {"id": "q7", "depth": "intermediate", "type": "scenario", "q": "How do expired holds get released?",
+     "covers": ["store the expiry time with the hold", "treat expired holds as available at query time", "background job cleans them up", "or Redis keys with TTL for holds"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "The payment succeeds but the seat hold had already expired and someone else booked it. What do you do?",
+     "covers": ["detect it when confirming the booking", "refund automatically (or offer other seats)", "extend the hold while payment is in progress", "idempotent payment and booking steps"]},
+    {"id": "q9", "depth": "intermediate", "type": "theory", "q": "How do you make the 'browse events and seat map' part fast?",
+     "covers": ["cache event pages and seat maps", "CDN for images and static content", "seat availability can be slightly stale", "the final booking step re-checks with the database"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "Tickets for a big concert go on sale and 2 million users arrive in the first minute for 50,000 seats. How do you handle it?",
+     "covers": ["virtual waiting room: users get a queue position", "admit users in batches the system can handle", "rate limiting and bot protection", "booking service scaled and protected; clear communication when sold out"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "How would you implement the virtual waiting room?",
+     "covers": ["users get a token with a position (Redis sorted set / queue)", "a controller admits N users per second", "admitted users get a signed pass to access booking", "waiting page polls or receives updates"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "One event's seats become a hot spot for the database. How would you scale seat booking?",
+     "covers": ["partition by event (each event's seats in one shard)", "hold seats in Redis with atomic operations, persist to the database", "batch/queue booking requests per event", "the hot event may get dedicated resources"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "How do you stop bots from buying all the tickets to resell them?",
+     "covers": ["CAPTCHA and bot detection", "limit tickets per account/payment card", "verified accounts or phone OTP", "randomised queue entry instead of first click wins"]}
+  ]
+}

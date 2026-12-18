@@ -1,0 +1,42 @@
+{
+  "id": "sd_l09_replication",
+  "title": "Replication",
+  "lecture": "L9",
+  "summary": "Leader-follower, sync vs async, replication lag, read-your-writes, failover, multi-leader, leaderless, quorums",
+  "key_points": [
+    "Replication = keeping copies of the same data on several machines, for availability, durability and read scaling.",
+    "Leader-follower: all writes go to the leader, which streams changes to followers; reads can go to followers.",
+    "Synchronous replication waits for followers (no data loss, slower writes). Asynchronous doesn't wait (fast, but followers lag and a crash can lose recent writes).",
+    "Replication lag causes stale reads. Read-your-writes: read your own recent changes from the leader.",
+    "Failover: promote a follower when the leader dies; risks are lost writes and split brain.",
+    "Multi-leader (writes in several places, conflicts to resolve) and leaderless (Dynamo/Cassandra style) with quorums: W + R > N gives overlap."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is database replication, and why do we use it?",
+     "covers": ["copies of the same data on several machines", "availability: survive a machine failure", "durability: data not lost with one disk", "read scaling: spread reads over copies"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "Explain leader-follower replication.",
+     "covers": ["one leader accepts all writes", "the leader sends its change log to followers", "followers apply changes and serve reads", "if the leader dies, a follower can be promoted"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Give a daily-life example of replication and replication lag.",
+     "covers": ["a teacher writes notes on the board (leader), students copy them (followers)", "students who copy slowly have older notes = lag", "if the board is erased, notes survive in copies", "asking the teacher directly gives the latest version"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What is the difference between synchronous and asynchronous replication?",
+     "covers": ["sync: leader waits until followers confirm", "sync: no data loss, but slower writes and blocked if a follower is down", "async: leader confirms immediately", "async: fast, but followers lag and recent writes can be lost"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "What is replication lag, and what bugs can it cause for users?",
+     "covers": ["delay before followers have the latest writes", "user updates a profile, refreshes and sees the old one", "numbers like counts appear to jump back", "worse under heavy write load"]},
+    {"id": "q6", "depth": "intermediate", "type": "scenario", "q": "A user edits their bio and immediately sees the old bio. How do you fix this without sending all reads to the leader?",
+     "covers": ["read-your-writes consistency", "read the user's own data from the leader for a short time after a write", "or track the write's position and wait for a follower that has it", "other users can still read from followers"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "What is failover, and what can go wrong during it?",
+     "covers": ["promote a follower to leader when the leader dies", "async: the new leader may miss recent writes", "split brain: the old leader comes back thinking it is still leader", "detecting death correctly (slow vs dead) is hard"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "Do read replicas help with write-heavy load? Explain.",
+     "covers": ["no: every write still goes to the leader", "followers must also apply every write", "they only spread read load", "write scaling needs sharding or a different store"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "For a payment database and for a like counter, would you choose synchronous or asynchronous replication? Why?",
+     "covers": ["payments: synchronous (at least one follower) so no confirmed payment is lost", "likes: asynchronous, a few lost or late likes are acceptable", "trade-off: durability vs write latency", "semi-synchronous is a common middle ground"]},
+    {"id": "q10", "depth": "advanced", "type": "theory", "q": "What is multi-leader replication? When is it useful and what is the main problem?",
+     "covers": ["several leaders accept writes, e.g. one per region", "lower write latency for users worldwide, works offline (e.g. collaborative apps)", "write conflicts when two leaders change the same data", "resolve with last-write-wins, merging, or CRDTs"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "Explain leaderless replication and quorums: what does W + R > N mean?",
+     "covers": ["client writes to and reads from several replicas, no leader", "N = replicas, W = writes to confirm, R = replicas to read", "W + R > N means read and write sets overlap, so a read sees the latest write", "example: N=3, W=2, R=2 (Cassandra, DynamoDB)"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "The leader crashes after confirming a write that hadn't reached any follower yet. What happens, and how would you prevent it?",
+     "covers": ["with async replication the write is lost after failover", "the user was told it succeeded", "use synchronous or semi-synchronous replication to at least one follower", "trade-off: slightly slower writes"]},
+    {"id": "q13", "depth": "advanced", "type": "theory", "q": "What is split brain, and how do systems prevent it?",
+     "covers": ["two nodes both think they are leader and accept writes", "data diverges and conflicts", "use a consensus/coordination service (ZooKeeper, etcd, Raft) to elect one leader", "fencing tokens or shutting down the old leader (STONITH)"]}
+  ]
+}

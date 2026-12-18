@@ -1,0 +1,172 @@
+{
+ "id": "sd_p2_typeahead",
+ "title": "Design typeahead / autocomplete",
+ "lecture": "P2",
+ "summary": "Practice problem: trie, top-K suggestions, caching, ranking",
+ "key_points": [
+  "As the user types, show the top 5-10 completions within ~100 ms. Extremely read-heavy: a request per keystroke.",
+  "A trie stores prefixes; each node can store its precomputed top-K completions, so a lookup is just walking the prefix.",
+  "Popularity comes from search logs, aggregated offline (batch) and used to rebuild the trie periodically; trending terms via a faster stream.",
+  "Caching: popular prefixes in Redis/CDN; the browser caches results; client debounces keystrokes (~100-200 ms).",
+  "Scale: shard the trie by prefix range; replicate for reads.",
+  "Ranking signals: popularity, freshness/trending, personalisation, location. Filter offensive suggestions."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the requirements of an autocomplete system?",
+   "covers": [
+    "suggest completions for a prefix as the user types",
+    "very fast (~100 ms)",
+    "top results ranked by popularity",
+    "huge read volume"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a trie, and why does it fit autocomplete?",
+   "covers": [
+    "a tree where each edge is a character",
+    "all words with a prefix share the same path",
+    "finding a prefix costs O(length of prefix)",
+    "then collect completions below that node"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Where do you use autocomplete in daily life, and what makes it feel good or bad?",
+   "covers": [
+    "Google search, phone keyboard, contacts, maps",
+    "good: fast, relevant, personal",
+    "bad: slow, irrelevant or offensive suggestions",
+    "it saves typing and fixes spelling"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why store the top-K completions at each trie node?",
+   "covers": [
+    "no need to search the whole subtree on every keystroke",
+    "lookup = walk the prefix, return the stored list",
+    "costs extra memory",
+    "lists updated when the trie is rebuilt"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Where does popularity data come from, and how is the trie updated?",
+   "covers": [
+    "search query logs",
+    "aggregate counts offline (batch, e.g. daily)",
+    "build a new trie and swap it in",
+    "don't update the serving trie on every search"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you reduce the number of requests from a fast typist?",
+   "covers": [
+    "debounce: wait ~150 ms after typing stops",
+    "cache results in the browser",
+    "fetch once for a prefix and filter locally for longer prefixes",
+    "cancel outdated requests"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Where would you add caching in the autocomplete path?",
+   "covers": [
+    "browser/client cache per prefix",
+    "CDN or edge cache for very common prefixes",
+    "Redis in front of trie servers",
+    "short TTLs so trends appear"
+   ]
+  },
+  {
+   "id": "q13",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why not just run a SQL query like WHERE term LIKE 'abc%' ORDER BY count?",
+   "covers": [
+    "too slow per keystroke at millions of QPS",
+    "database load would be huge",
+    "sorting by popularity on every request",
+    "precomputed in-memory structures are faster"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A breaking news event happens. How do you make new trending searches appear within minutes?",
+   "covers": [
+    "stream processing of recent searches (Kafka + Flink)",
+    "a small 'trending' layer merged with the main suggestions",
+    "time-decayed scores",
+    "main trie still rebuilt in batch"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you scale the trie when it doesn't fit on one machine?",
+   "covers": [
+    "shard by prefix range (a-f, g-m...)",
+    "balance shards by traffic, not letters",
+    "replicate each shard for read load",
+    "a router sends prefix queries to the right shard"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you add personalised suggestions?",
+   "covers": [
+    "mix global top-K with the user's own history",
+    "user's recent searches stored per user",
+    "re-rank on the server or client",
+    "privacy: let users clear history"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How do you stop offensive or harmful suggestions?",
+   "covers": [
+    "blocklist filter when building the trie",
+    "filter at serve time too for urgent removals",
+    "human review and reporting",
+    "don't let manipulated query spam promote terms"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Draw the full architecture for Google-style autocomplete.",
+   "covers": [
+    "client with debounce and cache -> CDN/edge -> autocomplete service",
+    "sharded, replicated trie servers with top-K per node",
+    "logs -> batch aggregation -> trie builder -> deploy new snapshot",
+    "stream path for trending terms"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "dsa_trees_bst",
+ "title": "Trees and binary search trees",
+ "lecture": "DS-6",
+ "summary": "Tree terms, binary trees, BST property, balanced trees, traversals and their uses",
+ "key_points": [
+  "A tree is a hierarchy of nodes with one root and no cycles. Binary tree: at most two children.",
+  "BST property: left subtree < node < right subtree, so search/insert/delete take O(h).",
+  "Balanced trees (AVL, red-black) keep h = O(log n); a BST built from sorted input becomes a linked list (O(n)).",
+  "Traversals: inorder (sorted order in a BST), preorder (copy/serialise), postorder (delete/compute from children), level order (BFS).",
+  "Real use: file systems, DOM, database indexes (B-trees), TreeMap, decision trees."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a tree? Explain root, leaf, height and depth.",
+   "covers": [
+    "hierarchical structure, no cycles",
+    "root: top node, leaf: no children",
+    "depth: distance from the root",
+    "height: longest path down to a leaf"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a binary search tree, and what operations does it make fast?",
+   "covers": [
+    "left < node < right for every node",
+    "search, insert, delete in O(h)",
+    "inorder traversal gives sorted order",
+    "also min/max, floor/ceiling, range queries"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of a tree structure.",
+   "covers": [
+    "family tree or company org chart",
+    "folders inside folders on your laptop",
+    "one root, branches, leaves",
+    "each item has one parent"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Name the four tree traversals and what order each visits nodes.",
+   "covers": [
+    "preorder: node, left, right",
+    "inorder: left, node, right",
+    "postorder: left, right, node",
+    "level order: level by level (BFS with a queue)"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why can a BST become slow, and how do balanced trees fix it?",
+   "covers": [
+    "inserting sorted data makes a straight chain",
+    "height becomes n, operations O(n)",
+    "AVL/red-black trees rotate to stay balanced",
+    "height stays O(log n)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "When would you choose a BST/TreeMap over a hash map?",
+   "covers": [
+    "need sorted order or ordered iteration",
+    "range queries (all keys between a and b)",
+    "floor/ceiling, min/max",
+    "accept O(log n) instead of O(1)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Which traversal would you use to (a) print a BST in sorted order, (b) copy a tree, (c) delete a tree?",
+   "covers": [
+    "sorted: inorder",
+    "copy/serialise: preorder",
+    "delete/free: postorder (children first)",
+    "level order for printing by levels"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How is a file system like a tree, and how would you compute the total size of a folder?",
+   "covers": [
+    "folders are internal nodes, files are leaves",
+    "size of a folder = sum of its children",
+    "postorder: compute children first",
+    "recursion or explicit stack"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the difference between a complete, full and perfect binary tree?",
+   "covers": [
+    "full: every node has 0 or 2 children",
+    "complete: all levels full except the last, filled left to right",
+    "perfect: all levels completely full",
+    "heaps are complete binary trees"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why do databases use B-trees instead of binary search trees for indexes?",
+   "covers": [
+    "B-tree nodes hold many keys: wide and shallow",
+    "fewer disk reads (each node = a disk page)",
+    "stays balanced automatically",
+    "good for range scans"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you validate that a binary tree is a BST?",
+   "covers": [
+    "checking only each node against its children is wrong",
+    "pass down a (min, max) range for each subtree",
+    "or check that inorder traversal is strictly increasing",
+    "O(n) time"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where else are trees used in real software?",
+   "covers": [
+    "HTML DOM and UI widget trees (Flutter)",
+    "compilers: abstract syntax trees",
+    "decision trees in ML",
+    "routing tries, scene graphs in games"
+   ]
+  }
+ ]
+}

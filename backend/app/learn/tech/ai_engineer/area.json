@@ -1,0 +1,81 @@
+{
+ "id": "ai_engineer",
+ "title": "AI Engineer",
+ "description": "An 8-week path to building LLM applications: APIs, prompting, RAG, agents, LangChain and LangGraph, MCP, evaluation, security, deployment and fine-tuning, plus interview prep.",
+ "modules": [
+  {
+   "id": "m1",
+   "title": "Week 1. LLM fundamentals + API mastery",
+   "topics": [
+    "ai_llm_basics",
+    "ai_llm_apis"
+   ]
+  },
+  {
+   "id": "m2",
+   "title": "Week 2. Prompt engineering + structured outputs",
+   "topics": [
+    "ai_prompting",
+    "ai_structured_outputs"
+   ]
+  },
+  {
+   "id": "m3",
+   "title": "Week 3. RAG foundations",
+   "topics": [
+    "ai_rag_basics",
+    "ai_vector_db"
+   ]
+  },
+  {
+   "id": "m4",
+   "title": "Week 4. Advanced RAG + evaluation",
+   "topics": [
+    "ai_chunking_advanced_rag",
+    "ai_rag_eval"
+   ]
+  },
+  {
+   "id": "m5",
+   "title": "Week 5. Agents + tool use",
+   "topics": [
+    "ai_agents_react",
+    "ai_coding_agent"
+   ]
+  },
+  {
+   "id": "m6",
+   "title": "Week 6. LangChain + LangGraph + MCP + multi-agent",
+   "topics": [
+    "ai_langchain",
+    "ai_langgraph",
+    "ai_mcp",
+    "ai_multi_agent"
+   ]
+  },
+  {
+   "id": "m7",
+   "title": "Week 7. Observability + guardrails + security",
+   "topics": [
+    "ai_observability_eval",
+    "ai_guardrails_security"
+   ]
+  },
+  {
+   "id": "m8",
+   "title": "Week 8. Deployment + fine-tuning + capstone",
+   "topics": [
+    "ai_deployment",
+    "ai_fine_tuning",
+    "ai_capstone"
+   ]
+  },
+  {
+   "id": "m9",
+   "title": "Bonus. Interview prep + resume",
+   "topics": [
+    "ai_interview_prep"
+   ]
+  }
+ ]
+}

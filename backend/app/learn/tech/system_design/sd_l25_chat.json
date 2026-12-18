@@ -1,0 +1,42 @@
+{
+  "id": "sd_l25_chat",
+  "title": "Design a chat app",
+  "lecture": "L25",
+  "summary": "Case study (WhatsApp): WebSockets, delivery receipts, online status, group chat, push notifications",
+  "key_points": [
+    "Requirements: 1-1 and group chat, delivered/read receipts, online/last seen, media, offline delivery, message history. Low latency, no lost messages, ordered per chat.",
+    "Online clients keep a WebSocket to a chat server. A connection registry (Redis) records which server holds each user's connection.",
+    "Send flow: sender -> chat server -> store message (with a per-chat sequence id) -> look up recipient's server -> push. Offline -> push notification (APNs/FCM) and deliver on reconnect.",
+    "Receipts: sent (server stored it), delivered (recipient device acked), read (user opened chat): each is a small event back to the sender.",
+    "Storage: huge write volume; wide-column store (Cassandra/HBase) partitioned by chat id, sorted by time/sequence.",
+    "Presence: heartbeats with a timeout; fan out status changes only to contacts who are online. Media goes to object storage, the message carries a link."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are the key requirements of a chat app like WhatsApp?",
+     "covers": ["1-1 and group messages, media", "delivered and read receipts, online status", "messages to offline users are kept and delivered later", "low latency, no lost messages, correct order"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "Why use WebSockets for chat instead of normal HTTP requests?",
+     "covers": ["server must push messages to the client instantly", "persistent two-way connection", "polling would waste requests and battery and add delay", "lower overhead per message"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Explain WhatsApp's single tick, double tick and blue ticks as a system flow.",
+     "covers": ["single tick: server received and stored the message", "double tick: recipient's device received it and sent an ack", "blue: recipient opened the chat, read event sent back", "each is an acknowledgement event"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What happens to a message when the recipient is offline?",
+     "covers": ["server stores it as undelivered", "a push notification is sent via FCM/APNs", "when the user reconnects, pending messages are delivered", "then the delivered receipt goes to the sender"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "With millions of users connected to hundreds of chat servers, how does a message reach the right server?",
+     "covers": ["connection registry: user id -> chat server (Redis)", "sender's server looks up the recipient's server", "forwards via internal RPC or pub/sub", "registry updated on connect/disconnect"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "Which database would you use for messages, and how would you model them?",
+     "covers": ["wide-column store like Cassandra/HBase", "partition key = chat id, clustering = message sequence/time", "fast 'latest messages of a chat' queries", "write-heavy, scales horizontally"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "How do you keep messages in the correct order?",
+     "covers": ["device clocks can't be trusted", "server assigns a per-chat sequence number", "clients sort by sequence", "client-side ids for deduplication on retries"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "How would you implement online status and 'last seen'?",
+     "covers": ["client sends heartbeats every few seconds", "no heartbeat for a timeout -> offline, store last seen", "status kept in Redis with expiry", "only notify contacts who are online / have the chat open"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "How do you send photos and videos in chat?",
+     "covers": ["upload media to object storage (presigned URL)", "message contains the link and a thumbnail", "recipient downloads via CDN", "compress on the device first"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "How does group messaging work for a group of 1,000 members?",
+     "covers": ["store the message once per group", "fan out delivery to each member's connection/server", "offline members get notifications (batched)", "large groups: limit fan-out cost, per-member read state is expensive"]},
+    {"id": "q11", "depth": "advanced", "type": "scenario", "q": "A user's network drops right after pressing send. How do you guarantee the message is delivered exactly once?",
+     "covers": ["client gives each message a unique client id", "client retries until the server acks", "server deduplicates by client id", "at-least-once delivery + dedup = effectively once"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "A chat server crashes with 500,000 connected users. What happens and how does the system recover?",
+     "covers": ["clients detect the drop and reconnect with backoff + jitter", "load balancer routes them to other servers", "registry entries updated; stale ones expire", "messages already stored, so nothing is lost; undelivered ones re-sent"]},
+    {"id": "q13", "depth": "advanced", "type": "theory", "q": "How does end-to-end encryption change the server design?",
+     "covers": ["server only stores and forwards encrypted blobs", "keys live on devices; server holds public keys", "no server-side search or content moderation", "multi-device needs per-device keys"]}
+  ]
+}

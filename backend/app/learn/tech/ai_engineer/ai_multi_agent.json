@@ -1,0 +1,159 @@
+{
+ "id": "ai_multi_agent",
+ "title": "Multi-agent systems",
+ "lecture": "W6-4",
+ "summary": "Why multiple agents, supervisor/worker, hand-offs, shared state, debate/review, costs and failure modes",
+ "key_points": [
+  "A multi-agent system splits work across specialised agents (researcher, coder, reviewer) each with focused prompts and tools.",
+  "Patterns: supervisor -> workers, sequential hand-offs, hierarchical teams, reviewer/critic loops, parallel workers merged at the end.",
+  "Benefits: focused context per agent, parallelism, separation of tools and permissions.",
+  "Costs: more LLM calls, latency, coordination bugs, harder debugging; errors can compound across agents.",
+  "Use when a single agent with tools clearly struggles; otherwise prefer one agent or a workflow."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a multi-agent system?",
+   "covers": [
+    "several AI agents working together",
+    "each with a role, prompt and tools",
+    "coordinated by rules or a supervisor",
+    "pass results between them"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain multi-agent systems with a daily-life example.",
+   "covers": [
+    "a newspaper: reporter researches, writer drafts, editor reviews",
+    "each focuses on one job",
+    "editor sends work back if needed",
+    "coordination takes time"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why use several agents instead of one big agent?",
+   "covers": [
+    "focused prompts and smaller context per agent",
+    "different tools/permissions per role",
+    "parallel work",
+    "easier to improve one role"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the supervisor (orchestrator) pattern?",
+   "covers": [
+    "a supervisor agent receives the task",
+    "routes sub-tasks to worker agents",
+    "combines their results",
+    "decides when the task is done"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are the downsides of multi-agent systems?",
+   "covers": [
+    "more calls: higher cost and latency",
+    "coordination failures and loops",
+    "errors compound between agents",
+    "harder to trace and test"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Design a multi-agent system that writes a market research report.",
+   "covers": [
+    "planner splits questions",
+    "researcher agents search in parallel",
+    "writer combines with citations",
+    "reviewer checks facts and asks for fixes"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do agents share information?",
+   "covers": [
+    "shared state/blackboard",
+    "messages/hand-offs with summaries",
+    "shared memory store",
+    "keep hand-offs short and structured"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a critic/reviewer loop, and when is it useful?",
+   "covers": [
+    "one agent produces, another critiques",
+    "producer revises",
+    "improves quality on code/writing",
+    "limit rounds to control cost"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "When would you NOT build a multi-agent system?",
+   "covers": [
+    "simple task one agent handles well",
+    "tight latency or cost budget",
+    "when a fixed workflow is enough",
+    "before evals prove the need"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you debug a multi-agent system that gives a wrong final answer?",
+   "covers": [
+    "trace every agent's inputs, outputs and tool calls",
+    "find the first wrong step",
+    "evaluate each agent separately",
+    "add structured hand-offs and checks"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Two agents keep handing a task back and forth. How do you prevent it?",
+   "covers": [
+    "max hand-offs/rounds",
+    "clear ownership rules per agent",
+    "supervisor decides termination",
+    "detect repeated states"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What does research show about debate or voting between multiple models?",
+   "covers": [
+    "multiple samples + voting (self-consistency) can improve accuracy",
+    "debate can catch errors",
+    "costs scale with the number of agents",
+    "gains are task-dependent: measure with evals"
+   ]
+  }
+ ]
+}

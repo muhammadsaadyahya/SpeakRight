@@ -1,0 +1,41 @@
+{
+  "id": "sd_l01_intro",
+  "title": "What is system design?",
+  "lecture": "L1",
+  "summary": "HLD vs LLD, requirements, the nine qualities, and why every design is a trade-off",
+  "key_points": [
+    "System design = deciding the parts of a software system (servers, databases, caches, queues) and how they work together to meet requirements at scale.",
+    "HLD (high-level design) = the big boxes and arrows: services, data stores, data flow. LLD (low-level design) = classes, interfaces, methods inside one service.",
+    "Functional requirements = what the system does (post a photo, send a message). Non-functional = how well (fast, always up, consistent, secure, cheap).",
+    "The nine qualities: scalability, performance, availability, reliability, consistency, durability, security, cost, maintainability.",
+    "Trade-offs are unavoidable: more consistency often costs latency or availability; more redundancy costs money; more services cost maintainability."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is system design, and why do companies ask about it in interviews?",
+     "covers": ["deciding components (servers, databases, caches, queues) and how they interact", "meeting requirements at scale", "tests thinking about trade-offs, not memorised answers", "real products must handle many users and failures"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What is the difference between high-level design and low-level design?",
+     "covers": ["HLD: services, databases, data flow, the big boxes and arrows", "LLD: classes, interfaces, methods, design patterns inside one component", "HLD first, LLD later", "example: HLD picks a cache; LLD designs the cache class"]},
+    {"id": "q3", "depth": "fundamentals", "type": "theory", "q": "What are functional and non-functional requirements? Give two examples of each for Instagram.",
+     "covers": ["functional = what the system does", "non-functional = how well it does it", "functional examples: upload a photo, follow someone, see a feed", "non-functional examples: feed loads under 1 s, highly available, photos never lost"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "Name the nine qualities of a system and explain any three in one line each.",
+     "covers": ["scalability, performance, availability, reliability, consistency, durability, security, cost, maintainability", "availability = system is up and answering", "durability = saved data is never lost", "consistency = everyone sees the same, latest data"]},
+    {"id": "q5", "depth": "fundamentals", "type": "daily_life", "q": "Think of a restaurant. What would its functional and non-functional requirements be?",
+     "covers": ["functional: take orders, cook food, bill the customer", "non-functional: food arrives within 20 minutes, open every day, food is safe", "handling a lunch rush = scalability", "a backup cook = redundancy / availability"]},
+    {"id": "q6", "depth": "fundamentals", "type": "theory", "q": "What is the difference between availability and reliability?",
+     "covers": ["availability = percentage of time the system responds", "reliability = it gives correct results without failing", "a system can be available but unreliable (answers with wrong data)", "measured as uptime (e.g. 99.9%) vs failure rate"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "Why are trade-offs unavoidable in system design? Give an example.",
+     "covers": ["resources (money, time, hardware) are limited", "improving one quality often hurts another", "example: strong consistency adds latency; replicas add cost", "the right choice depends on the product's needs"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "For a banking app and for a social media feed, which qualities matter most, and why are they different?",
+     "covers": ["banking: consistency, durability, security over speed", "feed: availability and low latency over perfect consistency", "a stale like count is fine; a wrong balance is not", "requirements drive the design"]},
+    {"id": "q9", "depth": "intermediate", "type": "theory", "q": "What does 99.9% availability mean in downtime per year, and why is each extra nine expensive?",
+     "covers": ["99.9% is about 8.8 hours of downtime per year", "99.99% is about 53 minutes per year", "each nine needs more redundancy, regions and automation", "cost grows much faster than the benefit"]},
+    {"id": "q10", "depth": "intermediate", "type": "scenario", "q": "You are building an app for a college fest with 500 users for two days. How much would you design for scale, and why?",
+     "covers": ["do not over-engineer: a single server and database is enough", "focus on cost and speed of building", "maybe a simple backup and a managed host", "design for the real requirements, not imagined ones"]},
+    {"id": "q11", "depth": "intermediate", "type": "theory", "q": "What does maintainability mean, and how can a design hurt it?",
+     "covers": ["ease of changing, debugging and operating the system", "too many services or technologies make it hard", "clear boundaries, simple designs and good monitoring help", "a design that is hard to change slows the team down"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "A product manager says the system must be 100% available, always consistent and very cheap. How do you respond?",
+     "covers": ["100% availability is not achievable", "explain the trade-offs (consistency vs availability during failures, cost of redundancy)", "ask which quality matters most for this product", "agree on measurable targets such as 99.9% uptime"]},
+    {"id": "q13", "depth": "advanced", "type": "theory", "q": "How do non-functional requirements change the actual architecture? Give a concrete example.",
+     "covers": ["low latency leads to caches and CDNs", "high availability leads to replicas, load balancers and multiple zones", "durability leads to replication and backups", "example: a 100 ms read target means caching hot data in Redis"]}
+  ]
+}

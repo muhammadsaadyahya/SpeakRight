@@ -1,0 +1,57 @@
+{
+ "id": "dsa",
+ "title": "DSA",
+ "description": "Time complexity, core data structures and problem-solving patterns: when to use each, why, its trade-offs, complexity and where it's used in real software. Concepts, not coding.",
+ "modules": [
+  {
+   "id": "m1",
+   "title": "1. Time complexity",
+   "topics": [
+    "dsa_big_o",
+    "dsa_complexity_analysis"
+   ]
+  },
+  {
+   "id": "m2",
+   "title": "2. Data structures",
+   "topics": [
+    "dsa_arrays_strings",
+    "dsa_hashing",
+    "dsa_linked_lists",
+    "dsa_stacks_queues",
+    "dsa_trees_bst",
+    "dsa_heap",
+    "dsa_graphs",
+    "dsa_trie"
+   ]
+  },
+  {
+   "id": "m3",
+   "title": "3. Patterns: arrays and lists",
+   "topics": [
+    "dsa_two_pointers",
+    "dsa_fast_slow",
+    "dsa_sliding_window",
+    "dsa_kadane",
+    "dsa_prefix_sum",
+    "dsa_merge_intervals",
+    "dsa_ll_reversal",
+    "dsa_monotonic_stack"
+   ]
+  },
+  {
+   "id": "m4",
+   "title": "4. Patterns: search, recursion, trees, graphs, DP, greedy",
+   "topics": [
+    "dsa_binary_search",
+    "dsa_recursion_backtracking",
+    "dsa_tree_patterns",
+    "dsa_graph_patterns",
+    "dsa_shortest_paths_mst",
+    "dsa_dp",
+    "dsa_greedy",
+    "dsa_bit_manipulation"
+   ]
+  }
+ ]
+}

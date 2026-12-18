@@ -1,0 +1,170 @@
+{
+ "id": "dsa_heap",
+ "title": "Heap / priority queue",
+ "lecture": "DS-7",
+ "summary": "Data structure + patterns: top K, K closest, merge K sorted, two heaps, greedy + heap",
+ "key_points": [
+  "A heap is a complete binary tree stored in an array. Min-heap: every parent <= its children, so the smallest is on top. Not fully sorted.",
+  "Costs: peek O(1); push/pop O(log n) (sift up/down); build from n items O(n); search O(n).",
+  "Patterns: Top K / Kth largest (min-heap of size k); K closest (max-heap of size k); merge K sorted lists (min-heap of heads); two heaps (running median); greedy + heap (scheduling, meeting rooms, Dijkstra).",
+  "Recognise it: 'k-th', 'top/smallest k', 'repeatedly take the min/max while new items arrive', 'merge sorted things'."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a heap, and how is it stored in memory?",
+   "covers": [
+    "complete binary tree",
+    "heap property: parent <= children in a min-heap",
+    "stored in an array, children of i at 2i+1 and 2i+2",
+    "not fully sorted"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the time complexities of push, pop, peek and building a heap, and why?",
+   "covers": [
+    "peek O(1)",
+    "push/pop O(log n): sift up/down the height",
+    "build O(n): most nodes are near the bottom",
+    "search O(n)"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Where do you see a priority queue in daily life?",
+   "covers": [
+    "hospital emergency triage or priority boarding",
+    "most urgent served first, not first to arrive",
+    "new arrivals placed by priority",
+    "the top is always the most urgent"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "For a priority queue, compare a heap, a sorted array and a balanced BST.",
+   "covers": [
+    "sorted array: O(1) min, O(n) insert",
+    "BST: O(log n) all operations plus ordered search, more memory",
+    "heap: O(log n) push/pop, simple cache-friendly array",
+    "heap only gives fast access to the top"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Find the k largest numbers among a million. Which heap, and why?",
+   "covers": [
+    "min-heap of size k",
+    "push each, pop when size > k",
+    "top is the k-th largest",
+    "O(n log k) time, O(k) memory, better than sorting"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you show the 'top 10 trending hashtags'?",
+   "covers": [
+    "count with a hash map",
+    "min-heap of size 10 over the counts",
+    "real world: Twitter/X trending, leaderboards",
+    "update periodically"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Find the k closest points to a location. Which heap, and why that one?",
+   "covers": [
+    "max-heap of size k on distance",
+    "farthest of the current k sits on top and is evicted first",
+    "O(n log k)",
+    "real world: nearest drivers in a ride app"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you merge k sorted lists efficiently?",
+   "covers": [
+    "min-heap with the current head of each list",
+    "pop the smallest, push the next from the same list",
+    "O(N log k)",
+    "real world: merging sorted log files, external sort"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "What clues tell you to use a heap, and when is plain sorting enough?",
+   "covers": [
+    "k-th / top k / smallest k",
+    "repeatedly get min/max while items keep arriving",
+    "merging sorted inputs, scheduling by earliest time",
+    "if you need the full order only once, just sort"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "How do you keep the median of a stream of numbers?",
+   "covers": [
+    "max-heap for the lower half, min-heap for the upper half",
+    "keep sizes balanced",
+    "median from the top(s)",
+    "add O(log n), median O(1)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "How many meeting rooms are needed for a list of meetings? Explain the heap idea.",
+   "covers": [
+    "sort by start time",
+    "min-heap of end times",
+    "pop meetings that ended before the next starts",
+    "largest heap size = rooms; O(n log n)"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does Dijkstra's algorithm use a heap, and what does that buy you?",
+   "covers": [
+    "always expand the closest unvisited node",
+    "heap gives it in O(log V) instead of an O(V) scan",
+    "O((V + E) log V)",
+    "real world: route finding in maps"
+   ]
+  },
+  {
+   "id": "q13",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "CPU task scheduler / reorganize string: how does 'greedy + heap' work?",
+   "covers": [
+    "always pick the most frequent (or most urgent) available item",
+    "max-heap by count",
+    "put used items back after a cooldown (queue)",
+    "greedy choice is correct because the biggest count is the hardest to place"
+   ]
+  }
+ ]
+}

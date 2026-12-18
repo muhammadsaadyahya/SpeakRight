@@ -1,0 +1,159 @@
+{
+ "id": "ai_vector_db",
+ "title": "Vector databases (Qdrant) and multi-tenant RAG",
+ "lecture": "W3-2",
+ "summary": "What a vector DB does, ANN/HNSW, metadata filters, collections, multi-tenancy, pgvector vs dedicated DBs",
+ "key_points": [
+  "A vector database stores embeddings with metadata and finds the nearest vectors to a query fast.",
+  "Exact search compares every vector (slow at millions); approximate nearest neighbour (ANN) indexes like HNSW trade a tiny bit of accuracy for big speed.",
+  "Payload/metadata filters (user, tenant, date, document type) narrow results and enforce access.",
+  "Multi-tenant RAG: one collection with a tenant id filter on every query, or a collection per tenant; never rely on the prompt for isolation.",
+  "Options: Qdrant, Pinecone, Weaviate, Milvus, or pgvector inside PostgreSQL for smaller apps."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does a vector database do that a normal database doesn't?",
+   "covers": [
+    "stores embeddings",
+    "finds nearest vectors by similarity",
+    "fast at millions of vectors with ANN indexes",
+    "also filters by metadata"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is stored with each vector, and why?",
+   "covers": [
+    "the vector itself",
+    "an id",
+    "payload/metadata: text chunk, source, page, tenant, date",
+    "needed for filtering and citations"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain nearest-neighbour search with a daily-life example.",
+   "covers": [
+    "Spotify 'songs like this one'",
+    "each song is a point in a 'taste space'",
+    "recommendations are the nearest points",
+    "approximate search is fast enough and good enough"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a collection in Qdrant?",
+   "covers": [
+    "a named set of vectors with the same size and distance metric",
+    "like a table",
+    "created with vector size and metric (cosine)",
+    "holds points with payloads"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is approximate nearest neighbour search (e.g. HNSW), and why use it?",
+   "covers": [
+    "exact search compares every vector: too slow",
+    "HNSW builds a graph to jump close to the answer",
+    "returns almost the true nearest neighbours",
+    "huge speed-up for small accuracy loss"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You serve 200 companies from one RAG app. How do you keep their data separate?",
+   "covers": [
+    "tenant id in every point's payload",
+    "mandatory tenant filter on every search, enforced in code",
+    "or a collection per tenant for strict isolation",
+    "tests that check no cross-tenant results"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "pgvector vs a dedicated vector DB (Qdrant): how do you choose?",
+   "covers": [
+    "pgvector: one database, SQL joins, simpler ops for small/medium scale",
+    "dedicated: faster at large scale, richer filtering and features",
+    "team skills and existing stack",
+    "start simple, migrate if needed"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the trade-off when tuning HNSW parameters?",
+   "covers": [
+    "higher ef/m: better recall, more memory and slower",
+    "lower: faster, may miss neighbours",
+    "tune with a recall test set",
+    "different settings for indexing and search"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you update the index when a document is edited?",
+   "covers": [
+    "delete old points by document id",
+    "re-chunk and re-embed the new version",
+    "upsert new points with version metadata",
+    "do it via a background job"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is quantization in vector databases?",
+   "covers": [
+    "store vectors in fewer bits (scalar/binary/product quantization)",
+    "big memory savings",
+    "slight recall loss",
+    "rescore top results with full vectors"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Search must only return documents the user is allowed to see (e.g. HR files). How?",
+   "covers": [
+    "store access groups in payload",
+    "filter by the user's groups at query time",
+    "sync permission changes",
+    "never trust the LLM to hide data"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does a vector DB scale to hundreds of millions of vectors?",
+   "covers": [
+    "sharding across nodes",
+    "replicas for read throughput",
+    "quantization and on-disk indexes",
+    "filters and partitioning by tenant"
+   ]
+  }
+ ]
+}

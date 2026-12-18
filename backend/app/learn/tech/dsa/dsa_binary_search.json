@@ -1,0 +1,171 @@
+{
+ "id": "dsa_binary_search",
+ "title": "Binary search (and binary search on the answer)",
+ "lecture": "P-9",
+ "summary": "Sorted arrays, bounds, rotated arrays, peaks, 2D matrices, and searching the answer space (Koko, ship packages, book allocation)",
+ "key_points": [
+  "Binary search halves a sorted (or monotonic) search space each step: O(log n).",
+  "Variants: first/last occurrence (lower/upper bound), ceiling/floor, count occurrences, infinite array (double the range first).",
+  "Rotated sorted array: one half is always sorted; check which half holds the target. Peaks: move toward the higher neighbour.",
+  "Binary search on the answer: when the question is 'minimum X such that condition(X) is true' and the condition is monotonic (Koko bananas, ship within D days, book allocation, aggressive cows). Check each guess in O(n): O(n log range).",
+  "Watch out: mid = lo + (hi - lo) / 2, loop condition, and off-by-one in bounds."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "How does binary search work, and what does it require?",
+   "covers": [
+    "sorted or monotonic data",
+    "compare with the middle, discard half",
+    "O(log n)",
+    "1 million items in about 20 steps"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of binary search.",
+   "covers": [
+    "guessing a number between 1 and 100 with 'higher/lower'",
+    "finding a word in a paper dictionary",
+    "checking which commit broke a build (git bisect)",
+    "each guess halves the possibilities"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "How do you find the first and last position of a target in a sorted array with duplicates?",
+   "covers": [
+    "two binary searches",
+    "first: on a match keep searching left",
+    "last: on a match keep searching right",
+    "O(log n); count = last - first + 1"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why write mid = lo + (hi - lo) / 2 instead of (lo + hi) / 2?",
+   "covers": [
+    "lo + hi can overflow in fixed-size integers",
+    "same result mathematically",
+    "important in Java/C++",
+    "Python ints don't overflow but it's a good habit"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Search in a rotated sorted array: what's the key observation?",
+   "covers": [
+    "at any mid, one half is sorted",
+    "check if the target lies in the sorted half",
+    "go there, else the other half",
+    "O(log n)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Find the minimum in a rotated sorted array.",
+   "covers": [
+    "compare mid with the right end",
+    "mid > right: minimum is to the right",
+    "else it's at mid or to the left",
+    "O(log n); minimum index = number of rotations"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Find a peak element: why does binary search work without a sorted array?",
+   "covers": [
+    "if the right neighbour is higher, a peak exists on the right",
+    "else on the left (or mid is a peak)",
+    "move toward the rising side",
+    "O(log n)"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "What is 'binary search on the answer'? Explain with Koko eating bananas.",
+   "covers": [
+    "search over possible answers (eating speeds), not the array",
+    "check(speed): can she finish in h hours? O(n)",
+    "check is monotonic: faster speed always works",
+    "find the minimum speed that works: O(n log max)"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Ship packages within D days: how do you recognise binary search on the answer here?",
+   "covers": [
+    "asks for the minimum capacity",
+    "capacity range: max weight .. total weight",
+    "greedy check: days needed with this capacity",
+    "more capacity never needs more days: monotonic"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Book allocation / split array largest sum: why are they the same problem?",
+   "covers": [
+    "split into k contiguous parts minimising the largest part",
+    "binary search the maximum part sum",
+    "greedy count of parts needed for a guess",
+    "monotonic: bigger limit, fewer parts"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Search a 2D matrix where each row and column is sorted (not globally): what's the O(m + n) approach?",
+   "covers": [
+    "start at the top-right corner",
+    "bigger than target: move left; smaller: move down",
+    "each step removes a row or a column",
+    "O(m + n)"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Kth smallest in a sorted matrix (or multiplication table): how does binary search on values work?",
+   "covers": [
+    "search over the value range",
+    "count how many elements <= mid (O(n) per row walk)",
+    "if count >= k, go left, else right",
+    "O(n log(range))"
+   ]
+  },
+  {
+   "id": "q13",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where is binary search used in real systems?",
+   "covers": [
+    "database B-tree lookups",
+    "git bisect to find a bad commit",
+    "finding a version/timestamp in sorted logs",
+    "capacity planning: smallest server count that meets latency"
+   ]
+  }
+ ]
+}

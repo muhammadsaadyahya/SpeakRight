@@ -1,0 +1,159 @@
+{
+ "id": "dsa_dp",
+ "title": "Dynamic programming",
+ "lecture": "P-14",
+ "summary": "Overlapping subproblems + optimal substructure, memoisation vs tabulation, 1D/2D DP, knapsack, LCS, common patterns",
+ "key_points": [
+  "DP works when a problem has overlapping subproblems (same sub-question asked many times) and optimal substructure (best answer built from best sub-answers).",
+  "Top-down: recursion + memoisation. Bottom-up: fill a table from small to large (tabulation); often reducible to O(1) or one-row space.",
+  "Steps: define the state (what dp[i] means), the transition (how it's computed), base cases, and the answer location.",
+  "Families: 1D (climbing stairs, house robber), 0/1 knapsack and subset sum, unbounded knapsack (coin change), strings (LCS, edit distance), grids (unique paths), LIS, intervals.",
+  "Complexity = number of states x work per state."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is dynamic programming, and what two properties must a problem have?",
+   "covers": [
+    "solve subproblems once and reuse the answers",
+    "overlapping subproblems",
+    "optimal substructure",
+    "turns exponential recursion into polynomial time"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain DP with a daily-life example.",
+   "covers": [
+    "if someone asks 1+1+1+1 = ? you count 4; add one more and you say 5 instantly",
+    "you remembered the previous answer",
+    "no recomputation",
+    "or reusing yesterday's travel times when planning today's route"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Memoisation vs tabulation: what's the difference and the trade-offs?",
+   "covers": [
+    "memoisation: top-down recursion + cache",
+    "tabulation: bottom-up loops filling a table",
+    "memoisation only computes needed states, but uses the call stack",
+    "tabulation avoids recursion and allows space optimisation"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "Climbing stairs (1 or 2 steps at a time): define the DP.",
+   "covers": [
+    "dp[i] = ways to reach step i",
+    "dp[i] = dp[i-1] + dp[i-2]",
+    "base: dp[0] = 1, dp[1] = 1",
+    "O(n) time, O(1) space with two variables"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "House robber (no two adjacent houses): state and transition?",
+   "covers": [
+    "dp[i] = max money from the first i houses",
+    "dp[i] = max(dp[i-1], dp[i-2] + value[i])",
+    "skip or take",
+    "O(n), O(1) space"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Coin change (fewest coins to make an amount): how does the DP work?",
+   "covers": [
+    "dp[a] = fewest coins for amount a",
+    "dp[a] = min over coins of dp[a - coin] + 1",
+    "dp[0] = 0, unreachable = infinity",
+    "O(amount x coins); greedy fails for some coin sets"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "0/1 knapsack: what are the state and the choice?",
+   "covers": [
+    "dp[i][w] = best value using the first i items with capacity w",
+    "choice: skip item i, or take it if it fits",
+    "dp[i][w] = max(dp[i-1][w], dp[i-1][w - wt] + val)",
+    "O(n x W), can use one row iterating w backwards"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Longest common subsequence of two strings: define the table.",
+   "covers": [
+    "dp[i][j] = LCS of first i chars of A and first j of B",
+    "equal chars: dp[i-1][j-1] + 1",
+    "else max(dp[i-1][j], dp[i][j-1])",
+    "O(n x m); used by diff tools"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How do you recognise that a problem needs DP rather than greedy?",
+   "covers": [
+    "asks for count of ways, min/max, or is it possible",
+    "choices now affect later options",
+    "greedy counterexample exists",
+    "brute force recursion repeats subproblems"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Edit distance (minimum insert/delete/replace operations): explain the transition.",
+   "covers": [
+    "dp[i][j] = cost to turn A[:i] into B[:j]",
+    "same char: dp[i-1][j-1]",
+    "else 1 + min(insert, delete, replace)",
+    "used in spell checkers and DNA alignment"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Longest increasing subsequence: O(n^2) DP and the O(n log n) idea.",
+   "covers": [
+    "dp[i] = LIS ending at i, check all j < i: O(n^2)",
+    "faster: keep tails array of smallest ending values",
+    "binary search where each number fits",
+    "length of tails = LIS length"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where is dynamic programming used in real software?",
+   "covers": [
+    "diff tools and version control (LCS)",
+    "spell check / autocorrect (edit distance)",
+    "route planning and resource allocation",
+    "speech recognition and bioinformatics (sequence alignment)"
+   ]
+  }
+ ]
+}

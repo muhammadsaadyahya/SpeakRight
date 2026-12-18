@@ -1,0 +1,159 @@
+{
+ "id": "ai_structured_outputs",
+ "title": "Structured outputs, Pydantic and function calling",
+ "lecture": "W2-2",
+ "summary": "JSON mode vs strict schemas, Pydantic validation, retries, function calling basics, streaming like ChatGPT",
+ "key_points": [
+  "Apps need machine-readable output: ask for JSON, but plain 'JSON mode' can still invent fields or values.",
+  "Strict structured output (JSON Schema, e.g. OpenAI/Groq json_schema strict, Gemini responseJsonSchema) forces the exact fields and enums.",
+  "Validate with Pydantic in Python; on failure retry once with the error, or fall back.",
+  "Function/tool calling: you describe functions with schemas; the model returns which function + arguments; your code runs it and returns the result.",
+  "Use enums for labels, keep schemas small, and compute scores in code rather than trusting model arithmetic."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why do AI apps need structured output instead of free text?",
+   "covers": [
+    "code must parse the answer reliably",
+    "fields go to databases/UI",
+    "free text varies every time",
+    "validation becomes possible"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is Pydantic, and how does it help with LLM output?",
+   "covers": [
+    "Python library for typed data models",
+    "validates the JSON against types and constraints",
+    "clear errors when the model returns wrong data",
+    "generates JSON Schema for the API"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain structured output with a daily-life example.",
+   "covers": [
+    "filling a printed form vs writing a free letter",
+    "the form has fixed boxes the office can process",
+    "a letter must be read and interpreted",
+    "forms make automation possible"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is function (tool) calling?",
+   "covers": [
+    "you describe functions with names and JSON schemas",
+    "the model chooses a function and fills arguments",
+    "your code executes it",
+    "the result goes back to the model"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the difference between JSON mode and strict schema output?",
+   "covers": [
+    "JSON mode: valid JSON, any shape",
+    "strict schema: exact fields, types, enums",
+    "strict mode removes most parsing errors",
+    "both still need validation in code"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "The model returns 'assessment': 'Good practical example' when the allowed values are good/ok/weak. How do you prevent this?",
+   "covers": [
+    "use an enum in a strict schema",
+    "validate with Pydantic",
+    "retry with the error message if invalid",
+    "keep explanation in a separate free-text field"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Extract name, email and skills from 10,000 CVs. Design the pipeline.",
+   "covers": [
+    "Pydantic model for the fields",
+    "strict structured output, low temperature",
+    "batch/parallel calls with rate limits",
+    "validate, log failures, human review for low confidence"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why should scores and maths be computed in code, not by the LLM?",
+   "covers": [
+    "LLMs make arithmetic mistakes",
+    "code is deterministic and testable",
+    "LLM judges qualitative parts (with quotes)",
+    "code combines them into scores"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you stream structured output, or stream text 'like ChatGPT'?",
+   "covers": [
+    "server-sent events from the provider",
+    "forward chunks to the client as they arrive",
+    "for JSON: stream and parse at the end, or use partial parsers",
+    "or stream a text field and send structured fields after"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the limits of strict schemas (e.g. unsupported keywords), and how do you work around them?",
+   "covers": [
+    "some providers drop min/max length, patterns or certain nesting",
+    "all fields may need to be required",
+    "enforce extra rules in code after validation",
+    "keep schemas flat and simple"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A tool call has invalid arguments (wrong date format). What should the system do?",
+   "covers": [
+    "validate arguments before executing",
+    "return a clear error message to the model as the tool result",
+    "let it retry with corrected arguments",
+    "limit retries; never execute unvalidated risky actions"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How does function calling relate to agents?",
+   "covers": [
+    "agents are a loop of tool calls",
+    "model decides the next tool from previous results",
+    "function calling is the mechanism",
+    "agent = model + tools + loop + memory"
+   ]
+  }
+ ]
+}

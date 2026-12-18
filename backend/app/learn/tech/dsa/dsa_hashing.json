@@ -1,0 +1,159 @@
+{
+ "id": "dsa_hashing",
+ "title": "Hash maps and sets",
+ "lecture": "DS-3",
+ "summary": "Hash functions, collisions, load factor, O(1) average lookups, counting and lookup patterns",
+ "key_points": [
+  "A hash map stores key -> value pairs; a hash function turns the key into a bucket index, giving O(1) average insert/lookup/delete.",
+  "Collisions (two keys, same bucket) are handled by chaining (lists) or open addressing (probing).",
+  "When the load factor gets high, the table resizes and rehashes (O(n) once, amortised O(1)). Worst case with many collisions: O(n).",
+  "Hash sets store keys only: fast membership checks and de-duplication.",
+  "Patterns: frequency counting, 'have I seen this before', complement lookup (two sum), grouping (anagrams), caching/memoisation. No ordering: use a tree map if you need sorted keys."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a hash map, and why are lookups O(1) on average?",
+   "covers": [
+    "stores key-value pairs",
+    "hash function maps key to a bucket index",
+    "direct jump to the bucket, no scanning",
+    "average O(1) insert, lookup, delete"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a hash collision, and how is it handled?",
+   "covers": [
+    "two keys map to the same bucket",
+    "chaining: a list/tree in each bucket",
+    "open addressing: probe the next free slot",
+    "good hash functions and resizing keep collisions rare"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of a hash map.",
+   "covers": [
+    "a library catalogue: book title points straight to its shelf",
+    "or a phone contact list: name to number",
+    "you don't search every shelf",
+    "two books on the same shelf = collision"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "When would you use a hash set instead of a hash map?",
+   "covers": [
+    "only need to know if something exists",
+    "remove duplicates",
+    "visited sets in graph traversal",
+    "no value attached to the key"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Explain the 'two sum' pattern with a hash map. Why is it faster than checking all pairs?",
+   "covers": [
+    "for each number, look up target - number in the map",
+    "store numbers seen so far",
+    "O(n) instead of O(n^2)",
+    "trades O(n) memory for speed"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you find the first non-repeating character in a string? What is the complexity?",
+   "covers": [
+    "first pass: count each character in a map/array",
+    "second pass: first character with count 1",
+    "O(n) time",
+    "O(1) space for a fixed alphabet"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the load factor, and why does a hash map resize?",
+   "covers": [
+    "entries divided by buckets",
+    "high load factor means more collisions and slower lookups",
+    "resize (e.g. at 0.75) to about double and rehash all keys",
+    "rehash is O(n) but rare: amortised O(1)"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Hash map vs balanced tree map (TreeMap): when would you pick each?",
+   "covers": [
+    "hash map: O(1) average, no order",
+    "tree map: O(log n), keys kept sorted",
+    "tree map for range queries, min/max, ordered iteration",
+    "hash map for plain fast lookups"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Group a list of words into anagram groups. What key would you use in the hash map?",
+   "covers": [
+    "the sorted word, or a 26-count signature",
+    "all anagrams share the same key",
+    "map key -> list of words",
+    "O(n x k log k) with sorting, O(n x k) with counts"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What makes a good hash function, and what happens with a bad one?",
+   "covers": [
+    "spreads keys uniformly",
+    "fast to compute, deterministic",
+    "bad hash puts many keys in few buckets",
+    "lookups degrade to O(n); attackers can exploit this (hash flooding)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why must keys in a hash map be immutable (or not change while stored)?",
+   "covers": [
+    "the bucket is chosen from the key's hash at insert time",
+    "if the key changes, its hash changes",
+    "the entry can't be found any more",
+    "in Java, equals and hashCode must be consistent"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where are hash maps used in real systems?",
+   "covers": [
+    "caches (Redis, memoisation)",
+    "database hash indexes and hash joins",
+    "counting/deduplication in analytics",
+    "compiler symbol tables, routing tables, sessions"
+   ]
+  }
+ ]
+}

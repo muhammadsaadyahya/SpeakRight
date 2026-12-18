@@ -1,0 +1,42 @@
+{
+  "id": "sd_p1_notifications",
+  "title": "Design a notification system",
+  "lecture": "P1",
+  "summary": "Practice problem: multi-channel delivery (push, SMS, email), queues, retries, user preferences, deduplication",
+  "key_points": [
+    "Many services (orders, chat, marketing) send notifications through ONE notification service via an API or events.",
+    "Channels: mobile push (FCM/APNs), SMS (Twilio etc.), email (SES/SendGrid), in-app. Each channel has its own queue and workers so a slow SMS provider doesn't block push.",
+    "User preferences and opt-outs, quiet hours, templates and localisation are checked before sending.",
+    "Retries with backoff for provider failures; dead letter queue; fallback to another provider or channel.",
+    "Deduplication with an idempotency/event id so a user never gets the same notification twice; rate limits per user to avoid spam.",
+    "Priority: OTPs and security alerts on a fast lane; marketing batched and throttled. Track delivered/opened for analytics."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are the requirements of a notification system?",
+     "covers": ["send via push, SMS, email and in-app", "used by many internal services", "respect user preferences and opt-outs", "reliable, no duplicates, handles spikes"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "Why build a central notification service instead of every service sending its own emails and SMS?",
+     "covers": ["one place for preferences, templates and rate limits", "providers integrated once", "consistent retries and tracking", "avoids spamming users from many sources"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Think of the notifications your bank app sends. Which are urgent and which can wait, and how should a system treat them differently?",
+     "covers": ["urgent: OTPs, transaction alerts, fraud warnings", "can wait: offers, newsletters", "urgent ones on a high-priority queue, sent immediately", "promotions batched, throttled, respect quiet hours"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "How do mobile push notifications reach a phone?",
+     "covers": ["the app registers and gets a device token", "your server stores the token per user/device", "server sends to FCM (Android) or APNs (iOS)", "the platform delivers to the device"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Why use a separate queue per channel?",
+     "covers": ["channels have different speeds and limits", "a slow SMS provider shouldn't block push", "scale workers per channel", "different retry policies"]},
+    {"id": "q6", "depth": "intermediate", "type": "scenario", "q": "The SMS provider is down. What should happen to OTP messages?",
+     "covers": ["retry with backoff", "fail over to a second SMS provider", "offer another channel (email, voice call, in-app)", "alert the team; OTPs expire, so don't deliver very late"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "How do you prevent sending the same notification twice?",
+     "covers": ["each notification has a unique event/idempotency id", "store sent ids for a time window", "workers check before sending", "needed because queues deliver at least once"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "How do user preferences fit into the flow?",
+     "covers": ["preferences per user per category and channel", "checked before queuing", "cached for speed", "legal unsubscribe for marketing; security alerts can't be fully disabled"]},
+    {"id": "q9", "depth": "advanced", "type": "scenario", "q": "Marketing wants to send a campaign to 50 million users at once. How do you handle it?",
+     "covers": ["batch and throttle sends over time", "low-priority queue so OTPs aren't delayed", "respect provider rate limits", "segment by time zone and quiet hours"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "A user gets 40 'X liked your photo' notifications in a minute. How would you improve this?",
+     "covers": ["aggregate: 'X and 39 others liked your photo'", "delay/batch window per user", "per-user rate limits", "update one notification instead of sending many"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "How do you track whether notifications were delivered and opened?",
+     "covers": ["provider callbacks/webhooks for delivery status", "tracking pixels/links for email opens and clicks", "app reports push opens", "events stored for analytics and debugging"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "Draw the full architecture of the notification system.",
+     "covers": ["services send events/API calls to the notification service", "validation, preferences, templates, dedup", "priority + per-channel queues with workers calling providers", "retries, DLQ, status tracking database"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "Device tokens go stale when users uninstall the app. How do you handle that?",
+     "covers": ["FCM/APNs report invalid tokens", "delete or mark those tokens", "refresh tokens when the app opens", "avoid wasting sends and getting throttled"]}
+  ]
+}

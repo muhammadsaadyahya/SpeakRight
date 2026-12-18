@@ -1,0 +1,42 @@
+{
+  "id": "sd_l26_news_feed",
+  "title": "Design a news feed",
+  "lecture": "L26",
+  "summary": "Case study (Instagram/Twitter feed): fan-out on write vs read, celebrity problem, ranking, notifications",
+  "key_points": [
+    "Requirements: users post; each user sees a feed of posts from people they follow, newest or ranked first; fast feed loads (read-heavy).",
+    "Fan-out on write (push): when someone posts, insert the post id into every follower's precomputed feed. Very fast reads, expensive for users with millions of followers.",
+    "Fan-out on read (pull): build the feed when the user opens it by fetching recent posts of everyone they follow. Cheap writes, slow reads.",
+    "Hybrid: push for normal users, pull for celebrities, merged at read time. This solves the celebrity problem.",
+    "Feeds stored as lists of post ids in Redis; post content cached separately; media on CDN. Cursor pagination for infinite scroll.",
+    "Ranking: score candidate posts by relevance (affinity, engagement, recency) with a model. Notifications go through a queue."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are the requirements of a news feed system?",
+     "covers": ["users create posts", "feed shows posts from followed accounts", "feed loads fast; read-heavy", "ranking or chronological order, infinite scroll"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What is fan-out on write?",
+     "covers": ["when a user posts, the post id is pushed to every follower's feed", "feeds are precomputed", "reading a feed is a quick lookup", "writes are expensive for users with many followers"]},
+    {"id": "q3", "depth": "fundamentals", "type": "theory", "q": "What is fan-out on read?",
+     "covers": ["feed is built when the user opens the app", "fetch recent posts of all followed accounts and merge", "posting is cheap", "reading is slow for users following many accounts"]},
+    {"id": "q4", "depth": "fundamentals", "type": "daily_life", "q": "Explain push vs pull feeds with a daily-life example.",
+     "covers": ["push: a newspaper delivered to every subscriber's door each morning", "pull: you go to the stand and pick the papers you want", "delivery is fast to read but costly for the publisher", "pull is cheap for the publisher but you do the work"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "What is the celebrity problem, and how does a hybrid approach solve it?",
+     "covers": ["a celebrity with 100M followers would need 100M feed writes per post", "hybrid: push posts of normal users", "pull celebrity posts at read time and merge", "keeps writes bounded and reads fast"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "Where and how would you store precomputed feeds?",
+     "covers": ["Redis list/sorted set per user of post ids", "keep only the latest few hundred ids", "post content fetched separately (cached)", "older feed rebuilt from the database if needed"]},
+    {"id": "q7", "depth": "intermediate", "type": "scenario", "q": "Most users are inactive. Should you precompute feeds for everyone? Why or why not?",
+     "covers": ["no: wasted work and memory for inactive users", "precompute only for active users", "build on demand when an inactive user returns", "saves a lot of storage and fan-out cost"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "How do you paginate an infinite-scroll feed?",
+     "covers": ["cursor-based pagination (last seen post id/time)", "offset breaks when new posts arrive (duplicates or skips)", "fetch the next N items after the cursor", "prefetch the next page on the client"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "What happens when someone you follow deletes a post or you unfollow them?",
+     "covers": ["feeds contain only ids, content is fetched live", "deleted posts are filtered out when hydrating", "unfollow: filter at read time and clean feeds lazily", "no need to rewrite millions of feeds immediately"]},
+    {"id": "q10", "depth": "advanced", "type": "theory", "q": "How would you rank a feed instead of showing it chronologically?",
+     "covers": ["gather candidate posts", "features: closeness to the author, engagement, recency, content type", "an ML model scores; sort by score", "mix in diversity; avoid the same author many times"]},
+    {"id": "q11", "depth": "advanced", "type": "scenario", "q": "A post goes viral and gets 1 million likes in a minute. How do you handle the like counter?",
+     "covers": ["don't update one database row for every like (hot row)", "count in Redis or sharded counters", "write aggregated totals periodically", "show approximate counts"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "Design notifications for likes and comments on a user's posts.",
+     "covers": ["events published to a queue", "notification service batches ('X and 20 others liked')", "respects user preferences and quiet hours", "push via FCM/APNs; in-app list stored per user"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "Draw the full post flow: a user uploads a photo post, and their followers see it.",
+     "covers": ["photo to object storage via presigned URL; post metadata to the database", "post event to a queue", "fan-out workers update follower feeds (push or hybrid)", "followers load feed ids from Redis, hydrate from cache, images via CDN"]}
+  ]
+}

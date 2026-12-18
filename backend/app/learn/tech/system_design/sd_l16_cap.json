@@ -1,0 +1,41 @@
+{
+  "id": "sd_l16_cap",
+  "title": "Why distributed systems are hard + CAP",
+  "lecture": "L16",
+  "summary": "Unreliable networks, partial failures, slow vs dead machines, CAP, PACELC, strong vs eventual vs causal consistency",
+  "key_points": [
+    "Networks lose, delay and reorder messages. A missing reply could mean the request was lost, the server is slow, or the reply was lost.",
+    "Partial failure: some parts work, others don't. You can't reliably tell a slow machine from a dead one; timeouts are a guess.",
+    "CAP: during a network partition (P) you must choose Consistency (refuse or wait) or Availability (answer, maybe with stale data). Partitions will happen, so it's really C vs A during a partition.",
+    "PACELC: if Partition, choose A or C; Else (normal operation), choose Latency or Consistency.",
+    "Strong consistency: every read sees the latest write. Eventual: replicas converge over time. Causal: cause is always seen before effect (a reply never appears before its question)."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is a distributed system, and why is it harder than a single machine?",
+     "covers": ["many machines working together over a network", "the network can lose or delay messages", "machines fail independently (partial failure)", "no shared clock or memory"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "State the CAP theorem in simple words.",
+     "covers": ["Consistency, Availability, Partition tolerance", "during a network partition you can't have both C and A", "partitions are unavoidable in real networks", "so the real choice is consistency or availability during a partition"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Explain CAP with a daily-life example.",
+     "covers": ["two branch offices update the same register, and the phone line between them is cut", "option 1: stop accepting updates until the line is back (consistency)", "option 2: keep working and reconcile later (availability)", "you can't be both always open and always in sync during the cut"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What is the difference between strong consistency and eventual consistency?",
+     "covers": ["strong: every read sees the latest write", "eventual: replicas may differ briefly but converge", "strong costs latency and availability", "eventual is faster and more available"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Why can't you tell a slow machine from a dead one?",
+     "covers": ["both look like no reply", "the request, the processing or the reply could be delayed or lost", "timeouts are a guess", "too short = false alarms, too long = slow detection"]},
+    {"id": "q6", "depth": "intermediate", "type": "scenario", "q": "For a bank transfer system and for a social media like counter, would you choose CP or AP? Why?",
+     "covers": ["bank: CP, refuse rather than show or use wrong balances", "likes: AP, show a slightly old count rather than an error", "the cost of being wrong decides", "can mix choices in one system per feature"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "What is PACELC, and what does it add to CAP?",
+     "covers": ["if Partition: choose Availability or Consistency", "Else (normal times): choose Latency or Consistency", "even without failures, consistency costs latency (waiting for replicas)", "e.g. DynamoDB/Cassandra are PA/EL, many SQL setups PC/EC"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "What is causal consistency? Give an example of a bug it prevents.",
+     "covers": ["if A caused B, everyone sees A before B", "a comment reply should never appear before the original comment", "weaker than strong, stronger than eventual", "unrelated events can appear in any order"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "A shopping cart must accept 'add item' even when one data centre can't reach the other. Which choice is this, and how do you handle conflicts?",
+     "covers": ["choose availability (AP)", "accept writes on both sides", "merge carts when the partition heals (union of items)", "a deleted item might reappear: accepted trade-off (Amazon Dynamo example)"]},
+    {"id": "q10", "depth": "advanced", "type": "theory", "q": "A request to another service times out. Did the operation happen? How do you design for this?",
+     "covers": ["unknown: it may have succeeded, failed or still be running", "retrying could duplicate the action", "make operations idempotent with request ids", "or query the status before retrying"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "Is 'CA' a real option in CAP? Explain.",
+     "covers": ["only if the network never partitions", "real distributed systems can't guarantee that", "a single-node database is 'CA' only because it isn't distributed", "so you design for P and pick C or A"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "Your app reads from replicas in three regions. Users complain their own changes disappear when they switch Wi-Fi. What is happening and how do you fix it?",
+     "covers": ["the user hits a different region with an older replica (eventual consistency)", "read-your-writes / session consistency is broken", "route a user to their home region, or read from the leader after a write", "or pass a version token and wait for a replica that has it"]},
+    {"id": "q13", "depth": "advanced", "type": "theory", "q": "Name common failure modes in distributed systems beyond a machine crashing.",
+     "covers": ["network partitions", "slow nodes and long GC pauses", "clock skew", "cascading failures and retry storms"]}
+  ]
+}

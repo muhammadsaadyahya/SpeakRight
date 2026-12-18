@@ -1,0 +1,42 @@
+{
+  "id": "sd_l29_ride_sharing",
+  "title": "Design a ride-sharing app",
+  "lecture": "L29",
+  "summary": "Case study (Uber/Careem): location updates, geohash, quadtree, driver matching",
+  "key_points": [
+    "Requirements: riders request rides, see nearby drivers, get matched quickly, track the driver live, pay at the end.",
+    "Drivers send location every ~4 seconds: a very write-heavy stream. Keep current locations in memory (Redis), not a normal SQL table.",
+    "Geospatial indexing: geohash turns lat/long into a string where nearby places share a prefix; quadtree recursively splits the map into cells by density. Both make 'drivers near me' fast.",
+    "Matching: find available drivers in nearby cells, rank by ETA (not straight distance), offer to one driver at a time with a timeout, lock the driver to avoid double assignment.",
+    "Trip state machine: requested -> matched -> arriving -> in trip -> completed -> paid. Live tracking via WebSockets.",
+    "Surge pricing balances supply and demand per area; payment and trip history in durable SQL storage."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are the core requirements of a ride-sharing app?",
+     "covers": ["rider requests a ride and sees nearby drivers", "match with a driver quickly", "live tracking of the driver and trip", "fare calculation and payment"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "Why is storing driver locations in a normal SQL table and querying by distance a bad idea?",
+     "covers": ["millions of location updates per minute (write-heavy)", "distance queries scan many rows", "locations change constantly", "use in-memory geospatial index instead"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "When you book a Careem or Uber, what happens behind the scenes in the first 30 seconds?",
+     "covers": ["your location is sent to the server", "nearby available drivers are found", "the best driver is offered the ride; if they decline, the next one", "on accept, you see the driver live on the map"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What is a geohash?",
+     "covers": ["encodes latitude/longitude into a short string", "nearby places share a common prefix", "longer string = smaller cell", "find nearby drivers by matching the cell and neighbouring cells"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Compare geohash and quadtree for finding nearby drivers.",
+     "covers": ["geohash: fixed grid cells, simple, easy with Redis/DB indexes", "quadtree: splits busy areas into smaller cells, adapts to density", "quadtree is in-memory and must be updated as drivers move", "both need neighbouring cells checked at boundaries"]},
+    {"id": "q6", "depth": "intermediate", "type": "scenario", "q": "How would you handle location updates from 1 million active drivers every 4 seconds?",
+     "covers": ["~250,000 updates per second", "write current location to an in-memory store (Redis GEO) partitioned by region", "send history to Kafka for analytics, not the main database", "drop stale locations with TTL"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "Why match by ETA instead of straight-line distance?",
+     "covers": ["roads, one-way streets and rivers make distance misleading", "traffic changes travel time", "a driver 1 km away across a highway may take longer", "uses a routing service"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "How do you make sure one driver isn't assigned to two riders at the same time?",
+     "covers": ["mark the driver as 'offered/busy' atomically before sending the offer", "lock with expiry while waiting for the response", "only one matcher owns a region or uses compare-and-set", "release the lock on decline/timeout"]},
+    {"id": "q9", "depth": "intermediate", "type": "theory", "q": "Describe the trip lifecycle as a state machine.",
+     "covers": ["requested -> driver matched -> driver arriving -> trip started -> completed -> paid", "cancel possible in early states", "every transition stored durably", "clients get updates via push/WebSockets"]},
+    {"id": "q10", "depth": "advanced", "type": "theory", "q": "How does surge pricing work as a system?",
+     "covers": ["compare ride requests vs available drivers per area (cell) in near real time", "stream processing computes the ratio", "multiplier applied when demand exceeds supply", "attracts drivers and reduces demand; shown to the rider before booking"]},
+    {"id": "q11", "depth": "advanced", "type": "scenario", "q": "The rider and driver apps lose network in a tunnel during a trip. How should the system behave?",
+     "covers": ["phones buffer GPS points locally", "upload when back online", "fare calculated from the reconstructed route", "server tolerates gaps; trip state isn't lost"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "How do you scale the system across many cities?",
+     "covers": ["partition by city/region: each region has its own matching and location data", "riders and drivers rarely cross regions", "global services for accounts and payments", "regional failures stay contained"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "Design the payment at the end of a ride so riders are never charged twice.",
+     "covers": ["payment triggered by the trip completed event", "idempotency key = trip id", "pre-authorise the card at booking, capture at the end", "retries and reconciliation with the payment provider"]}
+  ]
+}

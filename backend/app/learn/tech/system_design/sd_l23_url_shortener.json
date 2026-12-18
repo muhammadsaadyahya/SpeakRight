@@ -1,0 +1,42 @@
+{
+  "id": "sd_l23_url_shortener",
+  "title": "Design a URL shortener",
+  "lecture": "L23",
+  "summary": "Case study (bit.ly): ID generation, base62, caching, read-heavy design, redirects",
+  "key_points": [
+    "Requirements: shorten a long URL, redirect fast, optional custom alias and expiry, click analytics. Very read-heavy (e.g. 100 reads per write).",
+    "Short code: base62 (a-z, A-Z, 0-9). 7 characters = 62^7 = about 3.5 trillion codes.",
+    "Generating codes: counter + base62 (unique, but predictable; needs a distributed counter or ranges per server), or hash of the URL (collisions to handle), or pre-generated keys.",
+    "Storage: simple key-value lookup code -> long URL; a key-value/NoSQL store or SQL with an index both work.",
+    "Redirect path: cache (Redis) in front of the database, CDN/edge for hot links. 301 (permanent, cached by browsers, fewer analytics) vs 302 (temporary, every click reaches you).",
+    "Analytics: log clicks to a queue and process asynchronously so redirects stay fast."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are the functional and non-functional requirements of a URL shortener?",
+     "covers": ["shorten a URL and redirect from the short code", "optional custom alias, expiry, analytics", "very low redirect latency and high availability", "read-heavy; short codes must be unique"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What is base62 encoding, and why use it for short codes?",
+     "covers": ["uses 62 URL-safe characters (a-z, A-Z, 0-9)", "turns a number into a short string", "7 characters give about 3.5 trillion combinations", "no special characters to escape"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Where do you see short links in daily life, and why are they useful?",
+     "covers": ["links in SMS, tweets, QR codes, YouTube descriptions", "easier to share and type", "track how many people clicked", "the destination can be changed without changing the printed link"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What is the difference between a 301 and a 302 redirect, and which would you use?",
+     "covers": ["301 permanent: browsers cache it and skip your server next time", "302 temporary: every click comes to your server", "302 if you need click analytics or editable links", "301 reduces load"]},
+    {"id": "q5", "depth": "intermediate", "type": "scenario", "q": "Estimate the scale: 100 million new URLs per month, 100:1 read ratio. What QPS and storage do you need?",
+     "covers": ["~40 writes per second on average", "~4,000 redirects per second, more at peak", "500 bytes per record x 100M = ~50 GB per month", "~3 TB over 5 years: fits a sharded store easily"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "Compare generating short codes with a counter versus hashing the long URL.",
+     "covers": ["counter + base62: unique, no collisions, but predictable and needs a distributed counter", "hash (MD5/SHA, take first 7 chars): same URL gives same code", "hashing needs collision checks and retries", "pre-generated key service is a third option"]},
+    {"id": "q7", "depth": "intermediate", "type": "scenario", "q": "How do you generate unique IDs across many servers without a single bottleneck?",
+     "covers": ["each server takes a range of ids (e.g. 1M at a time) from a coordinator (ZooKeeper/DB)", "or Snowflake-style ids", "or a key generation service handing out pre-made codes", "no per-request coordination"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "Which database would you choose for the URL mappings, and why?",
+     "covers": ["access pattern: get by short code, no joins", "a key-value / NoSQL store (DynamoDB, Cassandra) scales easily", "SQL with a unique index also works at moderate scale", "shard by short code"]},
+    {"id": "q9", "depth": "intermediate", "type": "theory", "q": "How do you make redirects very fast?",
+     "covers": ["cache code -> URL in Redis (cache-aside)", "popular links follow a power law, so hit ratio is high", "edge/CDN caching for hot links", "keep analytics off the critical path"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "How would you record click analytics (count, country, device) without slowing redirects?",
+     "covers": ["redirect first, log the click event asynchronously", "events go to a queue/Kafka", "stream or batch jobs aggregate into an analytics store", "approximate counts are acceptable"]},
+    {"id": "q11", "depth": "advanced", "type": "scenario", "q": "A user requests the custom alias 'sale'. How do you handle custom aliases and their conflicts?",
+     "covers": ["check availability with a unique constraint", "reserve atomically to avoid two users taking it at once", "keep custom aliases in a namespace that can't collide with generated codes", "block offensive or reserved words"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "Spammers use your shortener to hide phishing links. How do you design against abuse?",
+     "covers": ["check URLs against malware/phishing lists (e.g. Safe Browsing)", "rate limit creation per user/IP", "random (non-sequential) codes so links can't be enumerated", "report and disable links"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "Links can expire. How do you clean up expired links at this scale?",
+     "covers": ["store an expiry time with each link", "check expiry on read (lazy) and return 404/410", "background job deletes expired rows in batches", "database TTL features (e.g. DynamoDB TTL); expired codes may be reused"]}
+  ]
+}

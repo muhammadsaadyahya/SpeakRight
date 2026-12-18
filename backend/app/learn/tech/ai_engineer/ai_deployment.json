@@ -1,0 +1,159 @@
+{
+ "id": "ai_deployment",
+ "title": "Deploying AI applications",
+ "lecture": "W8-1",
+ "summary": "FastAPI backends, Docker, environment secrets, streaming endpoints, background jobs, scaling, cost and CI/CD",
+ "key_points": [
+  "A typical AI app: frontend/mobile -> backend API (e.g. FastAPI) -> LLM providers / vector DB; keys only on the backend.",
+  "Containerise with Docker so it runs the same everywhere; config and secrets via environment variables / secret managers.",
+  "Long tasks (document ingestion, reports) go to a queue + workers; interactive answers stream over SSE/WebSockets.",
+  "Stateless API servers scale horizontally; provider rate limits and cost are usually the real bottleneck.",
+  "CI/CD with tests and evals before deploy; health checks, logs, tracing and rollbacks. Hosting: VPS, PaaS (Render, Railway, Fly), serverless, or cloud (AWS/GCP)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does the architecture of a deployed AI app usually look like?",
+   "covers": [
+    "client app",
+    "backend API holding keys and logic",
+    "LLM providers and a vector DB",
+    "database for app data, monitoring"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why use Docker for deploying an AI backend?",
+   "covers": [
+    "same environment everywhere",
+    "packages dependencies (Python, libs)",
+    "easy to scale and roll back",
+    "works on any host that runs containers"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain containerisation with a daily-life example.",
+   "covers": [
+    "a shipping container: same box fits any ship, train or truck",
+    "what's inside doesn't matter to the carrier",
+    "nothing gets lost in transit",
+    "like packing your app with everything it needs"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Where should API keys and secrets live in production?",
+   "covers": [
+    "environment variables or a secrets manager",
+    "never in code or the repo",
+    "never in the client app",
+    "rotate them and limit access"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your FastAPI endpoint summarises 100-page PDFs and times out. How do you redesign it?",
+   "covers": [
+    "accept the job, return a job id",
+    "queue + background worker processes it",
+    "client polls or gets a notification",
+    "store results; retries for failures"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you deploy a streaming endpoint correctly?",
+   "covers": [
+    "SSE or WebSockets from the backend",
+    "disable proxy buffering",
+    "handle client disconnects (cancel the LLM call)",
+    "timeouts long enough for streams"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Where would you host a student AI project for free or cheap, and what are the trade-offs?",
+   "covers": [
+    "free tiers (Render, Railway, Hugging Face Spaces, Oracle free VM)",
+    "cold starts and sleeping instances",
+    "limits on memory/CPU",
+    "move to paid hosting when users grow"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What should CI/CD for an AI app include?",
+   "covers": [
+    "unit and integration tests",
+    "eval suite for prompts/models",
+    "build and push container",
+    "staged rollout with rollback"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you scale an AI backend from 100 to 100,000 users?",
+   "covers": [
+    "stateless API servers behind a load balancer",
+    "provider rate limits: multiple keys/providers, queues",
+    "caching and model routing to control cost",
+    "managed vector DB and database scaling"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Serverless vs containers for AI backends: trade-offs?",
+   "covers": [
+    "serverless: no servers, scales to zero, pay per use",
+    "cold starts, time limits, hard for long streams",
+    "containers: full control, long-running, steady cost",
+    "heavy models need GPUs: containers/dedicated"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "After deploying, how do you know the system is healthy?",
+   "covers": [
+    "health checks and uptime alerts",
+    "latency, error, cost dashboards",
+    "traces for failing requests",
+    "user feedback and eval sampling"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you roll out a new model version safely?",
+   "covers": [
+    "evals offline first",
+    "canary release to a small percentage",
+    "compare metrics and feedback",
+    "instant rollback via config"
+   ]
+  }
+ ]
+}

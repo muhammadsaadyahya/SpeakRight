@@ -1,0 +1,42 @@
+{
+  "id": "sd_l02_behind_scenes",
+  "title": "How an app works behind the scenes",
+  "lecture": "L2",
+  "summary": "Client and server, DNS, IP addresses, latency, CPU/RAM/disk, databases, APIs, static vs dynamic content",
+  "key_points": [
+    "Client (phone app, browser) sends a request; a server processes it and sends a response.",
+    "DNS turns a name (google.com) into an IP address, the server's 'phone number'. Results are cached at several levels.",
+    "Servers live in data centres. Latency = time for a request to go and come back; distance and hops add latency.",
+    "CPU does the work, RAM is the fast desk (small, lost on restart), disk is the almirah (big, slow, permanent).",
+    "A database stores data permanently; an API is the contract the client uses to talk to the server.",
+    "Static content (images, CSS) is the same for everyone and easy to cache; dynamic content (your feed) is built per request."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are a client and a server, and what happens in one request-response cycle?",
+     "covers": ["client asks (browser, app), server answers", "request goes over the network to the server's IP", "server processes, maybe reads a database", "response returns to the client, which shows it"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What is DNS, and why do we need it?",
+     "covers": ["translates domain names into IP addresses", "humans remember names, computers route by IP", "lookups are cached by the browser, OS and resolver", "lets the IP change without users noticing"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Explain DNS using an example from your daily life.",
+     "covers": ["like a phone contact list: you tap a name, the phone dials the number", "name = domain, number = IP address", "you don't need to remember numbers", "if a friend changes number you update one contact"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "Explain CPU, RAM and disk with the desk and almirah analogy. Why does it matter for speed?",
+     "covers": ["CPU = the worker doing the calculations", "RAM = the desk: small, very fast, cleared on restart", "disk = the almirah: big, slower, permanent", "keeping hot data in RAM makes systems fast (caching)"]},
+    {"id": "q5", "depth": "fundamentals", "type": "theory", "q": "What is latency, and what increases it?",
+     "covers": ["time for a request to travel and get a response", "physical distance between client and server", "number of network hops and slow links", "slow processing such as disk reads or heavy queries"]},
+    {"id": "q6", "depth": "fundamentals", "type": "theory", "q": "What is the difference between static and dynamic content? Give examples.",
+     "covers": ["static is the same for everyone: images, CSS, JS files", "dynamic is built per user/request: feed, cart, balance", "static can be cached on a CDN for a long time", "dynamic usually needs the server and database"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "What is an API, and why do apps talk to servers through APIs instead of the database directly?",
+     "covers": ["a defined contract of requests and responses", "the server enforces security and business rules", "database credentials never leave the server", "the backend can change internally without breaking clients"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "Walk me through everything that happens when you type youtube.com in a browser and press Enter.",
+     "covers": ["DNS lookup (cache first) gives the IP", "TCP connection and TLS handshake for HTTPS", "HTTP request, often to a CDN or load balancer", "server builds the response, browser renders HTML and loads images/JS/CSS (often from a CDN)"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "Users in Pakistan complain your app is slow; your only server is in the USA. What is going on and what would you do?",
+     "covers": ["distance adds network latency on every round trip", "serve static files from a CDN near users", "deploy a server or region closer (e.g. Mumbai or Middle East)", "reduce round trips (bundle requests, cache)"]},
+    {"id": "q10", "depth": "intermediate", "type": "theory", "q": "What is a data centre, and why do large companies use several of them?",
+     "covers": ["a building full of servers, power, cooling and network", "several data centres = closer to users (lower latency)", "survive a whole data centre failing (availability)", "legal reasons: keeping data in a country"]},
+    {"id": "q11", "depth": "intermediate", "type": "theory", "q": "Why is a database separate from the application server in most designs?",
+     "covers": ["each can scale independently", "app servers can be added or restarted without losing data", "the database is optimised for storage and queries", "many app servers can share one source of truth"]},
+    {"id": "q12", "depth": "advanced", "type": "theory", "q": "DNS records are cached. What problem does that cause when you move your server to a new IP, and how do you handle it?",
+     "covers": ["clients keep using the old IP until the TTL expires", "lower the DNS TTL before the move", "keep the old server running (or redirecting) during the switch", "TTL trades update speed for lookup load"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "A page takes 3 seconds to load. How would you find out where the time goes: network, server or database?",
+     "covers": ["browser dev tools network timing (DNS, connect, waiting, download)", "server logs/metrics for request time", "database slow query logs", "fix the biggest part first (measure before optimising)"]}
+  ]
+}

@@ -1,0 +1,159 @@
+{
+ "id": "dsa_graphs",
+ "title": "Graphs: representation and basics",
+ "lecture": "DS-8",
+ "summary": "Vertices and edges, directed/undirected, weighted, adjacency list vs matrix, grids as graphs",
+ "key_points": [
+  "A graph is a set of vertices (nodes) connected by edges. Edges can be directed or undirected, weighted or unweighted.",
+  "Adjacency list: each node stores its neighbours; O(V + E) memory, best for sparse graphs (most real graphs).",
+  "Adjacency matrix: V x V grid; O(1) edge check but O(V^2) memory, for dense graphs.",
+  "Grids (mazes, islands) are implicit graphs: each cell connects to its 4 (or 8) neighbours.",
+  "Real graphs: social networks, maps/roads, web links, dependencies, computer networks."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a graph? Explain directed vs undirected and weighted vs unweighted.",
+   "covers": [
+    "vertices connected by edges",
+    "directed: edge has a direction (follows), undirected: both ways (friendship)",
+    "weighted: edges have a cost (distance, time)",
+    "unweighted: all edges equal"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give daily-life examples of graphs, one directed and one undirected.",
+   "covers": [
+    "undirected: Facebook friends, roads between cities",
+    "directed: Instagram follows, one-way streets",
+    "nodes are people/places, edges are relations/roads",
+    "weights like distance or travel time"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Compare an adjacency list and an adjacency matrix.",
+   "covers": [
+    "list: neighbours per node, O(V + E) memory",
+    "matrix: V x V, O(V^2) memory",
+    "matrix: O(1) 'is there an edge' check",
+    "list is better for sparse graphs, matrix for dense"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the difference between a tree and a graph?",
+   "covers": [
+    "a tree is a connected graph with no cycles",
+    "tree has exactly V - 1 edges",
+    "graphs can have cycles and be disconnected",
+    "trees have a root/hierarchy"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you treat a 2D grid (a maze or a map of islands) as a graph?",
+   "covers": [
+    "each cell is a node",
+    "edges to 4 (or 8) neighbouring cells",
+    "walls/water are not connected",
+    "BFS/DFS directly on the grid, no explicit graph needed"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are connected components, and how do you count them?",
+   "covers": [
+    "groups of nodes reachable from each other",
+    "run BFS/DFS from each unvisited node",
+    "each run finds one component",
+    "O(V + E); union-find also works"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a cycle, and why does it matter (e.g. course prerequisites)?",
+   "covers": [
+    "a path that returns to its start",
+    "cyclic dependencies make ordering impossible",
+    "detect with DFS colours (directed) or parent check/union-find (undirected)",
+    "topological sort only works on acyclic graphs (DAG)"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Model LinkedIn's 'people you may know'. What is the graph, and what would you compute?",
+   "covers": [
+    "users are nodes, connections are undirected edges",
+    "friends of friends = nodes at distance 2",
+    "rank by number of mutual connections",
+    "BFS limited to depth 2"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a DAG, and where does it appear in real systems?",
+   "covers": [
+    "directed acyclic graph",
+    "build systems and package dependencies",
+    "task/workflow pipelines (Airflow), course prerequisites",
+    "allows a topological order"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is union-find (disjoint set), and when is it useful?",
+   "covers": [
+    "tracks which nodes are in the same group",
+    "union merges groups, find returns the group leader",
+    "path compression + union by rank: nearly O(1)",
+    "cycle detection, Kruskal's MST, dynamic connectivity"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Google Maps road network has hundreds of millions of nodes. Why can't you use an adjacency matrix?",
+   "covers": [
+    "V^2 memory would be astronomically large",
+    "roads are sparse: each junction has few roads",
+    "adjacency list scales with edges",
+    "plus precomputation/partitioning for fast routing"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a bipartite graph, and how do you check for it?",
+   "covers": [
+    "nodes split into two groups, edges only go between groups",
+    "2-colour with BFS/DFS",
+    "conflict (same colour neighbours) means not bipartite",
+    "uses: matching jobs to people, scheduling"
+   ]
+  }
+ ]
+}

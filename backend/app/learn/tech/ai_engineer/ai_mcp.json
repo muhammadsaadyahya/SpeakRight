@@ -1,0 +1,147 @@
+{
+ "id": "ai_mcp",
+ "title": "MCP (Model Context Protocol)",
+ "lecture": "W6-3",
+ "summary": "What MCP is, hosts/clients/servers, tools/resources/prompts, building your own MCP server, security",
+ "key_points": [
+  "MCP is an open standard for connecting AI applications to tools and data: write a server once, use it from any MCP-compatible app (Claude, IDEs, agents).",
+  "Roles: host (the AI app), client (connection inside the host), server (exposes capabilities).",
+  "Servers expose tools (actions), resources (readable data) and prompts (templates). Transports: stdio (local) or HTTP (remote).",
+  "Like USB-C for AI: one plug shape instead of a custom integration per app and per tool.",
+  "Security: servers can do real things; use least privilege, authentication, user approval, and treat tool output as untrusted."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is MCP, and why was it created?",
+   "covers": [
+    "standard protocol to connect AI apps to tools/data",
+    "avoids custom integrations for every app-tool pair",
+    "build a server once, use everywhere",
+    "open standard"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the host, client and server in MCP?",
+   "covers": [
+    "host: the AI application (e.g. Claude desktop, IDE)",
+    "client: maintains a connection to one server",
+    "server: exposes tools, resources and prompts",
+    "one host can connect to many servers"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain MCP with a daily-life analogy.",
+   "covers": [
+    "USB-C: one standard port for chargers, screens and drives",
+    "any device with the port works with any accessory",
+    "before, each device needed its own cable",
+    "MCP does this for AI apps and tools"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are tools, resources and prompts in MCP?",
+   "covers": [
+    "tools: actions the model can call",
+    "resources: data the app can read (files, records)",
+    "prompts: reusable templates",
+    "each described with schemas"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How is MCP different from plain function calling?",
+   "covers": [
+    "function calling is the model's mechanism to request a call",
+    "MCP standardises how tools are discovered and served",
+    "tools live in separate servers, reusable across apps",
+    "adds transport, discovery and auth"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Build an MCP server for your college's timetable. What would it expose?",
+   "covers": [
+    "tool: get_timetable(section, day)",
+    "tool: find_free_rooms(time)",
+    "resource: course list",
+    "read-only, input validation"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What transports does MCP support, and when do you use each?",
+   "covers": [
+    "stdio: local process on the same machine",
+    "HTTP (streamable): remote servers",
+    "stdio is simple for desktop tools",
+    "HTTP for shared/cloud services with auth"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you connect your own MCP server to Claude?",
+   "covers": [
+    "write the server with an MCP SDK (Python/TypeScript)",
+    "register it in the client's config (command or URL)",
+    "the client discovers its tools",
+    "test calls and permissions"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the security risks of MCP servers?",
+   "covers": [
+    "servers can take real actions",
+    "malicious or compromised servers",
+    "prompt injection via tool results",
+    "need least privilege, auth, approvals and trusted sources"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "An MCP server gives the agent database access. How do you limit the damage of mistakes?",
+   "covers": [
+    "read-only credentials by default",
+    "only specific queries/tools, not raw SQL",
+    "row limits and timeouts",
+    "approval for writes, audit logs"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why is a standard protocol good for the AI ecosystem, and what are its downsides?",
+   "covers": [
+    "reuse across apps, faster integrations",
+    "community servers",
+    "standard evolves, versioning",
+    "quality and security vary between servers"
+   ]
+  }
+ ]
+}

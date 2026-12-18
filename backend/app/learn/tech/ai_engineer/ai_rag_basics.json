@@ -1,0 +1,159 @@
+{
+ "id": "ai_rag_basics",
+ "title": "RAG and embeddings",
+ "lecture": "W3-1",
+ "summary": "Why RAG, embeddings without maths, similarity search, building your first RAG system",
+ "key_points": [
+  "RAG (retrieval-augmented generation): retrieve relevant text from your own data and put it in the prompt so the model answers from it, with citations.",
+  "Embeddings turn text into vectors (lists of numbers) where similar meanings are close together; compare with cosine similarity.",
+  "Pipeline: load documents -> split into chunks -> embed -> store; at query time embed the question -> find nearest chunks -> prompt -> answer.",
+  "RAG keeps knowledge fresh and private without retraining; quality depends mostly on retrieval.",
+  "Use the same embedding model for documents and queries; store metadata (source, page, date) for filtering and citations."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is RAG, and what problem does it solve?",
+   "covers": [
+    "retrieve relevant info and add it to the prompt",
+    "answers from your own/current data",
+    "reduces hallucinations, gives citations",
+    "no retraining needed"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is an embedding?",
+   "covers": [
+    "a vector of numbers representing meaning",
+    "similar texts have nearby vectors",
+    "produced by an embedding model",
+    "used for semantic search"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain embeddings and similarity search with a daily-life example.",
+   "covers": [
+    "a supermarket where similar items sit on nearby shelves",
+    "you find 'chips' near 'nimko', not near 'soap'",
+    "location = meaning",
+    "you search by closeness, not exact name"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Describe the steps of a basic RAG pipeline.",
+   "covers": [
+    "load and chunk documents",
+    "embed chunks and store in a vector DB",
+    "embed the question and retrieve top-k chunks",
+    "generate an answer with those chunks in the prompt"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is cosine similarity, intuitively?",
+   "covers": [
+    "measures the angle between two vectors",
+    "1 = same direction (similar meaning), 0 = unrelated",
+    "ignores vector length",
+    "standard metric for text embeddings"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why must you use the same embedding model for documents and queries?",
+   "covers": [
+    "each model has its own vector space",
+    "vectors from different models aren't comparable",
+    "switching models means re-embedding everything",
+    "store the model version with vectors"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your company wants a chatbot over 500 HR policy PDFs. Why RAG instead of pasting all PDFs into the prompt?",
+   "covers": [
+    "doesn't fit the context window / too expensive per question",
+    "retrieval picks only relevant parts",
+    "easy to update when policies change",
+    "citations show which policy was used"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "The chatbot answers questions confidently even when the policy doesn't cover them. How do you fix it?",
+   "covers": [
+    "instruct: answer only from context, else say you don't know",
+    "similarity threshold: no good chunks -> no answer",
+    "show sources",
+    "evaluate with unanswerable questions"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "RAG vs fine-tuning: when do you use each?",
+   "covers": [
+    "RAG for knowledge/facts that change",
+    "fine-tuning for style, format, behaviour",
+    "RAG gives citations, easy updates",
+    "they can be combined"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why does keyword search still matter alongside embeddings?",
+   "covers": [
+    "embeddings blur exact terms (IDs, error codes, names)",
+    "keyword search (BM25) matches exactly",
+    "hybrid search combines both",
+    "better recall overall"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "You want to turn a 60-hour video lecture playlist into a RAG app students can ask questions to. How would you design it?",
+   "covers": [
+    "transcribe videos (Whisper) with timestamps",
+    "chunk transcripts by topic/time windows",
+    "embed + store with video id and timestamp metadata",
+    "answer with links to the exact moment in the video"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are common reasons a RAG system gives bad answers?",
+   "covers": [
+    "wrong chunks retrieved (bad chunking/embeddings)",
+    "right chunk missing from the index",
+    "too many noisy chunks in the prompt",
+    "model ignores context: prompt and evaluation needed"
+   ]
+  }
+ ]
+}

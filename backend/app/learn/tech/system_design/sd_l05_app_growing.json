@@ -1,0 +1,42 @@
+{
+  "id": "sd_l05_app_growing",
+  "title": "The story of an app growing up",
+  "lecture": "L5",
+  "summary": "From one server to a full architecture: database split, more servers, load balancer, cache, replicas, CDN, queue, sharding",
+  "key_points": [
+    "Stage 1: one server runs the app and the database. Simple, cheap, but one failure takes everything down.",
+    "Stage 2: move the database to its own machine so each can scale separately.",
+    "Stage 3: add more app servers behind a load balancer (needs stateless servers).",
+    "Stage 4: add a cache (Redis) for hot reads and read replicas for the database.",
+    "Stage 5: a CDN for images/videos/static files, and a message queue for slow work (emails, video processing).",
+    "Stage 6: when one database can't hold the writes or data, shard it. Each step solves the current bottleneck; don't jump ahead."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are the problems with running the app and the database on one server?",
+     "covers": ["single point of failure", "app and database compete for CPU and memory", "can't scale them separately", "a deploy or crash affects everything"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "Why is separating the database from the app server usually the first step?",
+     "covers": ["each gets its own resources", "app servers can be added or replaced freely", "the database can get a stronger machine", "prepares for multiple app servers sharing one database"]},
+    {"id": "q3", "depth": "fundamentals", "type": "theory", "q": "What does a load balancer do when you add more app servers?",
+     "covers": ["spreads incoming requests across servers", "the single entry point for clients", "skips unhealthy servers using health checks", "lets you add or remove servers without users noticing"]},
+    {"id": "q4", "depth": "fundamentals", "type": "daily_life", "q": "Describe how a small shop grows into a supermarket chain, and match each step to a system design component.",
+     "covers": ["one shopkeeper doing everything = one server", "a separate storeroom = separate database", "more counters with a queue manager = more servers + load balancer", "a ready shelf of popular items = cache; branches in other cities = CDN / regions"]},
+    {"id": "q5", "depth": "fundamentals", "type": "theory", "q": "What do a cache and read replicas add at the next stage, and what problem do they solve?",
+     "covers": ["most apps read much more than they write", "cache serves hot data from memory", "read replicas share the read load of the database", "the primary database is freed for writes"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "Why add a CDN, and what kind of content goes on it?",
+     "covers": ["serves static content from servers near users", "images, videos, CSS, JS", "lower latency for users far away", "takes heavy bandwidth off your servers"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "Why add a message queue? Give an example of work that should go through one.",
+     "covers": ["moves slow work out of the user's request", "examples: sending emails, resizing images, video transcoding", "absorbs traffic spikes", "workers scale separately from the web servers"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "When do you finally need to shard the database, and why is it the last step?",
+     "covers": ["when one primary can't handle the writes or the data size", "replicas only help reads", "sharding adds big complexity: cross-shard queries, rebalancing", "try caching, indexing, replicas and vertical scaling first"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "Your startup has 1,000 users. A teammate wants Kafka, sharding and microservices from day one. What do you say?",
+     "covers": ["premature complexity slows the team", "one server + managed database is enough", "design so it can grow (stateless app, clean code)", "add components when a measured bottleneck appears"]},
+    {"id": "q10", "depth": "intermediate", "type": "scenario", "q": "Your app's database CPU is at 95% because of reads. What steps would you take, in order?",
+     "covers": ["find slow queries and add indexes", "cache hot data (Redis)", "add read replicas for read traffic", "scale up the machine if still needed"]},
+    {"id": "q11", "depth": "advanced", "type": "scenario", "q": "After adding a load balancer, users keep getting logged out. Why, and how do you fix it?",
+     "covers": ["sessions were stored in one server's memory", "the next request goes to a different server", "store sessions in a shared store like Redis, or use tokens (JWT)", "make app servers stateless"]},
+    {"id": "q12", "depth": "advanced", "type": "theory", "q": "Each new component removes one bottleneck but adds something else. What do caches, queues and replicas each add as new problems?",
+     "covers": ["cache: stale data and invalidation", "queue: eventual processing, retries, duplicate messages", "replicas: replication lag, reading old data", "more parts to monitor and operate"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "Draw out loud the full architecture of a mature app like Instagram, from the user's phone to the database.",
+     "covers": ["DNS and CDN for static media", "load balancer in front of stateless app servers", "cache layer and primary database with replicas/shards", "queue + workers for async jobs, object storage for photos"]}
+  ]
+}

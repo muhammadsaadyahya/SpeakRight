@@ -1,0 +1,159 @@
+{
+ "id": "ai_rag_eval",
+ "title": "RAG evaluation",
+ "lecture": "W4-2",
+ "summary": "Evaluate retrieval and generation separately: recall@k, MRR, faithfulness, answer relevance, golden sets, RAGAS",
+ "key_points": [
+  "Evaluate the two halves separately: did retrieval find the right chunks, and did generation answer correctly from them?",
+  "Retrieval metrics: recall@k (was the right chunk in the top k), precision, MRR (how high it ranked).",
+  "Generation metrics: faithfulness/groundedness (supported by context, no hallucination), answer relevance, correctness vs a reference answer.",
+  "Build a golden dataset of questions with the expected source chunks and answers; include unanswerable questions.",
+  "Tools: RAGAS, LLM-as-judge with rubrics, human review; run evals on every change (chunking, embeddings, prompts, models)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why is RAG evaluation important, and what makes it hard?",
+   "covers": [
+    "many moving parts: chunking, embeddings, retrieval, prompt, model",
+    "a change can silently make answers worse",
+    "answers are free text, not exact matches",
+    "need a repeatable test set"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why evaluate retrieval and generation separately?",
+   "covers": [
+    "bad answers can come from either",
+    "retrieval missing the chunk vs model ignoring it",
+    "fix the right component",
+    "different metrics for each"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain RAG evaluation with a daily-life example.",
+   "covers": [
+    "checking a student's open-book exam",
+    "did they open the right page (retrieval)?",
+    "did they write a correct answer from it (generation)?",
+    "did they make up things not in the book (faithfulness)?"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a golden dataset?",
+   "covers": [
+    "questions with expected answers and source chunks",
+    "written or reviewed by humans",
+    "covers common, edge and unanswerable cases",
+    "reused for every change"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is recall@k, and why is it the key retrieval metric?",
+   "covers": [
+    "fraction of questions where the correct chunk is in the top k",
+    "if it's not retrieved, the model can't use it",
+    "measure for k = 3, 5, 10",
+    "MRR also rewards ranking it higher"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is faithfulness (groundedness)?",
+   "covers": [
+    "is every claim in the answer supported by the retrieved context?",
+    "detects hallucinations",
+    "checked by LLM judge or NLI model",
+    "different from correctness"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is answer relevance?",
+   "covers": [
+    "does the answer address the question asked?",
+    "a faithful answer can still be off-topic",
+    "scored by judge or embeddings",
+    "part of RAGAS metrics"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You changed chunk size from 500 to 1,000 tokens. How do you decide if it's better?",
+   "covers": [
+    "run the golden set before and after",
+    "compare recall@k, faithfulness, correctness",
+    "check latency and cost",
+    "look at failures, not just averages"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How do you create an evaluation set when you have no labelled data?",
+   "covers": [
+    "generate question-answer pairs from chunks with an LLM",
+    "human review a sample",
+    "collect real user questions over time",
+    "include tricky and unanswerable ones"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the risks of LLM-as-judge for RAG evaluation, and how do you reduce them?",
+   "covers": [
+    "judge bias (length, style)",
+    "judge may be wrong on facts",
+    "calibrate against human labels",
+    "clear rubrics, stronger judge model, check agreement"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How do you monitor RAG quality in production?",
+   "covers": [
+    "log question, retrieved chunks, answer, sources",
+    "user feedback (thumbs, corrections)",
+    "sample and judge online",
+    "alerts when 'I don't know' or bad feedback spikes"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why is RAG evaluation called 'the most important AI interview question'?",
+   "covers": [
+    "shows you can make an AI system reliable, not just a demo",
+    "measurable improvements over guesswork",
+    "covers retrieval, generation and monitoring",
+    "companies care about quality and trust"
+   ]
+  }
+ ]
+}

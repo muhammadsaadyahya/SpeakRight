@@ -1,0 +1,184 @@
+{
+ "id": "dsa_complexity_analysis",
+ "title": "Analysing code: loops, recursion and data-structure costs",
+ "lecture": "TC-2",
+ "summary": "Counting loops, recursion recurrences, master theorem intuition, the cost of every common operation",
+ "key_points": [
+  "Loops: sequential blocks add (O(n) + O(n) = O(n)); nested loops multiply (O(n x m)); a loop that halves/doubles is O(log n).",
+  "Recursion: write the recurrence. T(n) = T(n/2) + O(1) -> O(log n) (binary search); 2T(n/2) + O(n) -> O(n log n) (merge sort); T(n-1) + T(n-2) -> O(2^n) (naive Fibonacci).",
+  "Recursion tree: work per level x number of levels. Memoisation removes repeated subproblems (2^n -> n).",
+  "Operation costs to know by heart: array index O(1), array search O(n), hash map O(1) avg, BST/TreeMap O(log n), heap push/pop O(log n), heap peek O(1), sorting O(n log n), BFS/DFS O(V + E).",
+  "Input size hints: n <= 20 -> exponential OK; n <= 10^3 -> O(n^2); n <= 10^5-10^6 -> O(n log n) or O(n)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you find the complexity of code with two loops one after another vs one inside the other?",
+   "covers": [
+    "one after another: add, O(n) + O(n) = O(n)",
+    "nested: multiply, O(n x m)",
+    "keep only the biggest term",
+    "drop constants"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why is a loop like 'i = i * 2 until n' O(log n)?",
+   "covers": [
+    "i doubles each step",
+    "after k steps i = 2^k",
+    "stops when 2^k >= n, so k = log2 n",
+    "same for halving loops"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Use a daily-life example to explain why O(n^2) work becomes painful as n grows.",
+   "covers": [
+    "everyone in a room shaking hands with everyone else",
+    "10 people: ~45 handshakes, 1,000 people: ~500,000",
+    "doubling people quadruples the work",
+    "compared to each person just saying their name once: O(n)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "State the time complexity of: array index, hash map lookup, BST search (balanced), heap push, heap peek, sorting.",
+   "covers": [
+    "array index O(1)",
+    "hash map lookup O(1) average",
+    "balanced BST search O(log n)",
+    "heap push O(log n), peek O(1)",
+    "sorting O(n log n)"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a recurrence relation? Give the recurrence and complexity of binary search and merge sort.",
+   "covers": [
+    "expresses T(n) in terms of smaller inputs",
+    "binary search: T(n) = T(n/2) + O(1) -> O(log n)",
+    "merge sort: T(n) = 2T(n/2) + O(n) -> O(n log n)",
+    "solve by recursion tree or master theorem"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why is naive recursive Fibonacci O(2^n), and how does memoisation fix it?",
+   "covers": [
+    "each call makes two more calls",
+    "the same subproblems are recomputed many times",
+    "memoisation stores each result once",
+    "n distinct subproblems -> O(n)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does a recursion tree help you find complexity? Use merge sort as the example.",
+   "covers": [
+    "draw calls as a tree",
+    "work per level: O(n) (merging)",
+    "number of levels: log n",
+    "total = work per level x levels = O(n log n)"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the time complexity of BFS/DFS on a graph, and why V + E?",
+   "covers": [
+    "each vertex is visited once: O(V)",
+    "each edge is checked once (twice if undirected): O(E)",
+    "total O(V + E) with an adjacency list",
+    "adjacency matrix makes it O(V^2)"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Input size n = 10^5. Which complexities are acceptable, and which are not?",
+   "covers": [
+    "~10^8 simple operations per second rule of thumb",
+    "O(n log n) ~ 1.7 x 10^6: fine",
+    "O(n) fine",
+    "O(n^2) = 10^10: too slow"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "n is at most 20. Why is an O(2^n) brute force acceptable here, and what does the constraint hint at?",
+   "covers": [
+    "2^20 is about 1 million",
+    "fits easily in time",
+    "hints at subsets/bitmasks/backtracking",
+    "constraints tell you the intended complexity"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What does the master theorem say (intuition), for T(n) = aT(n/b) + f(n)?",
+   "covers": [
+    "compare f(n) with n^(log_b a)",
+    "if f(n) is smaller: leaves dominate, T = n^(log_b a)",
+    "if equal: T = n^(log_b a) x log n",
+    "if f(n) is bigger: root dominates, T = f(n)"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why is building a heap O(n) and not O(n log n)?",
+   "covers": [
+    "sift-down from the bottom up",
+    "most nodes are near the leaves and move only a little",
+    "sum of heights is O(n)",
+    "inserting one by one would be O(n log n)"
+   ]
+  },
+  {
+   "id": "q13",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the complexity of backtracking that generates all permutations or all subsets?",
+   "covers": [
+    "subsets: 2^n subsets, O(n x 2^n) to output them",
+    "permutations: n! of them, O(n x n!)",
+    "pruning reduces it in practice, not the worst case",
+    "only feasible for small n"
+   ]
+  },
+  {
+   "id": "q14",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Two solutions: O(n log n) with a small constant vs O(n) with a huge constant and lots of memory. How do you choose?",
+   "covers": [
+    "Big-O is about growth, constants matter in practice",
+    "for realistic n the O(n log n) may be faster",
+    "memory use and cache behaviour matter",
+    "measure (benchmark) with real input sizes"
+   ]
+  }
+ ]
+}

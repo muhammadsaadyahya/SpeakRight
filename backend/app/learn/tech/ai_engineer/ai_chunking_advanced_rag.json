@@ -1,0 +1,159 @@
+{
+ "id": "ai_chunking_advanced_rag",
+ "title": "Chunking strategies and advanced retrieval",
+ "lecture": "W4-1",
+ "summary": "Fixed vs recursive vs semantic chunking, overlap, parent-child, hybrid search, reranking, query rewriting",
+ "key_points": [
+  "Chunking decides retrieval quality: too small loses context, too big adds noise and cost.",
+  "Strategies: fixed size with overlap; recursive (split by headings, paragraphs, sentences); semantic (split where meaning shifts); document-structure aware (sections, tables, code).",
+  "Parent-child / small-to-big: retrieve small precise chunks, send their larger parent section to the model.",
+  "Hybrid search (vector + BM25) and a reranker (cross-encoder) improve precision.",
+  "Query transformation: rewrite vague questions, multi-query, HyDE (embed a hypothetical answer), and use conversation context for follow-ups."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why does chunk size matter in RAG?",
+   "covers": [
+    "small chunks: precise but lose context",
+    "big chunks: context but noise and cost",
+    "affects what retrieval can find",
+    "tune per document type"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is chunk overlap, and why use it?",
+   "covers": [
+    "consecutive chunks share some text",
+    "avoids cutting an idea in half",
+    "helps retrieval at boundaries",
+    "costs a bit more storage"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain chunking with a daily-life example.",
+   "covers": [
+    "cutting a long textbook into study notes",
+    "one note per topic is easier to find than one per book",
+    "too tiny notes lose meaning",
+    "sections and headings are natural cut points"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is recursive chunking?",
+   "covers": [
+    "split by the biggest natural boundary first (headings)",
+    "then paragraphs, then sentences if still too long",
+    "keeps structure intact",
+    "common default in LangChain"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is semantic chunking, and what does it cost?",
+   "covers": [
+    "split where the topic changes, using embeddings of sentences",
+    "chunks are coherent",
+    "more compute to build",
+    "not always better than structure-aware chunking"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Explain parent-child (small-to-big) retrieval.",
+   "covers": [
+    "index small chunks for precise matching",
+    "each links to a bigger parent section",
+    "send the parent to the LLM",
+    "precision of small + context of big"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does a reranker do?",
+   "covers": [
+    "retrieve many candidates fast",
+    "cross-encoder scores each candidate against the question",
+    "keep the top few",
+    "better precision, extra latency"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Users ask follow-ups like 'and what about for interns?'. Retrieval fails. Why, and how do you fix it?",
+   "covers": [
+    "the follow-up lacks context alone",
+    "rewrite the query using chat history into a standalone question",
+    "then retrieve",
+    "LLM query rewriting step"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you chunk a codebase or documents with tables?",
+   "covers": [
+    "code: by function/class with file path metadata",
+    "tables: keep rows with headers, or convert to text descriptions",
+    "never cut mid-table",
+    "store type metadata"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is HyDE, and when does it help?",
+   "covers": [
+    "generate a hypothetical answer with the LLM",
+    "embed that answer instead of the question",
+    "answers look more like documents than questions do",
+    "helps short/vague queries, adds a call"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is multi-query retrieval / query decomposition?",
+   "covers": [
+    "generate several rephrasings or sub-questions",
+    "retrieve for each, merge results",
+    "handles complex multi-part questions",
+    "more calls and latency"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "When would you use GraphRAG or agentic RAG instead of simple RAG?",
+   "covers": [
+    "questions needing relationships across many documents: GraphRAG (entities and relations)",
+    "multi-step research: agentic RAG decides what to search next",
+    "more complex and costly",
+    "use only when simple RAG fails on evals"
+   ]
+  }
+ ]
+}

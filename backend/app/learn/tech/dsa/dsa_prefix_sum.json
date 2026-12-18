@@ -1,0 +1,147 @@
+{
+ "id": "dsa_prefix_sum",
+ "title": "Prefix sum",
+ "lecture": "P-5",
+ "summary": "Precomputed running sums: range sums in O(1), subarray sum equals k, pivot index, divisible by k, contiguous array",
+ "key_points": [
+  "prefix[i] = sum of elements before index i. Then sum(l..r) = prefix[r+1] - prefix[l] in O(1) after O(n) preprocessing.",
+  "Subarray sum equals k: a subarray ending at i sums to k if some earlier prefix equals prefix_i - k; count earlier prefixes in a hash map. Works with negatives (unlike sliding window).",
+  "Variants: divisible by k (store prefix mod k), equal 0s and 1s (treat 0 as -1, look for equal prefixes), pivot index (left sum = total - left - x).",
+  "2D prefix sums answer rectangle sums in O(1).",
+  "Recognise it: many range-sum queries, or 'count subarrays with sum/property X'."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "What is a prefix sum array, and how does it answer range sums in O(1)?",
+   "covers": [
+    "prefix[i] = sum of the first i elements",
+    "sum(l..r) = prefix[r+1] - prefix[l]",
+    "O(n) once to build",
+    "O(1) per query"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of prefix sums.",
+   "covers": [
+    "a bank statement's running balance",
+    "money spent between two dates = balance difference",
+    "no need to re-add every transaction",
+    "or a car's odometer: distance of a trip = end - start"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "Find the pivot index where left sum equals right sum: how?",
+   "covers": [
+    "compute total",
+    "walk with a running left sum",
+    "right sum = total - left - current",
+    "O(n), O(1) extra"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "scenario",
+   "q": "You get 10^5 queries asking for sums of ranges in a fixed array. What do you do and why?",
+   "covers": [
+    "precompute prefix sums once",
+    "each query O(1)",
+    "total O(n + q) instead of O(n x q)",
+    "only works if the array doesn't change"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Count subarrays whose sum equals k: explain the hash map + prefix sum idea.",
+   "covers": [
+    "running prefix sum",
+    "a subarray ending here sums to k if prefix - k appeared before",
+    "hash map counts prefix sums seen (start with {0: 1})",
+    "O(n), works with negative numbers"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Subarray sums divisible by k: what do you store?",
+   "covers": [
+    "prefix sum mod k",
+    "two equal remainders mean the subarray between is divisible by k",
+    "count remainders in a map",
+    "fix negative remainders"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Longest subarray with equal 0s and 1s: how does prefix sum help?",
+   "covers": [
+    "treat 0 as -1",
+    "equal counts means sum 0 between two equal prefix sums",
+    "store the first index of each prefix sum",
+    "longest distance between equal prefixes"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why can't you use a sliding window for 'subarray sum equals k' when numbers can be negative?",
+   "covers": [
+    "window sum isn't monotonic with negatives",
+    "shrinking may increase the sum",
+    "prefix sums don't need monotonicity",
+    "hash map handles any values"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a 2D prefix sum, and how do you get a rectangle's sum?",
+   "covers": [
+    "P[i][j] = sum of the top-left rectangle",
+    "rectangle = P[r2][c2] - P[r1][c2] - P[r2][c1] + P[r1][c1]",
+    "inclusion-exclusion",
+    "O(1) per query after O(rows x cols)"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What if the array changes between queries? What structure replaces prefix sums?",
+   "covers": [
+    "prefix sums need O(n) rebuild per update",
+    "Fenwick tree (binary indexed tree) or segment tree",
+    "O(log n) update and query",
+    "difference arrays for many range updates"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where do prefix sums appear in real systems?",
+   "covers": [
+    "analytics: cumulative metrics over time",
+    "image processing: integral images for fast box blur/face detection",
+    "database aggregates over time ranges",
+    "game maps: fast area totals"
+   ]
+  }
+ ]
+}

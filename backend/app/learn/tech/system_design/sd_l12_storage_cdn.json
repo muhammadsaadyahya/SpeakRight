@@ -1,0 +1,42 @@
+{
+  "id": "sd_l12_storage_cdn",
+  "title": "Object storage and CDNs",
+  "lecture": "L12",
+  "summary": "Why files don't belong in a database, blob storage (S3), metadata vs content, chunking, presigned URLs, CDNs, edge servers, push vs pull, invalidation, GeoDNS, Anycast",
+  "key_points": [
+    "Big files (images, videos, PDFs) don't belong in a database: they bloat it, slow backups and waste expensive storage.",
+    "Object/blob storage (S3, GCS, Azure Blob): cheap, durable, almost unlimited, files addressed by key. Store the file there and only the metadata (owner, size, path) in the database.",
+    "Large files are uploaded in chunks (multipart): parallel, resumable, retry only the failed part.",
+    "Presigned URLs let the client upload/download directly to storage for a limited time, without the file passing through your servers.",
+    "A CDN caches content on edge servers near users. Pull CDN fetches from your origin on the first miss; push CDN gets content uploaded in advance.",
+    "Edge invalidation (purge) or versioned file names update cached files. GeoDNS and Anycast send users to the nearest edge."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "Why shouldn't you store images and videos directly in a relational database?",
+     "covers": ["database grows huge and slow", "backups and replication become heavy", "database storage is expensive compared to object storage", "databases are optimised for structured rows, not big blobs"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What is object storage like S3, and what are its properties?",
+     "covers": ["stores files as objects addressed by a key", "very cheap and almost unlimited", "very durable (copies across machines/zones)", "accessed over HTTP; not a normal file system"]},
+    {"id": "q3", "depth": "fundamentals", "type": "theory", "q": "What is the difference between metadata and content? Where does each go?",
+     "covers": ["content = the file bytes, goes to object storage", "metadata = owner, name, size, type, storage key, goes to the database", "queries and permissions run on metadata", "the database row points to the file"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What is a CDN, and how does it speed up a website?",
+     "covers": ["a network of edge servers around the world", "caches copies of content near users", "lower latency, less distance", "takes load and bandwidth off the origin servers"]},
+    {"id": "q5", "depth": "fundamentals", "type": "daily_life", "q": "Explain a CDN with a daily-life example.",
+     "covers": ["a company keeps stock in local warehouses near each city instead of one central factory", "deliveries are faster because the item is nearby", "the factory isn't overloaded with every order", "local stock can be out of date when the product changes"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "What are presigned URLs, and why are they useful?",
+     "covers": ["a time-limited URL that grants access to one object", "client uploads/downloads directly to storage", "file bytes don't pass through your app servers", "keeps the bucket private; your server decides who gets a URL"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "Why upload large files in chunks?",
+     "covers": ["a failed chunk is retried alone, not the whole file", "resumable after a network drop", "chunks upload in parallel, faster", "enables deduplication of identical chunks"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "What is the difference between a push CDN and a pull CDN?",
+     "covers": ["pull: the edge fetches from the origin on the first miss and caches it", "push: you upload content to the CDN in advance", "pull is simple, first user is slower", "push suits big, predictable content; more control and storage cost"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "Design how a user uploads a profile picture in your app, from the phone to it being shown to others.",
+     "covers": ["app asks the backend for a presigned upload URL", "uploads directly to object storage", "backend saves metadata and the key in the database; a worker resizes thumbnails", "others load it through a CDN URL"]},
+    {"id": "q10", "depth": "intermediate", "type": "scenario", "q": "You changed your logo but users still see the old one for days. Why, and how do you fix it properly?",
+     "covers": ["CDN and browsers cached it with a long TTL", "purge/invalidate the CDN cache", "better: versioned file names (logo.v2.png or a content hash)", "new name = new URL, no stale cache"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "How do GeoDNS and Anycast route users to the nearest edge server?",
+     "covers": ["GeoDNS returns a different IP based on the user's location", "Anycast: many servers share one IP, network routing picks the nearest", "Anycast fails over automatically when an edge goes down", "both reduce latency"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "Private files (e.g. paid course videos) must go through a CDN but only paying users may watch. How?",
+     "covers": ["signed URLs or signed cookies with an expiry", "the backend checks payment, then issues the signature", "the CDN validates the signature at the edge", "short expiry to limit link sharing"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "A flash sale: millions open the same product images within a minute. What happens with and without a CDN?",
+     "covers": ["without: origin servers and bandwidth are overwhelmed", "with: edges serve cached copies", "first misses may still hit the origin together: origin shield / request collapsing", "pre-warm the CDN before the sale"]}
+  ]
+}

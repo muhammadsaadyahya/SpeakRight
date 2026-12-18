@@ -1,0 +1,147 @@
+{
+ "id": "dsa_two_pointers",
+ "title": "Two pointers",
+ "lecture": "P-1",
+ "summary": "Two indexes moving through sorted data or from both ends: pair sums, dedupe, partitioning, triplets",
+ "key_points": [
+  "Two pointers walk the data together (from both ends, or one slow/one fast in the same direction) so each element is visited a constant number of times: O(n) instead of O(n^2).",
+  "Works best on SORTED arrays: if the sum is too small, move the left pointer right; too big, move the right pointer left.",
+  "Same-direction variant: one pointer writes, one reads (remove duplicates, move zeros, partition 0s and 1s, Dutch national flag).",
+  "Triplets/quadruplets: sort, fix one element, run two pointers on the rest: O(n^2) for 3-sum.",
+  "Recognise it: sorted input, pairs/triplets with a target, in-place rearranging, palindromes."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "What is the two-pointer pattern, and why is it faster than nested loops?",
+   "covers": [
+    "two indexes moving through the data",
+    "each element visited a constant number of times",
+    "O(n) instead of O(n^2)",
+    "usually O(1) extra space"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "Pair with target sum in a sorted array: how do the pointers move and why does it work?",
+   "covers": [
+    "left at start, right at end",
+    "sum too small: move left right (bigger values)",
+    "sum too big: move right left",
+    "sorted order guarantees no pair is skipped"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of the two-pointer idea.",
+   "covers": [
+    "two people searching a sorted bookshelf from both ends toward the middle",
+    "or folding a list in half to check a palindrome",
+    "each side moves based on what it sees",
+    "they meet in the middle, nothing checked twice"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "How do you remove duplicates from a sorted array in place?",
+   "covers": [
+    "slow pointer = next write position",
+    "fast pointer scans",
+    "when fast finds a new value, write it at slow and advance",
+    "O(n) time, O(1) space"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Squares of a sorted array (with negatives): why use two pointers from both ends?",
+   "covers": [
+    "largest squares are at the two ends",
+    "compare absolute values at both ends",
+    "fill the result from the back",
+    "O(n) instead of squaring and sorting O(n log n)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Explain the Dutch national flag (sort 0s, 1s and 2s) in one pass.",
+   "covers": [
+    "three pointers: low, mid, high",
+    "0: swap to low, 1: skip, 2: swap to high",
+    "one pass, O(n), O(1) space",
+    "used in quicksort's 3-way partitioning"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How does 3-sum use two pointers, and what is its complexity?",
+   "covers": [
+    "sort the array",
+    "fix each element, two pointers on the rest for the remaining target",
+    "skip duplicates",
+    "O(n^2) instead of O(n^3)"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "When does two pointers NOT work, and what do you use instead?",
+   "covers": [
+    "unsorted data where sorting loses needed information (e.g. original indexes)",
+    "use a hash map instead (two sum on unsorted array)",
+    "subarray sums with negative numbers: prefix sums",
+    "know the precondition: sorted or monotonic"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Comparing strings with backspaces ('ab#c' vs 'ad#c') in O(1) space: what's the idea?",
+   "covers": [
+    "walk both strings from the end",
+    "count #s to skip characters",
+    "compare the next real characters",
+    "O(n + m) time, no extra strings"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Minimum window sort (shortest subarray to sort so the whole array is sorted): how do pointers help?",
+   "covers": [
+    "find the first dip from the left and from the right",
+    "find min/max inside that window",
+    "extend the window to include anything out of place",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where is the two-pointer idea used in real software?",
+   "covers": [
+    "merge step of merge sort and database merge joins",
+    "comparing two sorted lists (diffs, set intersection)",
+    "in-place partitioning in quicksort",
+    "palindrome/string checks"
+   ]
+  }
+ ]
+}

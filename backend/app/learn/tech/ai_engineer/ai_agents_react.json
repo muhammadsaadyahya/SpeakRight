@@ -1,0 +1,159 @@
+{
+ "id": "ai_agents_react",
+ "title": "AI agents and the ReAct loop",
+ "lecture": "W5-1",
+ "summary": "What an agent is, ReAct (reason + act), tools, memory, planning, when NOT to use an agent",
+ "key_points": [
+  "An agent is an LLM in a loop: think about the next step -> call a tool -> observe the result -> repeat until the goal is done.",
+  "ReAct = Reasoning + Acting: the model alternates between reasoning text and tool calls, using observations to decide the next step.",
+  "Parts: model, tools (search, code, APIs, DB), memory (conversation, scratchpad, long-term), and a stopping condition.",
+  "Workflows (fixed steps) are cheaper and more reliable; use agents only when the steps can't be known in advance.",
+  "Always limit steps/cost, validate tool arguments, and require approval for risky actions."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is an AI agent, and how is it different from a chatbot?",
+   "covers": [
+    "an LLM that decides and takes actions in a loop",
+    "uses tools to act and fetch information",
+    "keeps going until the goal is reached",
+    "a chatbot only replies to messages"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Explain the ReAct pattern.",
+   "covers": [
+    "Reason: model thinks about what to do",
+    "Act: calls a tool",
+    "Observe: reads the tool result",
+    "repeats until it can answer"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain an agent with a daily-life example.",
+   "covers": [
+    "asking a personal assistant to 'plan a trip to Murree'",
+    "checks weather, searches hotels, compares prices (tools)",
+    "changes plan when a hotel is full (loop)",
+    "asks you before paying"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the main components of an agent?",
+   "covers": [
+    "LLM as the brain",
+    "tools",
+    "memory/state",
+    "loop with a stopping condition"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Workflow vs agent: how do you choose?",
+   "covers": [
+    "workflow: steps known in advance, predictable, cheaper",
+    "agent: open-ended tasks with unknown steps",
+    "agents are harder to test and debug",
+    "start with a workflow, add agency where needed"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What kinds of memory can an agent have?",
+   "covers": [
+    "short-term: the conversation and scratchpad in context",
+    "long-term: stored facts in a database/vector store",
+    "episodic: past task results",
+    "memory must be summarised to fit context"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your agent keeps calling the search tool in a loop. How do you stop runaway agents?",
+   "covers": [
+    "max steps and token budget",
+    "detect repeated identical calls",
+    "timeouts",
+    "return a partial answer and log for debugging"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Why can't an LLM do basic maths reliably, and how would an agent handle 'what's 17.5% of 48,392'?",
+   "covers": [
+    "LLMs predict tokens, they don't calculate",
+    "give a calculator/code tool",
+    "agent calls the tool and uses the result",
+    "exact and auditable"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How should tools be described so the model uses them well?",
+   "covers": [
+    "clear name and description of when to use it",
+    "precise JSON schema for arguments",
+    "examples of good use",
+    "small, focused tools"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Design a restaurant ordering agent (mini project). What tools and safeguards does it need?",
+   "covers": [
+    "tools: get_menu, check_availability, place_order, get_order_status",
+    "confirm the order with the customer before placing",
+    "validate items and prices in code",
+    "handoff to a human for complaints"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is planning in agents (plan-and-execute), and when does it help?",
+   "covers": [
+    "first create a plan of steps, then execute them",
+    "better for long tasks than step-by-step guessing",
+    "re-plan when a step fails",
+    "costs extra calls"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the biggest risks of putting an agent in production?",
+   "covers": [
+    "unpredictable loops and costs",
+    "wrong or harmful actions",
+    "prompt injection from tool results",
+    "hard to debug without tracing"
+   ]
+  }
+ ]
+}

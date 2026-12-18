@@ -1,0 +1,125 @@
+{
+ "id": "system_design",
+ "title": "System Design",
+ "description": "From the basics of how apps work to scaling, data, distributed systems and real case studies, with a dedicated section on designing AI applications.",
+ "modules": [
+  {
+   "id": "m1",
+   "title": "1. Foundations",
+   "topics": [
+    "sd_l01_intro",
+    "sd_l02_behind_scenes",
+    "sd_l03_protocols",
+    "sd_l04_estimation"
+   ]
+  },
+  {
+   "id": "m2",
+   "title": "2. Scaling the application",
+   "topics": [
+    "sd_l05_app_growing",
+    "sd_l06_scaling_lb"
+   ]
+  },
+  {
+   "id": "m3",
+   "title": "3. Storing data",
+   "topics": [
+    "sd_l07_sql_nosql",
+    "sd_l08_indexing",
+    "sd_l09_replication",
+    "sd_l10_sharding"
+   ]
+  },
+  {
+   "id": "m4",
+   "title": "4. Making it fast",
+   "topics": [
+    "sd_l11_caching",
+    "sd_l12_storage_cdn"
+   ]
+  },
+  {
+   "id": "m5",
+   "title": "5. How systems communicate",
+   "topics": [
+    "sd_l13_apis_realtime",
+    "sd_l14_queues_kafka",
+    "sd_l15_microservices"
+   ]
+  },
+  {
+   "id": "m6",
+   "title": "6. Distributed systems thinking",
+   "topics": [
+    "sd_l16_cap",
+    "sd_l17_consensus_ids",
+    "sd_l18_distributed_tx"
+   ]
+  },
+  {
+   "id": "m7",
+   "title": "7. Running systems in production",
+   "topics": [
+    "sd_l19_reliability",
+    "sd_l20_security",
+    "sd_l21_search_data"
+   ]
+  },
+  {
+   "id": "m8",
+   "title": "8. Interview playbook",
+   "topics": [
+    "sd_l22_interview"
+   ]
+  },
+  {
+   "id": "m9",
+   "title": "9. Case studies",
+   "topics": [
+    "sd_l23_url_shortener",
+    "sd_l24_rate_limiter",
+    "sd_l25_chat",
+    "sd_l26_news_feed",
+    "sd_l27_video",
+    "sd_l28_ticket_booking",
+    "sd_l29_ride_sharing",
+    "sd_l30_payments"
+   ]
+  },
+  {
+   "id": "m10",
+   "title": "10. Practice problems",
+   "topics": [
+    "sd_p1_notifications",
+    "sd_p2_typeahead",
+    "sd_p3_file_sync",
+    "sd_p4_kv_store",
+    "sd_p5_food_delivery"
+   ]
+  },
+  {
+   "id": "m11",
+   "title": "11. System design for AI apps",
+   "ai_specific": true,
+   "topics": [
+    "sd_ai1_llm_app_blocks",
+    "sd_ai2_rag_at_scale",
+    "sd_ai3_agents_prod",
+    "sd_ai4_model_serving",
+    "sd_ai5_evals_safety"
+   ]
+  },
+  {
+   "id": "m12",
+   "title": "12. AI case studies",
+   "ai_specific": true,
+   "topics": [
+    "sd_ai6_chat_assistant",
+    "sd_ai7_support_bot",
+    "sd_ai8_voice_ai",
+    "sd_ai9_coding_agent"
+   ]
+  }
+ ]
+}

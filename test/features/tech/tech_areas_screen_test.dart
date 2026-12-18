@@ -22,7 +22,7 @@ Map<String, dynamic> _area(String id, String title) => {
     };
 
 Future<void> _open(WidgetTester tester, List<Map<String, dynamic>> areas) async {
-  tester.view.physicalSize = const Size(1080, 4000);
+  tester.view.physicalSize = const Size(1080, 6000);
   addTearDown(tester.view.reset);
   await tester.pumpWidget(ProviderScope(
     overrides: [

@@ -1,0 +1,42 @@
+{
+  "id": "sd_l18_distributed_tx",
+  "title": "Distributed transactions",
+  "lecture": "L18",
+  "summary": "Why cross-service transactions are hard, two-phase commit, Saga (choreography vs orchestration), outbox pattern, idempotency keys",
+  "key_points": [
+    "When an action spans several services/databases (order, payment, inventory), there is no single database transaction to make it all-or-nothing.",
+    "Two-phase commit (2PC): a coordinator asks everyone to prepare, then tells all to commit or abort. Atomic, but blocking, slow and fragile if the coordinator dies.",
+    "Saga: a sequence of local transactions; if a step fails, run compensating actions (refund, release stock). Eventually consistent.",
+    "Choreography: services react to each other's events (no central brain, hard to follow). Orchestration: a central orchestrator tells each service what to do (clear flow, one more component).",
+    "Outbox pattern: write the business change and the event in the same local transaction; a relay publishes the event. No lost or phantom events.",
+    "Idempotency keys make retries safe at every step."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "Why are transactions across services hard?",
+     "covers": ["each service has its own database", "no single ACID transaction covers all of them", "any service or network call can fail midway", "you risk half-done states (paid but no order)"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "Explain two-phase commit.",
+     "covers": ["phase 1: coordinator asks all participants to prepare (vote yes/no)", "phase 2: if all yes, commit; otherwise abort", "participants hold locks between phases", "gives atomicity across databases"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Explain two-phase commit or a saga with a daily-life example.",
+     "covers": ["2PC: a wedding: officiant asks both 'do you?', marries only if both say yes", "saga: booking a trip: book flight, then hotel; if the hotel fails, cancel the flight", "cancelling = compensating action", "saga accepts a temporary in-between state"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What is a saga?",
+     "covers": ["a series of local transactions, one per service", "each step publishes an event or is triggered by the next", "on failure, compensating transactions undo earlier steps", "eventual consistency instead of atomicity"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "What are the problems with two-phase commit in practice?",
+     "covers": ["blocking: if the coordinator dies after prepare, participants wait with locks held", "slow: several round trips", "everyone must be up (lower availability)", "many modern databases/queues don't support it across services"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "Compare choreography and orchestration sagas.",
+     "covers": ["choreography: services listen to events and act, no central controller", "simple for few steps, hard to follow with many", "orchestration: an orchestrator calls each step and handles failures", "clear flow and easier monitoring, but one more service"]},
+    {"id": "q7", "depth": "intermediate", "type": "scenario", "q": "Design the order flow for an e-commerce app (order, payment, inventory) as a saga. What are the compensating steps?",
+     "covers": ["create order (pending) -> reserve stock -> charge payment -> confirm order", "payment fails: release stock, cancel order", "stock fails: cancel order (no charge yet)", "each step idempotent and retried"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "What is a compensating transaction, and why isn't it the same as a rollback?",
+     "covers": ["a new action that semantically undoes a previous one", "e.g. refund instead of 'un-charging'", "the original effect was visible to others in between", "some actions can't be undone (an email sent)"]},
+    {"id": "q9", "depth": "intermediate", "type": "theory", "q": "Explain the transactional outbox pattern.",
+     "covers": ["save the business change and an outbox event in one local transaction", "a relay/CDC reads the outbox and publishes to the queue", "no event lost if the service crashes after commit", "consumers must handle duplicates (at-least-once)"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "The payment service charges the card but crashes before replying. The order service retries. How do you avoid charging twice?",
+     "covers": ["idempotency key per payment attempt (e.g. order id)", "payment service stores the key with the result", "a retry returns the stored result", "the payment provider also supports idempotency keys"]},
+    {"id": "q11", "depth": "advanced", "type": "scenario", "q": "In a saga, the compensating step itself fails (refund service down). What do you do?",
+     "covers": ["retry with backoff; compensations must be idempotent", "persist saga state so it resumes after crashes", "alert and send to a manual review queue after many failures", "design steps so the riskiest/irreversible one happens last"]},
+    {"id": "q12", "depth": "advanced", "type": "theory", "q": "During a saga, other users can see intermediate states. What problems does that cause and how do you limit them?",
+     "covers": ["lack of isolation: e.g. stock shown as reserved, order 'pending'", "show clear pending states in the UI", "semantic locks: mark records as in-progress", "order steps to reduce visible damage"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "Would you use 2PC or a saga for booking a flight + hotel from different companies? Why?",
+     "covers": ["saga: external companies won't join a 2PC", "book in steps, cancel on failure", "hold/reserve first, confirm after both succeed", "accept eventual consistency and show booking status"]}
+  ]
+}

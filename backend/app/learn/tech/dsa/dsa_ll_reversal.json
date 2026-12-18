@@ -1,0 +1,147 @@
+{
+ "id": "dsa_ll_reversal",
+ "title": "In-place reversal of a linked list",
+ "lecture": "P-7",
+ "summary": "Reverse a list, a sub-list, pairs, every k nodes, rotate: pointer rewiring in O(1) space",
+ "key_points": [
+  "Reverse by walking with three pointers: prev, current, next; point current.next to prev and move forward. O(n) time, O(1) space.",
+  "Sub-list reversal: walk to the node before position m, reverse m..n, reconnect both ends.",
+  "Reverse every k nodes: repeat the sub-list reversal per group; leave a final short group as is (or reverse it, per the problem).",
+  "A dummy head avoids special cases when the head changes.",
+  "Rotate a list by k: make it circular, find the new tail at n - k mod n, break the circle."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "How do you reverse a singly linked list in place?",
+   "covers": [
+    "three pointers: prev = null, curr = head, next",
+    "save next, point curr.next to prev",
+    "move prev and curr forward",
+    "prev is the new head; O(n), O(1)"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain reversing a linked list with a daily-life example.",
+   "covers": [
+    "a line of people each pointing at the person in front",
+    "ask each person to turn and point at the person behind",
+    "go one by one, remembering who's next",
+    "the last person becomes the new front"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Iterative vs recursive reversal: what are the trade-offs?",
+   "covers": [
+    "iterative: O(1) space",
+    "recursive: elegant but O(n) stack space",
+    "recursion can overflow for long lists",
+    "iterative is preferred in production"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why use a dummy node in sub-list reversal problems?",
+   "covers": [
+    "the head itself may be reversed",
+    "dummy gives a fixed 'node before' position",
+    "removes special-case code",
+    "return dummy.next"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Reverse a sub-list from position m to n: describe the steps.",
+   "covers": [
+    "walk to the node before m",
+    "reverse the next n - m + 1 nodes",
+    "connect the node before to the new sub-list head",
+    "connect the old sub-list head to the node after n"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Swap nodes in pairs: how does it relate to reversal?",
+   "covers": [
+    "it's reversing groups of size 2",
+    "rewire pointers per pair",
+    "dummy head for the first pair",
+    "O(n), O(1)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Rotate a linked list right by k: how?",
+   "covers": [
+    "find length n and the tail",
+    "k = k mod n",
+    "connect tail to head (circle)",
+    "new tail at position n - k - 1, break after it"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Why would you ever reverse a linked list in real software?",
+   "covers": [
+    "processing items in reverse order without extra memory",
+    "undo histories",
+    "palindrome checks on streams",
+    "building results then reversing (e.g. adding two numbers stored as lists)"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Reverse nodes in k-groups: what makes it tricky?",
+   "covers": [
+    "count k nodes ahead before reversing",
+    "reverse each group and reconnect to the previous group's tail",
+    "leave the last group if shorter than k",
+    "O(n) time, O(1) space"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Add two numbers stored as linked lists (most significant digit first): how does reversal help?",
+   "covers": [
+    "reverse both lists so digits line up from the least significant",
+    "add with carry",
+    "reverse the result",
+    "or use stacks to avoid modifying inputs"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are common bugs in pointer reversal code, and how do you avoid them?",
+   "covers": [
+    "losing the rest of the list by not saving next first",
+    "forgetting to reconnect sub-list ends",
+    "off-by-one in positions",
+    "draw the pointers on paper / use a dummy head"
+   ]
+  }
+ ]
+}

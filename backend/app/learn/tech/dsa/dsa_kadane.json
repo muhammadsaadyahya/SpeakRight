@@ -1,0 +1,146 @@
+{
+ "id": "dsa_kadane",
+ "title": "Kadane's algorithm",
+ "lecture": "P-4",
+ "summary": "Maximum subarray sum in O(n) and its variants: min sum, max product, one deletion, circular",
+ "key_points": [
+  "Kadane: walk once; at each element decide whether to extend the current subarray or start fresh: cur = max(x, cur + x); best = max(best, cur).",
+  "It's a tiny dynamic programming: the best subarray ending here depends only on the best ending at the previous element.",
+  "Variants: minimum subarray sum (flip max to min), maximum product (track both max and min, because a negative flips them), max with one deletion, circular array (total - minimum subarray).",
+  "O(n) time, O(1) space vs O(n^2) checking all subarrays."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "What problem does Kadane's algorithm solve, and how?",
+   "covers": [
+    "maximum sum of a contiguous subarray",
+    "at each element: extend the current run or start new",
+    "cur = max(x, cur + x), best = max(best, cur)",
+    "O(n) time, O(1) space"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain Kadane's idea with a daily-life example.",
+   "covers": [
+    "a trader tracking their best profit streak",
+    "if the running total goes negative, drop the past and start fresh",
+    "keep the best streak seen",
+    "a bad history only drags you down"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why is starting fresh correct when the running sum becomes negative?",
+   "covers": [
+    "a negative prefix only reduces any future sum",
+    "dropping it always gives a bigger or equal sum",
+    "so the best subarray never starts with a negative-sum prefix",
+    "greedy choice is safe"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What happens with Kadane if all numbers are negative?",
+   "covers": [
+    "answer is the largest single (least negative) element",
+    "initialise with the first element, not 0",
+    "cur = max(x, cur + x) handles it",
+    "common bug: returning 0"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How is Kadane's algorithm a form of dynamic programming?",
+   "covers": [
+    "state: best sum of a subarray ending at i",
+    "depends only on the state at i - 1",
+    "answer is the max over all states",
+    "only one previous value needed: O(1) space"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Maximum product subarray: why must you track both the max and the min?",
+   "covers": [
+    "a negative number turns the smallest product into the largest",
+    "keep max and min products ending here",
+    "swap them on a negative",
+    "zero resets both"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Maximum sum circular subarray: what's the trick?",
+   "covers": [
+    "either the normal max subarray (Kadane)",
+    "or wraps around: total sum - minimum subarray",
+    "take the larger",
+    "if all negative, use the normal max"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Where could the maximum subarray idea appear in real data problems?",
+   "covers": [
+    "best period to hold a stock (from daily price changes)",
+    "longest profitable streak in sales",
+    "detecting the strongest signal segment",
+    "finding the brightest region in 1D sensor data"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Maximum subarray sum with at most one deletion: how do you extend Kadane?",
+   "covers": [
+    "two states: best ending here with no deletion, and with one deletion",
+    "with deletion = max(prev with deletion + x, prev without deletion)",
+    "answer is the max of both",
+    "still O(n)"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Maximum absolute sum of any subarray: how do you solve it in one pass?",
+   "covers": [
+    "run max Kadane and min Kadane together",
+    "answer = max(best max, -best min)",
+    "or prefix sum max - prefix sum min",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How would you return the actual subarray, not just the sum?",
+   "covers": [
+    "track the start index when you start fresh",
+    "update best start/end when best improves",
+    "O(1) extra variables",
+    "same O(n)"
+   ]
+  }
+ ]
+}

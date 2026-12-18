@@ -1,0 +1,42 @@
+{
+  "id": "sd_l13_apis_realtime",
+  "title": "APIs and real-time communication",
+  "lecture": "L13",
+  "summary": "REST, idempotency, pagination, versioning, errors, REST vs gRPC vs GraphQL, polling, long polling, WebSockets, SSE, webhooks",
+  "key_points": [
+    "REST: resources as URLs (/users/42), HTTP methods as actions, stateless, JSON responses, proper status codes.",
+    "Idempotency keys let a client safely retry a POST (e.g. payment) without doing it twice.",
+    "Pagination: offset (simple, slow and shifting on big tables) vs cursor (fast, stable, can't jump to page 50). Versioning: /v1/ or a header.",
+    "gRPC: binary (protobuf), fast, streaming, great between services. GraphQL: the client asks for exactly the fields it needs, one endpoint.",
+    "Real time: polling (ask every N s), long polling (server holds the request until data arrives), WebSockets (two-way persistent connection), Server-Sent Events (one-way server push over HTTP).",
+    "Webhooks: the server calls YOUR URL when an event happens (server-to-server push, e.g. payment succeeded)."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What makes an API RESTful?",
+     "covers": ["resources identified by URLs", "HTTP methods as actions (GET, POST, PUT, DELETE)", "stateless requests", "meaningful status codes and usually JSON"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "Why do APIs need pagination? Compare offset and cursor pagination.",
+     "covers": ["returning millions of rows at once is slow and heavy", "offset: LIMIT/OFFSET, simple, can jump to any page", "offset gets slow on deep pages and shifts when rows are added", "cursor: 'after id X', fast and stable, but no random page jumps"]},
+    {"id": "q3", "depth": "fundamentals", "type": "theory", "q": "Explain polling, long polling, WebSockets and Server-Sent Events in one line each.",
+     "covers": ["polling: client asks every few seconds", "long polling: server holds the request until there is news", "WebSockets: persistent two-way connection", "SSE: persistent one-way stream from server to client"]},
+    {"id": "q4", "depth": "fundamentals", "type": "daily_life", "q": "Explain polling vs push notifications using a daily-life example.",
+     "covers": ["polling: checking your mailbox every hour", "push: the courier rings your bell when a parcel arrives", "polling wastes trips when nothing came", "push needs a way for the sender to reach you"]},
+    {"id": "q5", "depth": "fundamentals", "type": "theory", "q": "What is a webhook? Give an example.",
+     "covers": ["the provider calls your URL when an event happens", "server-to-server push", "e.g. Stripe notifies your backend that a payment succeeded", "you must verify the signature and handle retries/duplicates"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "Why does API versioning matter, and how is it done?",
+     "covers": ["old mobile apps keep calling the old API", "breaking changes would crash them", "version in the URL (/v1/) or a header", "keep old versions until clients migrate; add fields instead of changing them"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "What is an idempotency key, and when do you need one?",
+     "covers": ["a unique id the client sends with a request", "the server stores the result for that key", "a retry with the same key returns the same result, no duplicate action", "needed for payments, orders, any non-idempotent POST"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "Compare REST, gRPC and GraphQL. When would you choose each?",
+     "covers": ["REST: simple, cacheable, public APIs", "gRPC: binary protobuf, fast, streaming, typed contracts: service-to-service", "GraphQL: client picks fields, avoids over/under-fetching: complex UIs with many data types", "GraphQL is harder to cache and secure against expensive queries"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "You are building a live cricket score feature. Which real-time technique would you use, and why?",
+     "covers": ["Server-Sent Events: updates only go server to client", "works over normal HTTP, auto-reconnects", "WebSockets would also work but two-way isn't needed", "polling every few seconds is acceptable for a simple version"]},
+    {"id": "q10", "depth": "intermediate", "type": "scenario", "q": "For a chat app, which real-time technique would you choose, and why?",
+     "covers": ["WebSockets: both sides send messages anytime", "low latency, one persistent connection", "fall back to long polling on bad networks", "push notifications when the app is closed"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "What are the challenges of scaling WebSocket servers to millions of users?",
+     "covers": ["each connection holds memory and a file descriptor", "connections are stateful: load balancers must keep them on one server", "a message for user X must reach the server holding X's connection (pub/sub, connection registry)", "reconnect storms after a deploy or crash"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "A mobile client times out on 'Place order' and retries. The order is created twice. How do you design the API to prevent this?",
+     "covers": ["client generates an idempotency key per order attempt", "server stores key + result in a table with a unique constraint", "a retry returns the stored response", "keys expire after some time"]},
+    {"id": "q13", "depth": "advanced", "type": "theory", "q": "How should an API report errors well?",
+     "covers": ["correct status codes (4xx vs 5xx)", "a consistent error body: code, message, details", "no stack traces or secrets in the response", "tell the client whether retrying makes sense (e.g. 429 with Retry-After)"]}
+  ]
+}

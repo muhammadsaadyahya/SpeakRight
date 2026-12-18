@@ -1,0 +1,42 @@
+{
+  "id": "sd_p4_kv_store",
+  "title": "Design a distributed key-value store",
+  "lecture": "P4",
+  "summary": "Practice problem (DynamoDB/Cassandra style): partitioning, replication, quorum, consistent hashing",
+  "key_points": [
+    "API: put(key, value), get(key). Goals: huge scale, high availability, low latency, tunable consistency.",
+    "Partition data with consistent hashing and virtual nodes so adding nodes moves little data.",
+    "Replicate each key to N nodes (the next N on the ring), ideally in different zones.",
+    "Quorums: write confirmed by W replicas, read from R; W + R > N gives strong-ish consistency; lower values favour speed and availability.",
+    "Conflicts from concurrent writes: last-write-wins (timestamps) or vector clocks to detect and keep siblings.",
+    "Failure handling: gossip protocol for membership, hinted handoff for temporarily down nodes, read repair and anti-entropy (Merkle trees). Storage engine: LSM-tree with a commit log."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is a key-value store, and what are the requirements of a distributed one?",
+     "covers": ["stores values by key: put and get", "data bigger than one machine", "highly available and fast", "survives node failures"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "How do you decide which node stores a key?",
+     "covers": ["hash the key", "consistent hashing ring", "the key goes to the next node clockwise", "virtual nodes for even spread"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Explain a key-value store with a daily-life example.",
+     "covers": ["a coat check: you get a token number (key), they store your coat (value)", "give the token back to get the coat", "no searching by coat colour, only by token", "big venues use several counters (partitioning)"]},
+    {"id": "q4", "depth": "intermediate", "type": "theory", "q": "How is data replicated, and why across zones?",
+     "covers": ["each key stored on N nodes (e.g. 3)", "the next N distinct nodes on the ring", "different zones/racks so one outage doesn't lose all copies", "replication is asynchronous or quorum-based"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Explain N, W and R and how to tune them.",
+     "covers": ["N replicas, W acks for a write, R replicas for a read", "W + R > N: read overlaps the latest write", "W=1 fast writes, risk of loss; R=1 fast reads, may be stale", "e.g. N=3, W=2, R=2 balanced"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "How do nodes know which other nodes are alive?",
+     "covers": ["gossip protocol: nodes periodically share membership info", "heartbeats spread through the cluster", "no central coordinator", "a node marked down after missing heartbeats"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "What is hinted handoff?",
+     "covers": ["a replica node is temporarily down", "another node accepts the write and keeps a hint", "when the node returns, the hint is replayed to it", "keeps writes available during short failures"]},
+    {"id": "q8", "depth": "advanced", "type": "theory", "q": "Two clients write different values to the same key at the same time. How is the conflict resolved?",
+     "covers": ["last-write-wins by timestamp: simple, may silently drop a write", "vector clocks detect concurrent versions", "keep both versions (siblings) and let the client merge", "CRDTs for mergeable data types"]},
+    {"id": "q9", "depth": "advanced", "type": "theory", "q": "What are read repair and anti-entropy with Merkle trees?",
+     "covers": ["read repair: on read, if replicas disagree, update the stale ones", "anti-entropy: background comparison of replicas", "Merkle trees compare hashes of ranges to find differences quickly", "only differing ranges are synced"]},
+    {"id": "q10", "depth": "advanced", "type": "theory", "q": "How does a single node store data on disk efficiently for heavy writes?",
+     "covers": ["append to a commit log for durability", "write to an in-memory table (memtable)", "flush to sorted files (SSTables), compact later (LSM-tree)", "bloom filters to skip files on reads"]},
+    {"id": "q11", "depth": "advanced", "type": "scenario", "q": "Your store must be strongly consistent for a banking use case. What do you change?",
+     "covers": ["W + R > N quorums at minimum", "or use consensus (Raft/Paxos) per partition with a leader", "higher latency and lower availability during failures", "CP choice in CAP"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "One key gets a huge share of traffic. How does the store cope?",
+     "covers": ["hot partition overloads its replicas", "read from all replicas; add caching in front", "split the key on the client side (key + suffix)", "adaptive capacity / move hot partitions"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "Walk through what happens on a put(key, value) end to end.",
+     "covers": ["client sends to any node (coordinator)", "coordinator hashes the key, finds the N replicas", "sends the write, waits for W acks", "each replica appends to commit log + memtable; failed replicas get hinted handoff"]}
+  ]
+}

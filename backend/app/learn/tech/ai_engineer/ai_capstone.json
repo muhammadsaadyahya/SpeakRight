@@ -1,0 +1,159 @@
+{
+ "id": "ai_capstone",
+ "title": "Capstone: shipping an AI product end to end",
+ "lecture": "W8-3",
+ "summary": "From idea to production: scoping, architecture, data, evals, cost, privacy, launch, and explaining it in interviews",
+ "key_points": [
+  "Start from a real user problem and a narrow first version; define what 'good' means (success metrics) before building.",
+  "Architecture: client, backend with keys, LLM via a provider interface with fallback, data stores (SQL, vector DB), queue for long work, tracing.",
+  "Quality loop: golden dataset -> evals -> prompt/retrieval changes -> evals again; collect user feedback.",
+  "Production concerns: latency budget, cost per user, rate limits, privacy (what data goes where), safety guardrails.",
+  "Present it like an engineer: problem, users, architecture, key trade-offs, metrics, what failed and what you'd do next."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you choose a good AI capstone project?",
+   "covers": [
+    "a real problem you or users have",
+    "narrow first version",
+    "AI is needed, not decoration",
+    "measurable success"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What should be decided before writing code?",
+   "covers": [
+    "users and the core use case",
+    "success metrics",
+    "architecture and providers",
+    "data, privacy and cost limits"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Describe an AI product you use daily and how you think it is built.",
+   "covers": [
+    "e.g. Google Lens, ChatGPT, a voice assistant",
+    "guess the pipeline: input -> model(s) -> output",
+    "what data and APIs it needs",
+    "what makes it fast and reliable"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What makes an AI demo different from an AI product?",
+   "covers": [
+    "product handles errors, edge cases and bad inputs",
+    "measured quality with evals",
+    "cost, latency and scaling planned",
+    "privacy, safety and monitoring"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Walk me through the architecture of your AI project as if I'm the interviewer.",
+   "covers": [
+    "problem and users",
+    "client, backend, providers, storage",
+    "main data flow for one request",
+    "key trade-offs and why"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you plan a latency budget for an AI feature?",
+   "covers": [
+    "break down each step (network, retrieval, LLM, post-processing)",
+    "set a target (e.g. first token < 1 s)",
+    "streaming and smaller models",
+    "measure p95 in production"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you estimate the running cost of your AI app?",
+   "covers": [
+    "tokens per request x requests per user per day",
+    "price per million tokens per model",
+    "plus embeddings, vector DB, hosting",
+    "plan for growth and set limits"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "What would you do if your main LLM provider goes down during a demo?",
+   "covers": [
+    "fallback provider behind the same interface",
+    "clear user message",
+    "cached responses for common requests",
+    "monitoring alerts"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you handle user privacy in an AI product?",
+   "covers": [
+    "collect only what you need",
+    "state which providers process data",
+    "don't store sensitive data longer than needed",
+    "redact logs, let users delete data"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your capstone works in testing but users find many failure cases after launch. How do you improve systematically?",
+   "covers": [
+    "log and categorise failures",
+    "add them to the eval set",
+    "fix the biggest category first",
+    "re-run evals and ship in small steps"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What trade-offs would you highlight about your project in an interview?",
+   "covers": [
+    "model choice: quality vs cost vs latency",
+    "RAG/agent design choices",
+    "what you'd change at 10x users",
+    "what you learned from failures"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you turn your capstone into a portfolio piece that gets interviews?",
+   "covers": [
+    "clear README with architecture diagram",
+    "demo video",
+    "metrics (latency, eval scores)",
+    "a blog post or talk explaining decisions"
+   ]
+  }
+ ]
+}

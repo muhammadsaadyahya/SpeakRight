@@ -1,0 +1,161 @@
+{
+ "id": "dsa_big_o",
+ "title": "Time and space complexity (Big-O)",
+ "lecture": "TC-1",
+ "summary": "Time and space complexity, best/average/worst case, amortised cost, how to compare approaches",
+ "key_points": [
+  "Big-O describes how running time or memory grows as input size n grows, ignoring constants.",
+  "Common orders: O(1) < O(log n) < O(n) < O(n log n) < O(n^2) < O(2^n) < O(n!).",
+  "Worst, average and best case can differ (quicksort: O(n log n) average, O(n^2) worst).",
+  "Amortised cost: an occasional expensive step spread over many cheap ones (dynamic array append is O(1) amortised).",
+  "Space complexity counts extra memory, including the recursion stack. Often you trade space for time."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does Big-O notation tell you, and why do we drop constants?",
+   "covers": [
+    "growth of time/memory as input grows",
+    "describes the worst-case trend for large n",
+    "constants depend on hardware and matter less at scale",
+    "lets you compare algorithms independent of the machine"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Order these from fastest to slowest growth: O(n log n), O(1), O(n^2), O(log n), O(n), O(2^n).",
+   "covers": [
+    "O(1)",
+    "O(log n)",
+    "O(n)",
+    "O(n log n)",
+    "O(n^2)",
+    "O(2^n)"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give daily-life examples of O(1), O(n) and O(log n) work.",
+   "covers": [
+    "O(1): opening a page when you know the page number",
+    "O(n): checking every item in a bag for your keys",
+    "O(log n): finding a word in a dictionary by halving",
+    "doubling the input changes each differently"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the difference between time complexity and space complexity?",
+   "covers": [
+    "time: number of steps as n grows",
+    "space: extra memory used",
+    "recursion stack counts as space",
+    "you can often trade one for the other"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What are best, average and worst case? Give an example where they differ.",
+   "covers": [
+    "best: luckiest input, average: typical, worst: hardest",
+    "quicksort: O(n log n) average, O(n^2) worst",
+    "linear search: best O(1), worst O(n)",
+    "interviews usually ask worst case, mention average when it matters"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is amortised complexity? Explain with a dynamic array (ArrayList) append.",
+   "covers": [
+    "most appends are O(1)",
+    "when full, the array doubles and copies: O(n)",
+    "doubling makes the copies rare",
+    "total cost over n appends is O(n), so O(1) per append on average"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why is a nested loop over the same array usually O(n^2), and when is it not?",
+   "covers": [
+    "inner loop runs up to n times for each of n outer iterations",
+    "n x n steps",
+    "not O(n^2) if the inner loop is bounded by a constant or shrinks overall (e.g. two pointers)",
+    "two pointers move only forward: O(n) total"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Your solution is O(n^2) and n is 10^5. Will it pass a 1-second limit? How do you reason about it?",
+   "covers": [
+    "10^10 operations, far too many",
+    "about 10^8 simple operations per second as a rule of thumb",
+    "need O(n log n) or O(n)",
+    "look for sorting, hashing, two pointers or prefix sums"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why is binary search O(log n)?",
+   "covers": [
+    "each step halves the search space",
+    "after k steps n/2^k elements remain",
+    "stops when 1 remains: k = log2 n",
+    "1 million elements: about 20 steps"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the space complexity of a recursive DFS on a tree, and why?",
+   "covers": [
+    "recursion stack holds one frame per level",
+    "O(h) where h is the tree height",
+    "balanced tree: O(log n), skewed tree: O(n)",
+    "deep recursion can overflow the stack: use an explicit stack"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "You can make a function faster by using a hash map that takes O(n) extra memory. When is that trade-off worth it?",
+   "covers": [
+    "time usually matters more than memory for user-facing work",
+    "fine when n fits comfortably in memory",
+    "not on memory-limited devices or huge data",
+    "mention the trade-off explicitly in interviews"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "Why is an O(n log n) sort the best possible for comparison-based sorting, and how do counting/radix sort beat it?",
+   "covers": [
+    "comparison sorts need at least log(n!) ~ n log n comparisons",
+    "counting/radix sort don't compare, they use the key values",
+    "work in O(n + k) when the value range k is small",
+    "trade-off: extra memory, only for integers/fixed-size keys"
+   ]
+  }
+ ]
+}

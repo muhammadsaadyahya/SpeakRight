@@ -1,0 +1,159 @@
+{
+ "id": "ai_llm_basics",
+ "title": "How LLMs work: tokens, context and sampling",
+ "lecture": "W1-1",
+ "summary": "Next-token prediction, tokens, context window, system/user/assistant roles, temperature and top-p",
+ "key_points": [
+  "An LLM predicts the next token given all previous tokens; generation repeats this one token at a time.",
+  "Tokens are word pieces (~4 characters of English); pricing, speed and limits are all in tokens. Other languages and code often use more tokens.",
+  "The context window is the maximum tokens (input + output) the model can see at once; it has no memory beyond what you send.",
+  "Roles: system (rules, persona), user (the request), assistant (previous replies). The model is stateless; chat history is resent each call.",
+  "Temperature/top-p control randomness: low for extraction and facts, higher for creative text. Same prompt can give different outputs."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "In simple words, how does an LLM generate text?",
+   "covers": [
+    "predicts the most likely next token",
+    "appends it and predicts again",
+    "learned patterns from huge amounts of text",
+    "it doesn't look facts up unless you give them (or tools)"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a token, and why do AI engineers care about tokens?",
+   "covers": [
+    "a piece of a word (~4 characters in English)",
+    "cost is per input and output token",
+    "context window limits are in tokens",
+    "output tokens drive latency"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain an LLM's context window with a daily-life example.",
+   "covers": [
+    "like a whiteboard of fixed size during a meeting",
+    "everything relevant must fit on it",
+    "old notes get erased when it fills up",
+    "the model only 'knows' what's on the board now"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the system, user and assistant roles in a chat API?",
+   "covers": [
+    "system: instructions, rules, persona",
+    "user: the person's messages",
+    "assistant: the model's earlier replies",
+    "order and content shape the answer"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does temperature do, and what values would you use for which tasks?",
+   "covers": [
+    "controls randomness of token choice",
+    "low (0-0.3): extraction, classification, facts",
+    "higher (0.7-1): brainstorming, creative writing",
+    "even at 0, outputs can vary slightly"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "LLMs are stateless. How does a chatbot remember the conversation?",
+   "covers": [
+    "the app stores the history",
+    "sends previous messages with every request",
+    "long chats must be trimmed or summarised",
+    "memory is the app's job, not the model's"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why do LLMs hallucinate?",
+   "covers": [
+    "they generate plausible text, not verified facts",
+    "gaps in training data are filled with guesses",
+    "no built-in 'I don't know' unless prompted/trained",
+    "ground with RAG/tools and ask for sources"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why are LLMs bad at exact maths and counting letters?",
+   "covers": [
+    "they see tokens, not individual digits/letters",
+    "they predict text patterns, not calculate",
+    "long arithmetic needs step-by-step precision",
+    "give them a calculator/code tool"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A user writes in Urdu and your bill is higher than for English users. Why?",
+   "covers": [
+    "tokenizers are optimised for English",
+    "other scripts split into more tokens per word",
+    "more tokens = more cost and latency",
+    "measure token counts per language when budgeting"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is top-p (nucleus sampling), and how is it different from temperature?",
+   "covers": [
+    "top-p keeps the smallest set of tokens whose probability adds up to p",
+    "samples only from that set",
+    "temperature reshapes all probabilities",
+    "usually tune one, not both"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "You need the same input to always give the same output (e.g. grading). What can you do?",
+   "covers": [
+    "temperature 0 and fixed parameters",
+    "seed if the provider supports it",
+    "structured output and strict prompts",
+    "still not 100% guaranteed: cache results, validate"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is the difference between a base model and an instruction-tuned (chat) model?",
+   "covers": [
+    "base: trained only to continue text",
+    "instruct/chat: further trained to follow instructions and chat (SFT + RLHF/preference tuning)",
+    "chat models follow roles and refuse unsafe requests",
+    "apps almost always use instruction-tuned models"
+   ]
+  }
+ ]
+}

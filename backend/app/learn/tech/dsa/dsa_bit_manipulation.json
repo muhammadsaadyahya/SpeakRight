@@ -1,0 +1,171 @@
+{
+ "id": "dsa_bit_manipulation",
+ "title": "Bit manipulation",
+ "lecture": "P-16",
+ "summary": "Binary representation, AND/OR/XOR/NOT, shifts, masks, set/clear/toggle/check bits, XOR tricks, counting bits, subsets with bitmasks",
+ "key_points": [
+  "Numbers are stored in binary; bit operations work on each bit: AND (&), OR (|), XOR (^), NOT (~), left shift (<<, x2), right shift (>>, /2).",
+  "Masks: check bit i with x & (1 << i); set with x | (1 << i); clear with x & ~(1 << i); toggle with x ^ (1 << i).",
+  "XOR facts: a ^ a = 0, a ^ 0 = a, order doesn't matter -> find the single non-duplicate number, swap without a temp.",
+  "x & (x - 1) removes the lowest set bit: power-of-two check and counting set bits (Brian Kernighan) in O(number of set bits).",
+  "Bitmasks represent subsets of n items (2^n masks): subset enumeration, DP over subsets, permissions/feature flags. Negative numbers use two's complement."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the basic bitwise operators, and what does each do?",
+   "covers": [
+    "AND: 1 only if both bits are 1",
+    "OR: 1 if either is 1",
+    "XOR: 1 if the bits differ",
+    "NOT flips bits; shifts move bits left/right (x2, /2)"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you check, set, clear and toggle the i-th bit of a number?",
+   "covers": [
+    "check: x & (1 << i) != 0",
+    "set: x | (1 << i)",
+    "clear: x & ~(1 << i)",
+    "toggle: x ^ (1 << i)"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain bitmasks with a daily-life example.",
+   "covers": [
+    "a row of light switches, each on or off",
+    "one number stores the state of all switches",
+    "e.g. which days of the week an alarm rings (7 bits)",
+    "flip or check one switch without touching the others"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you check if a number is even or odd using bits, and why does it work?",
+   "covers": [
+    "x & 1",
+    "last bit is 1 for odd, 0 for even",
+    "the last bit is the 2^0 place",
+    "faster than modulo in low-level code"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Every number in an array appears twice except one. Find it in O(n) time and O(1) space.",
+   "covers": [
+    "XOR all the numbers",
+    "a ^ a = 0 cancels the pairs",
+    "a ^ 0 = a leaves the single one",
+    "order doesn't matter"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you check if a number is a power of two?",
+   "covers": [
+    "n > 0 and n & (n - 1) == 0",
+    "a power of two has exactly one set bit",
+    "n - 1 flips that bit and all below it",
+    "O(1)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do you count the number of set bits (1s) in a number?",
+   "covers": [
+    "loop: n &= n - 1 removes the lowest set bit each time",
+    "count the iterations",
+    "O(number of set bits)",
+    "or built-ins like popcount / bin(n).count('1')"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "How do bitmasks generate all subsets of a set of n items?",
+   "covers": [
+    "each mask from 0 to 2^n - 1 is one subset",
+    "bit i set = item i included",
+    "O(n x 2^n)",
+    "works for small n (about 20)"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Where is bit manipulation used in real software?",
+   "covers": [
+    "permissions and feature flags in one integer (Unix rwx = 7)",
+    "network masks (IP subnets)",
+    "compression, hashing, graphics/colours (RGB in one int)",
+    "Bloom filters and bitsets for compact memory"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How are negative numbers stored (two's complement), and why does it matter for bit tricks?",
+   "covers": [
+    "invert the bits and add 1",
+    "the highest bit is the sign",
+    "-x = ~x + 1, so x & -x gives the lowest set bit",
+    "right shift of negatives may keep the sign (arithmetic shift)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Two numbers appear once and all others twice. How do you find both with XOR?",
+   "covers": [
+    "XOR everything = a ^ b",
+    "pick any set bit of a ^ b (they differ there)",
+    "split numbers into two groups by that bit",
+    "XOR each group to get a and b"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is DP over bitmasks, and where is it used?",
+   "covers": [
+    "state includes a mask of which items are used",
+    "e.g. travelling salesman: dp[mask][last city]",
+    "O(2^n x n^2) instead of n!",
+    "only for small n"
+   ]
+  },
+  {
+   "id": "q13",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you store which of 1 billion user ids have seen a notification, using little memory?",
+   "covers": [
+    "a bitset: one bit per user id",
+    "1 billion bits = about 125 MB",
+    "check/set with shifts and masks",
+    "or a Bloom filter if small false positives are OK"
+   ]
+  }
+ ]
+}

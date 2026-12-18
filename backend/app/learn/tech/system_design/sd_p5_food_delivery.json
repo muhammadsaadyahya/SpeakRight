@@ -1,0 +1,172 @@
+{
+ "id": "sd_p5_food_delivery",
+ "title": "Design food delivery (Foodpanda / Swiggy)",
+ "lecture": "P5",
+ "summary": "Practice problem: geo search, order flow, payments, notifications",
+ "key_points": [
+  "Three apps: customer (browse, order, track), restaurant (accept, prepare), rider (pick up, deliver).",
+  "Geo search: restaurants that deliver to the user's location (geohash/geo index + delivery radius), ranked by rating, ETA and promotions; menus cached.",
+  "Order flow as a state machine: placed -> paid -> accepted by restaurant -> rider assigned -> picked up -> delivered (or cancelled/refunded). Saga across order, payment, restaurant and rider services.",
+  "Rider assignment like ride-sharing: nearby free riders, ETA, batching several orders, rider location updates every few seconds.",
+  "Payments with idempotency; cash on delivery handled as a separate flow.",
+  "Notifications at each state change; peak load at lunch/dinner and during promotions."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the main components of a food delivery system?",
+   "covers": [
+    "customer app, restaurant app, rider app",
+    "restaurant/menu search",
+    "order, payment and delivery tracking",
+    "notifications"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "When you order food on Foodpanda, list every state the order goes through.",
+   "covers": [
+    "placed and paid",
+    "restaurant accepts and prepares",
+    "rider assigned, picks up",
+    "delivered, then rating"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How do you find restaurants that deliver to a user's location?",
+   "covers": [
+    "geo index of restaurant locations (geohash/PostGIS/Elasticsearch geo)",
+    "filter by delivery radius or zones",
+    "open now and available",
+    "rank by distance/ETA, rating, offers"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why model the order as a state machine?",
+   "covers": [
+    "clear allowed transitions",
+    "prevents invalid jumps (delivered before picked up)",
+    "each transition stored with a timestamp for auditing",
+    "triggers notifications and next steps"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "The restaurant rejects the order after the customer paid. What should the system do?",
+   "covers": [
+    "saga compensation: cancel the order",
+    "automatic refund (idempotent)",
+    "notify the customer, maybe suggest alternatives",
+    "track restaurant rejection rates"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How would you assign riders to orders?",
+   "covers": [
+    "find nearby available riders via geo index",
+    "consider when the food will be ready, not just now",
+    "rank by ETA; offer with a timeout",
+    "batch orders from the same area to one rider"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you make menu browsing fast at dinner peak?",
+   "covers": [
+    "cache menus and restaurant pages (Redis/CDN)",
+    "images via CDN",
+    "invalidate when the restaurant changes the menu",
+    "availability updates (out of stock) pushed quickly"
+   ]
+  },
+  {
+   "id": "q13",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Which database would you use for orders and which for rider locations? Why?",
+   "covers": [
+    "orders: SQL, transactions and consistency",
+    "rider locations: in-memory geo store (Redis GEO), changes every few seconds",
+    "history of locations to Kafka/cheap storage",
+    "different data, different needs"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How do you estimate delivery time shown to the customer?",
+   "covers": [
+    "restaurant preparation time (history by restaurant and time of day)",
+    "rider travel time to the restaurant and to the customer",
+    "current load and traffic",
+    "ML model updated with real outcomes"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "A big promotion makes orders jump 10x in 10 minutes. What breaks first and how do you prepare?",
+   "covers": [
+    "order and payment services, restaurant capacity, rider supply",
+    "autoscale stateless services; queue order processing",
+    "limit orders per restaurant to what it can cook",
+    "load test and pre-scale before the promotion"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How does live tracking of the rider work?",
+   "covers": [
+    "rider app sends GPS every few seconds",
+    "stored in an in-memory store per order",
+    "customer app gets updates via WebSocket/SSE or polling",
+    "smooth the path on the client"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How are payments and cash on delivery handled differently?",
+   "covers": [
+    "online: payment before the restaurant gets the order, idempotency keys",
+    "COD: rider collects cash, recorded on delivery",
+    "rider cash balance tracked and settled",
+    "both reconciled daily"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Draw the high-level architecture.",
+   "covers": [
+    "API gateway in front of services: user, restaurant/menu, search, order, payment, rider/dispatch, notification",
+    "event bus (Kafka) for order state changes",
+    "SQL for orders/payments, geo store for locations, cache for menus",
+    "WebSockets for tracking"
+   ]
+  }
+ ]
+}

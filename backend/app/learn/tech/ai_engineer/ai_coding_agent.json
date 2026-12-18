@@ -1,0 +1,159 @@
+{
+ "id": "ai_coding_agent",
+ "title": "Building a coding agent (major project)",
+ "lecture": "W5-2",
+ "summary": "Design of a coding agent: tools, codebase context, edit-test loop, sandboxing, evaluation, cheating vs using AI well",
+ "key_points": [
+  "A coding agent turns a task into code changes: read and search the codebase, plan, edit files, run tests, fix errors, report a diff.",
+  "Context is the hard part: repo maps, grep/search tools and embeddings find relevant files instead of stuffing the whole repo into the prompt.",
+  "Edits should be precise (diffs/find-replace) and reversible (git).",
+  "Run code only in a sandbox; ask before risky commands; stop by test results or budget.",
+  "Evaluate on real tasks with tests (SWE-bench style): success rate, cost, time, diff quality."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does a coding agent do?",
+   "covers": [
+    "takes a task in natural language",
+    "reads/searches code and plans",
+    "edits files and runs tests",
+    "iterates until tests pass, then reports"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Which tools does a coding agent need?",
+   "covers": [
+    "list/read files and search (grep)",
+    "edit files",
+    "run commands/tests",
+    "git (diff, branch, commit)"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "How is working with a coding agent like working with a junior developer?",
+   "covers": [
+    "you give a clear task",
+    "they explore the codebase first",
+    "they make changes and run tests",
+    "you review before merging"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why can't you just paste the whole repository into the prompt?",
+   "covers": [
+    "too many tokens for the context window",
+    "expensive and slow",
+    "irrelevant code distracts the model",
+    "search for relevant files instead"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How should the agent apply edits safely?",
+   "covers": [
+    "targeted diffs or exact replacements",
+    "check the file didn't change since it was read",
+    "show the diff",
+    "git makes changes reversible"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Describe the edit-test-fix loop and its stopping rules.",
+   "covers": [
+    "edit, run tests/build",
+    "read failures, fix",
+    "stop when tests pass",
+    "or at step/time/cost budget with a status report"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "The agent wants to run 'rm -rf build && npm install'. How should your system handle it?",
+   "covers": [
+    "classify commands: safe vs risky",
+    "risky commands need user approval",
+    "run inside a sandbox",
+    "log all commands"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How do you give the agent knowledge of a large codebase?",
+   "covers": [
+    "repo map: file tree + key symbols",
+    "search tools the agent calls itself",
+    "code embeddings for semantic search",
+    "project instructions file (conventions, commands)"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What's the difference between cheating with AI in a coding round and using AI well at work?",
+   "covers": [
+    "interviews test your own reasoning: using AI there is dishonest",
+    "at work, AI is a tool you're responsible for",
+    "you must understand and review every line",
+    "good use: faster with the same quality and ownership"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How would you evaluate a coding agent?",
+   "covers": [
+    "real issues with hidden tests",
+    "success rate, cost and time per task",
+    "review diff quality and style",
+    "regression runs when changing prompts/models"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you manage context in long coding sessions?",
+   "covers": [
+    "summarise old tool outputs",
+    "read only needed line ranges",
+    "keep plan and decisions",
+    "sub-agents for exploration returning conclusions"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you run coding agents for many users safely in the cloud?",
+   "covers": [
+    "one isolated container per task",
+    "no production secrets, limited network",
+    "job queue with checkpoints",
+    "quotas, logs and human review before merge"
+   ]
+  }
+ ]
+}

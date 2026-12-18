@@ -1,0 +1,42 @@
+{
+  "id": "sd_l24_rate_limiter",
+  "title": "Design a rate limiter",
+  "lecture": "L24",
+  "summary": "Case study: token bucket, leaky bucket, fixed and sliding windows, distributed counters",
+  "key_points": [
+    "A rate limiter caps how many requests a client (user, IP, API key) can make per time window, protecting servers from overload, abuse and runaway costs. Over the limit -> HTTP 429 + Retry-After.",
+    "Token bucket: tokens refill at a steady rate up to a capacity; each request takes one. Allows short bursts. Most common.",
+    "Leaky bucket: requests queue and leave at a constant rate. Smooth output, no bursts.",
+    "Fixed window counter: count per minute; simple, but allows double bursts at window edges. Sliding window log/counter fixes the edge problem at more cost.",
+    "Distributed: counters live in a shared store (Redis) with atomic increments (INCR + expiry or a Lua script) so all servers see the same count.",
+    "Where: API gateway / middleware. Decide fail-open vs fail-closed if Redis is down."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is a rate limiter, and why do systems need one?",
+     "covers": ["limits requests per client per time period", "protects against overload and DDoS", "prevents abuse (brute-force login, scraping)", "controls cost and ensures fair use"]},
+    {"id": "q2", "depth": "fundamentals", "type": "daily_life", "q": "Give a daily-life example of rate limiting.",
+     "covers": ["an ATM allows only a fixed withdrawal per day", "or an OTP that can be requested once per minute", "protects the system and the user", "you are told when you can try again"]},
+    {"id": "q3", "depth": "fundamentals", "type": "theory", "q": "Explain the token bucket algorithm.",
+     "covers": ["bucket holds up to N tokens", "tokens are added at a fixed rate", "each request uses one token; no token = rejected", "allows bursts up to the bucket size"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What should the server return when a client is rate limited?",
+     "covers": ["HTTP 429 Too Many Requests", "a Retry-After header", "rate-limit headers (limit, remaining, reset)", "the client should back off, not retry immediately"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Compare token bucket and leaky bucket.",
+     "covers": ["token bucket allows bursts", "leaky bucket outputs at a constant rate", "leaky bucket smooths traffic to a fragile backend", "token bucket suits user-facing APIs"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "What is the problem with a fixed window counter, and how does a sliding window fix it?",
+     "covers": ["limit 100/min: 100 at 0:59 and 100 at 1:00 = 200 in two seconds", "sliding log keeps timestamps of recent requests (accurate, memory heavy)", "sliding window counter weights the previous window (approximate, cheap)", "trade-off: accuracy vs memory"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "Where in the architecture should a rate limiter run?",
+     "covers": ["at the API gateway or as middleware before business logic", "client-side limits can't be trusted", "edge/CDN for IP-based limits", "different limits per endpoint (login stricter)"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "You run 10 API servers. How do you enforce '100 requests per minute per user' across all of them?",
+     "covers": ["central counter store like Redis", "atomic increment with expiry (INCR + EXPIRE) or a Lua script for token bucket", "key = user id + window", "local counters alone would allow 10x the limit"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "What would you rate limit by for a login endpoint, and why?",
+     "covers": ["per IP and per account/username", "stops brute-force password guessing", "per account alone lets attackers lock out users: add CAPTCHA or delays", "stricter limits than normal endpoints"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "Redis (holding the counters) goes down. Should the rate limiter fail open or fail closed?",
+     "covers": ["fail open: allow traffic, the service stays up but unprotected", "fail closed: block traffic, safe but an outage", "most user APIs fail open with local fallback limits", "security-critical endpoints may fail closed"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "What race condition can happen with a distributed counter, and how do you avoid it?",
+     "covers": ["two servers read 99, both allow, both write 100", "read-then-write is not atomic", "use atomic INCR or a Lua script in Redis", "or accept slight over-limit for speed"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "Design rate limits for a paid API with free, pro and enterprise plans.",
+     "covers": ["limits stored per plan, looked up by API key", "token bucket with different rates and burst sizes", "daily quotas as well as per-second limits", "headers tell clients their remaining quota; upgrade message on 429"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "A global API runs in 3 regions. How do you rate limit a user who hits all regions?",
+     "covers": ["exact global counting needs cross-region calls: slow", "split the quota per region", "or sync counts asynchronously and accept approximate limits", "trade-off: accuracy vs latency"]}
+  ]
+}

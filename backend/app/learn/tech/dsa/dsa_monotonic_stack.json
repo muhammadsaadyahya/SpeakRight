@@ -1,0 +1,147 @@
+{
+ "id": "dsa_monotonic_stack",
+ "title": "Stack pattern (monotonic stack)",
+ "lecture": "P-8",
+ "summary": "Next greater element, daily temperatures, adjacent duplicates, simplify path, remove K digits",
+ "key_points": [
+  "A monotonic stack keeps elements in increasing or decreasing order; when a new element breaks the order, pop and resolve the popped elements' answers.",
+  "Next greater element / daily temperatures: decreasing stack of indexes; each element is pushed and popped once: O(n).",
+  "Adjacent duplicate removal: push characters, pop when the top matches (with counts for 'k duplicates').",
+  "Parsing problems (valid parentheses, simplify path, calculators) use a stack for nesting.",
+  "Greedy + stack: remove K digits to make the smallest number by popping bigger previous digits."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "What is a monotonic stack, and what problems does it solve?",
+   "covers": [
+    "stack kept in increasing or decreasing order",
+    "answers 'next greater/smaller element' questions",
+    "pop when the order breaks, resolving popped items",
+    "each element pushed/popped once: O(n)"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain 'next greater element' with a daily-life example.",
+   "covers": [
+    "people standing in a queue by height",
+    "each person wants to know the first taller person in front of them",
+    "short people get 'answered' as soon as a taller one arrives",
+    "those still waiting form a decreasing line"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "Daily temperatures (days until a warmer day): how does the stack work?",
+   "covers": [
+    "stack of indexes with decreasing temperatures",
+    "new warmer day pops colder days and sets their wait = i - index",
+    "push the current day",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "Remove all adjacent duplicates in a string: why a stack?",
+   "covers": [
+    "push each character",
+    "if it equals the top, pop instead",
+    "the stack holds the result",
+    "O(n), handles chain reactions"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why is the monotonic stack O(n) even though there's a while loop inside the for loop?",
+   "covers": [
+    "each element is pushed once and popped at most once",
+    "total pops <= n",
+    "amortised O(1) per element",
+    "so O(n) overall"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Remove adjacent duplicates when k equal letters in a row disappear: what do you store?",
+   "covers": [
+    "stack of (character, count)",
+    "increment count if same as top",
+    "pop when count reaches k",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Simplify a Unix path like '/a/./b/../../c/': how?",
+   "covers": [
+    "split by '/'",
+    "'..' pops, '.' and empty are skipped",
+    "other names are pushed",
+    "join with '/'"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Stock span problem (how many days the price was <= today): which pattern and why?",
+   "covers": [
+    "monotonic decreasing stack of (price, span)",
+    "pop smaller/equal prices and add their spans",
+    "each pushed/popped once",
+    "used in trading charts"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Remove K digits to make the smallest number: explain the greedy stack.",
+   "covers": [
+    "keep an increasing stack",
+    "while the top is bigger than the current digit and k > 0, pop",
+    "remove remaining k from the end, strip leading zeros",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Largest rectangle in a histogram: how does a monotonic stack help?",
+   "covers": [
+    "increasing stack of bar indexes",
+    "when a lower bar comes, pop and compute area with the popped bar as height",
+    "width from the new top to the current index",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where do stacks show up in real software beyond algorithms?",
+   "covers": [
+    "browser back button / undo",
+    "function call stack and stack traces",
+    "expression parsing in compilers",
+    "DFS in graph tools and file system walks"
+   ]
+  }
+ ]
+}

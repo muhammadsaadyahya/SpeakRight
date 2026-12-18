@@ -1,0 +1,159 @@
+{
+ "id": "ai_fine_tuning",
+ "title": "Fine-tuning",
+ "lecture": "W8-2",
+ "summary": "When to fine-tune vs prompt vs RAG, SFT, LoRA/QLoRA, dataset preparation, evaluation, costs and risks",
+ "key_points": [
+  "Order of tools: prompting -> RAG -> fine-tuning. Fine-tune when you need consistent style/format/behaviour, a smaller cheaper model for a narrow task, or lower latency.",
+  "Fine-tuning does NOT reliably add new facts; use RAG for knowledge.",
+  "Supervised fine-tuning (SFT) trains on input -> ideal output pairs; preference tuning (DPO/RLHF) trains on better vs worse answers.",
+  "LoRA trains small adapter weights instead of the whole model; QLoRA does it on a 4-bit quantised model, so it fits on one GPU.",
+  "Data quality beats quantity (hundreds to thousands of clean examples); hold out a test set; watch for overfitting and forgetting."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is fine-tuning?",
+   "covers": [
+    "further training a pre-trained model on your own examples",
+    "changes the model's weights",
+    "teaches style, format, specific behaviour",
+    "different from adding info in the prompt"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "When should you fine-tune instead of using prompting or RAG?",
+   "covers": [
+    "prompting can't get consistent format/style",
+    "narrow task where a small model can replace a big one",
+    "need lower latency/cost at high volume",
+    "not for adding changing facts (use RAG)"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain prompting vs RAG vs fine-tuning with a daily-life example.",
+   "covers": [
+    "prompting: giving a new employee instructions for a task",
+    "RAG: giving them the company handbook to look things up",
+    "fine-tuning: months of training so the way of working becomes habit",
+    "training is costly and slow to change"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What does a fine-tuning dataset look like?",
+   "covers": [
+    "pairs of input (prompt) and ideal output",
+    "in the chat format of the model",
+    "consistent and high quality",
+    "separate train and test sets"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is LoRA, and why is it popular?",
+   "covers": [
+    "trains small low-rank adapter matrices, base weights frozen",
+    "far less memory and compute",
+    "adapters are small files, easy to swap",
+    "quality close to full fine-tuning for many tasks"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is QLoRA?",
+   "covers": [
+    "LoRA on top of a 4-bit quantised base model",
+    "fits large models on a single GPU",
+    "small quality cost",
+    "popular for open models (Llama, Qwen)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "You want a small model to classify support tickets into 12 categories cheaply. How would you approach it?",
+   "covers": [
+    "first try prompting a small model with examples",
+    "collect labelled tickets (from humans or a big model, reviewed)",
+    "fine-tune the small model (LoRA)",
+    "compare accuracy, cost, latency on a test set"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why doesn't fine-tuning reliably teach new facts?",
+   "covers": [
+    "facts get absorbed weakly and can be hallucinated",
+    "hard to update when facts change",
+    "no citations",
+    "RAG is the right tool for knowledge"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is the difference between SFT and preference tuning (DPO/RLHF)?",
+   "covers": [
+    "SFT: learn from ideal answers",
+    "preference: learn which of two answers is better",
+    "preference tuning shapes tone, helpfulness, safety",
+    "usually SFT first, then preference"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What can go wrong when fine-tuning?",
+   "covers": [
+    "overfitting to training examples",
+    "catastrophic forgetting of general skills",
+    "bad data teaches bad habits",
+    "needs evals before and after"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you evaluate whether your fine-tuned model is actually better?",
+   "covers": [
+    "held-out test set never used in training",
+    "compare with the base model + good prompt",
+    "task metrics and LLM/human judges",
+    "check general abilities didn't drop"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is distillation?",
+   "covers": [
+    "train a small model on a large model's outputs",
+    "small model mimics the big one on a task",
+    "cheaper and faster inference",
+    "check provider terms on using outputs for training"
+   ]
+  }
+ ]
+}

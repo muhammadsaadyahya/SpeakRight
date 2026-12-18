@@ -1,0 +1,42 @@
+{
+  "id": "sd_l20_security",
+  "title": "Security",
+  "lecture": "L20",
+  "summary": "Authentication vs authorization, sessions vs tokens, JWT, OAuth 2.0 and SSO, TLS, encryption at rest, password hashing, DDoS, secrets, least privilege",
+  "key_points": [
+    "Authentication = who are you (login). Authorization = what are you allowed to do (permissions, roles).",
+    "Sessions: server stores session data, client holds a session id cookie (easy to revoke, needs shared storage). Tokens (JWT): signed, self-contained, stateless (scale easily, hard to revoke before expiry).",
+    "OAuth 2.0 lets an app access a user's data at another service without their password (delegated authorization). SSO / 'Login with Google' uses OpenID Connect on top.",
+    "HTTPS/TLS encrypts data in transit; encryption at rest protects stored data and backups.",
+    "Passwords are never stored plainly: use a slow salted hash (bcrypt, Argon2).",
+    "DDoS: absorb with CDN/WAF, rate limiting, autoscaling. Secrets in a secrets manager, never in code. Least privilege: every user/service gets only the access it needs."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is the difference between authentication and authorization?",
+     "covers": ["authentication: proving who you are", "authorization: checking what you may do", "authentication comes first", "401 vs 403 status codes"]},
+    {"id": "q2", "depth": "fundamentals", "type": "daily_life", "q": "Explain authentication vs authorization with a daily-life example.",
+     "covers": ["showing your ID card at the university gate = authentication", "your card only opens your department's lab = authorization", "a guest is identified but has limited access", "both checks happen separately"]},
+    {"id": "q3", "depth": "fundamentals", "type": "theory", "q": "How should passwords be stored, and why?",
+     "covers": ["never in plain text or reversible encryption", "a slow hash like bcrypt or Argon2", "a unique salt per password defeats precomputed tables", "a leak then doesn't reveal passwords easily"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What does HTTPS protect against, and what doesn't it protect against?",
+     "covers": ["encrypts data in transit, stops eavesdropping on Wi-Fi", "detects tampering and verifies the server", "does not protect data stored on the server", "does not stop bugs like SQL injection or stolen passwords"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Compare session-based authentication and JWT tokens.",
+     "covers": ["session: server stores state, client has a session id cookie", "easy to log out/revoke; needs shared session store when scaled", "JWT: signed token carrying user info, server stores nothing", "scales easily, hard to revoke before expiry: use short expiry + refresh tokens"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "What is inside a JWT, and what are common mistakes with it?",
+     "covers": ["header, payload (claims), signature", "payload is only encoded, not encrypted: no secrets inside", "always verify the signature and algorithm", "long-lived tokens or storing them insecurely"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "What problem does OAuth 2.0 solve? How does 'Login with Google' work at a high level?",
+     "covers": ["delegated access without sharing the password", "user is redirected to Google and consents", "app gets an authorization code, exchanges it for tokens", "OpenID Connect adds an ID token for login (SSO)"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "What is the principle of least privilege? Give examples.",
+     "covers": ["grant only the permissions needed", "a reporting service gets read-only database access", "admin rights only for admins, temporary when possible", "limits the damage of a breach or bug"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "A developer pushed an API key to a public GitHub repo. What do you do now, and how do you prevent it?",
+     "covers": ["revoke/rotate the key immediately", "check logs for misuse", "store secrets in env vars / a secrets manager, never in code", "secret scanning in CI and pre-commit hooks"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "Your API is hit by a DDoS attack. How should the system be protected?",
+     "covers": ["CDN/edge network and WAF absorb and filter traffic", "rate limiting per IP / user / API key", "autoscaling and caching to survive spikes", "block bad IPs/patterns, keep origin IPs hidden"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "What is encryption at rest, and who manages the keys?",
+     "covers": ["data on disks and backups is encrypted", "protects against stolen disks/backups", "keys in a key management service (KMS), separate from the data", "rotate keys; field-level encryption for very sensitive data"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "A user's phone is stolen while logged in to your app. How does your auth design let them recover?",
+     "covers": ["'log out of all devices' revokes sessions/refresh tokens", "short-lived access tokens limit the window", "track sessions per device", "require re-authentication for sensitive actions"]},
+    {"id": "q13", "depth": "advanced", "type": "theory", "q": "Name common web vulnerabilities and how a system design prevents them.",
+     "covers": ["SQL injection: parameterised queries", "XSS: escape output, content security policy", "CSRF: SameSite cookies, CSRF tokens", "broken access control: check authorization on every request on the server"]}
+  ]
+}

@@ -1,0 +1,147 @@
+{
+ "id": "dsa_merge_intervals",
+ "title": "Merge intervals",
+ "lecture": "P-6",
+ "summary": "Sort by start, then merge, insert, intersect, count overlaps: meeting rooms, CPU load, free time",
+ "key_points": [
+  "Intervals overlap when a.start <= b.end and b.start <= a.end.",
+  "Most interval problems start by sorting by start time (O(n log n)), then sweeping once.",
+  "Merge: if the next interval starts before the current ends, extend the end; else start a new one.",
+  "Counting overlaps at a time (meeting rooms, CPU load): min-heap of end times, or a sweep line over sorted start and end events.",
+  "Real use: calendars, booking systems, scheduling, genome ranges, IP ranges."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "How do you merge overlapping intervals?",
+   "covers": [
+    "sort by start time",
+    "if next.start <= current.end, extend current.end = max(ends)",
+    "else push current and start a new one",
+    "O(n log n) for sorting"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "When do two intervals overlap? State the condition.",
+   "covers": [
+    "a.start <= b.end and b.start <= a.end",
+    "decide whether touching ends count",
+    "after sorting, only need next.start <= current.end",
+    "non-overlap is the opposite"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Where do you deal with merging intervals in daily life?",
+   "covers": [
+    "combining busy slots in your calendar",
+    "10-11 and 10:30-12 become 10-12",
+    "finding when everyone is free",
+    "booking rooms without double-booking"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why do almost all interval problems start by sorting?",
+   "covers": [
+    "after sorting, overlaps only happen with neighbours",
+    "one linear sweep is enough",
+    "without sorting you compare all pairs: O(n^2)",
+    "sorting cost O(n log n) dominates"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Insert a new interval into a sorted list of non-overlapping intervals.",
+   "covers": [
+    "add all intervals ending before the new one",
+    "merge all that overlap with it",
+    "add the rest",
+    "O(n), already sorted"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Intersection of two sorted interval lists: how do the pointers move?",
+   "covers": [
+    "two pointers, one per list",
+    "intersection = [max(starts), min(ends)] if valid",
+    "advance the one that ends first",
+    "O(n + m)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Minimum meeting rooms: explain the approach.",
+   "covers": [
+    "sort by start",
+    "min-heap of end times of ongoing meetings",
+    "pop all that ended before the new start",
+    "max heap size = rooms; O(n log n)"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "A calendar app must show when all team members are free. How would you compute it?",
+   "covers": [
+    "collect everyone's busy intervals",
+    "sort and merge them",
+    "gaps between merged intervals = free time",
+    "within working hours"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Maximum CPU load at any time from jobs (start, end, load): how?",
+   "covers": [
+    "sort jobs by start",
+    "min-heap by end time with current total load",
+    "remove ended jobs, add the new job's load",
+    "track the maximum total"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a sweep line, and how does it solve overlap counting?",
+   "covers": [
+    "turn intervals into +1 at start and -1 at end events",
+    "sort events by time (ends before starts if touching doesn't overlap)",
+    "running count = active intervals",
+    "max count = max overlap"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "In a booking system (hotel rooms), how would you quickly check if a new booking overlaps existing ones?",
+   "covers": [
+    "keep bookings per room sorted (tree map by start)",
+    "check only the neighbours: floor and ceiling",
+    "O(log n) per check",
+    "database: range query with an index on start/end"
+   ]
+  }
+ ]
+}

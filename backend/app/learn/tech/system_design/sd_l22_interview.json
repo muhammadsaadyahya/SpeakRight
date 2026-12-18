@@ -1,0 +1,41 @@
+{
+  "id": "sd_l22_interview",
+  "title": "How to crack the system design interview",
+  "lecture": "L22",
+  "summary": "Step-by-step framework, time management, communication, common mistakes, SDE-1 vs SDE-2 vs senior expectations",
+  "key_points": [
+    "Framework: 1) clarify requirements (functional + non-functional), 2) estimate scale, 3) define the API, 4) data model, 5) high-level design, 6) deep dive into 1-2 parts, 7) bottlenecks, failures and trade-offs.",
+    "Time (45 min): ~5 requirements, ~5 estimates/API, ~15 high-level design, ~15 deep dive, ~5 wrap-up.",
+    "Think out loud, check in with the interviewer, state assumptions, and justify every choice with a trade-off.",
+    "Common mistakes: jumping into the design without requirements, naming tools without reasons, over-engineering, ignoring failures, going silent.",
+    "Expectations: SDE-1 = a sensible working design and basics; SDE-2 = scaling, data choices, trade-offs; senior = drives the discussion, failure modes, operations, cost."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What are the steps of a good system design interview answer?",
+     "covers": ["clarify functional and non-functional requirements", "estimate scale, define APIs and data model", "high-level design", "deep dive, bottlenecks and trade-offs"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "Why should you clarify requirements before drawing anything?",
+     "covers": ["the problem is deliberately vague", "scope decides the design (features, scale)", "shows you think like an engineer, not a memoriser", "avoids designing the wrong system"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "How is a system design interview like an architect designing a house for a client?",
+     "covers": ["first ask: how many people, budget, special needs (requirements)", "then a rough floor plan (high-level design)", "then details of key rooms (deep dive)", "explain trade-offs: bigger rooms vs cost"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What are the most common mistakes candidates make?",
+     "covers": ["jumping into a design without requirements", "naming technologies without explaining why", "over-engineering for imagined scale", "staying silent instead of thinking out loud; ignoring failures"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "How would you split 45 minutes in a system design round?",
+     "covers": ["~5 min requirements", "~5 min estimation and API", "~15 min high-level design", "~15 min deep dive, ~5 min bottlenecks and wrap-up"]},
+    {"id": "q6", "depth": "intermediate", "type": "scenario", "q": "The interviewer says 'Design WhatsApp'. What questions do you ask in the first five minutes?",
+     "covers": ["features in scope: 1-1, groups, media, read receipts, online status", "scale: daily users, messages per day", "latency and delivery guarantees, message storage duration", "mobile only or web too; end-to-end encryption"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "How do you present a trade-off well in an interview?",
+     "covers": ["name the options", "pros and cons of each for this problem", "pick one and justify by the requirements", "mention when you'd switch"]},
+    {"id": "q8", "depth": "intermediate", "type": "scenario", "q": "You don't know a technology the interviewer mentions. What do you do?",
+     "covers": ["admit it honestly", "reason from first principles about what it must do", "relate to something you know", "don't bluff"]},
+    {"id": "q9", "depth": "intermediate", "type": "theory", "q": "What is the difference between what is expected from an SDE-1 and a senior engineer in system design?",
+     "covers": ["SDE-1: clear basic design, core components, reasonable choices", "SDE-2: scaling, data modelling and trade-offs", "senior: drives the discussion, failure handling, operations, cost", "senior also identifies risks the interviewer didn't mention"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "The interviewer pushes back: 'Why not just use one big database?' How do you respond?",
+     "covers": ["agree it is a valid start if it meets the numbers", "show the estimate where it breaks (writes, storage)", "explain the next step and its cost", "treat pushback as discussion, not attack"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "In the deep-dive phase, how do you choose which component to go deep on?",
+     "covers": ["the hardest or most unique part of this problem", "the bottleneck from your estimates", "ask the interviewer what interests them", "e.g. fan-out for a feed, seat locking for booking"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "You have 5 minutes left and haven't discussed failures. What do you cover?",
+     "covers": ["single points of failure and how they are removed", "what happens if the cache, database or a region fails", "monitoring and alerting", "summarise trade-offs and what you'd do next"]},
+    {"id": "q13", "depth": "advanced", "type": "theory", "q": "How do you practise system design effectively, especially as a fresher?",
+     "covers": ["learn the building blocks first (this course's modules)", "practise case studies out loud with the framework", "read engineering blogs of real companies", "mock interviews and timing yourself"]}
+  ]
+}

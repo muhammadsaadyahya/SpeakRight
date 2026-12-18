@@ -1,0 +1,159 @@
+{
+ "id": "dsa_trie",
+ "title": "Trie (prefix tree)",
+ "lecture": "DS-9",
+ "summary": "Prefix tree for strings: insert/search/startsWith, memory trade-offs, autocomplete and real uses",
+ "key_points": [
+  "A trie stores strings character by character: each edge is a character, each path from the root spells a prefix. A flag marks where a word ends.",
+  "Insert, search and prefix search all take O(L), where L is the word length, independent of how many words are stored.",
+  "Great for prefix queries: autocomplete, spell check, word games, IP routing (longest prefix match).",
+  "Trade-off: many nodes means high memory (children as array of 26 = fast, as hash map = compact). Compressed tries (radix trees) merge single-child chains.",
+  "Store extra data at nodes (counts, top-k suggestions) to answer queries without walking the whole subtree."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a trie, and how does it store words?",
+   "covers": [
+    "tree where each edge is a character",
+    "shared prefixes share the same path",
+    "end-of-word flag on the last node",
+    "root is empty"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the time complexity of insert, search and startsWith in a trie?",
+   "covers": [
+    "all O(L), L = length of the word/prefix",
+    "does not depend on the number of words",
+    "hash set search is O(L) too but can't do prefixes efficiently",
+    "space is the cost"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Where do you see trie-like behaviour in daily life?",
+   "covers": [
+    "phone keyboard suggestions as you type",
+    "search box autocomplete",
+    "contact search narrowing with each letter",
+    "a dictionary's thumb index by first letters"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Why use a trie instead of a hash set of words?",
+   "covers": [
+    "prefix queries ('all words starting with app') are direct",
+    "hash set would scan all words for a prefix",
+    "sorted order of words comes naturally",
+    "longest common prefix queries"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you build autocomplete returning the top 5 suggestions for a prefix?",
+   "covers": [
+    "walk to the prefix node: O(L)",
+    "store top-5 popular completions at each node",
+    "or DFS the subtree and use a heap",
+    "precomputing at nodes trades memory for speed"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Children as an array of 26 vs a hash map: what's the trade-off?",
+   "covers": [
+    "array: O(1) child access, wastes memory when sparse",
+    "hash map: memory proportional to actual children",
+    "array only works for small fixed alphabets",
+    "Unicode/large alphabets need maps"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Word search in a grid of letters (Boggle) for many dictionary words: why does a trie help?",
+   "covers": [
+    "put all dictionary words in a trie",
+    "DFS on the grid while walking the trie",
+    "stop as soon as a path isn't a prefix (pruning)",
+    "one search for all words instead of one per word"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you delete a word from a trie?",
+   "covers": [
+    "unset the end-of-word flag",
+    "remove nodes bottom-up if they have no children and aren't word ends",
+    "don't remove shared prefixes",
+    "recursion makes cleanup easy"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is a compressed trie (radix tree), and why use it?",
+   "covers": [
+    "merges chains of single-child nodes into one edge with a string label",
+    "far fewer nodes, less memory",
+    "same O(L) operations",
+    "used in routers and some databases/caches"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How do network routers use tries?",
+   "covers": [
+    "IP addresses as bit strings",
+    "longest prefix match picks the most specific route",
+    "binary trie / radix tree on address bits",
+    "fast lookups for every packet"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "How does a bitwise trie solve 'maximum XOR of two numbers' in O(n x bits)?",
+   "covers": [
+    "insert numbers bit by bit from the highest bit",
+    "for each number, greedily walk the opposite bit when possible",
+    "opposite bits give 1s in the XOR",
+    "O(n x 32) instead of O(n^2)"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "When is a trie a bad choice?",
+   "covers": [
+    "few words or no prefix queries: hash set is simpler",
+    "memory-tight environments with long, diverse strings",
+    "exact lookups only",
+    "sorted array + binary search can do prefix ranges with less memory"
+   ]
+  }
+ ]
+}

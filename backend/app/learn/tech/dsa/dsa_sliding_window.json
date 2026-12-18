@@ -1,0 +1,147 @@
+{
+ "id": "dsa_sliding_window",
+ "title": "Sliding window",
+ "lecture": "P-3",
+ "summary": "Fixed and variable windows over arrays/strings: max sum of size k, smallest subarray, longest substring with constraints",
+ "key_points": [
+  "A window [left, right] slides over the array; instead of recomputing each subarray, add the new element and remove the old one: O(n) instead of O(n x k) or O(n^2).",
+  "Fixed window: size k (max sum of k consecutive elements, averages).",
+  "Variable window: expand right until the condition breaks, then shrink left until it holds again (longest substring without repeats, smallest subarray with sum >= S, K distinct characters).",
+  "A hash map/array of counts tracks what's inside the window.",
+  "Recognise it: contiguous subarray/substring + longest/shortest/max/count with a condition. Needs the condition to be monotonic (shrinking never makes it worse)."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "What is the sliding window pattern, and why is it efficient?",
+   "covers": [
+    "a range [left, right] over contiguous data",
+    "update the window incrementally: add right, remove left",
+    "each element enters and leaves once: O(n)",
+    "avoids recomputing every subarray"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of a sliding window.",
+   "covers": [
+    "a 7-day moving average of temperatures or step counts",
+    "each day add today and drop the day 8 days ago",
+    "no need to re-add all 7 days",
+    "a train window showing a moving view"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "Maximum sum of any k consecutive elements: how does the window work?",
+   "covers": [
+    "sum the first k",
+    "slide: add the next element, subtract the one leaving",
+    "track the maximum",
+    "O(n) instead of O(n x k)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the difference between a fixed and a variable window?",
+   "covers": [
+    "fixed: size k stays constant",
+    "variable: grows and shrinks with a condition",
+    "variable: expand right, shrink left when invalid",
+    "both O(n)"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Longest substring without repeating characters: explain the window.",
+   "covers": [
+    "expand right, track characters in a set/map",
+    "on a repeat, move left past the previous occurrence",
+    "track the max window length",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Smallest subarray with sum >= S (positive numbers): how and why does it work?",
+   "covers": [
+    "expand right adding to the sum",
+    "while sum >= S, record length and shrink from the left",
+    "positive numbers make the sum monotonic",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Fruits into baskets / longest substring with at most K distinct characters: what do you track?",
+   "covers": [
+    "counts of each character in the window (hash map)",
+    "shrink when distinct count > K",
+    "record the max length",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "Why does sliding window fail for 'subarray sum equals k' with negative numbers, and what do you use instead?",
+   "covers": [
+    "with negatives, shrinking can increase or decrease the sum",
+    "condition isn't monotonic",
+    "use prefix sums + hash map",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Longest repeating character replacement (replace at most k characters): what is the window condition?",
+   "covers": [
+    "window length - count of most frequent char <= k",
+    "expand right, update counts",
+    "shrink when the condition breaks",
+    "O(n) with a 26-size count array"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Minimum window substring (smallest window containing all characters of t): outline the approach.",
+   "covers": [
+    "counts needed from t",
+    "expand right until all needed chars are covered",
+    "shrink left while still valid, record the minimum",
+    "O(n + m)"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where are sliding windows used in real systems?",
+   "covers": [
+    "rate limiting (sliding window counters)",
+    "TCP flow control window",
+    "moving averages in monitoring dashboards",
+    "streaming analytics over the last N minutes"
+   ]
+  }
+ ]
+}

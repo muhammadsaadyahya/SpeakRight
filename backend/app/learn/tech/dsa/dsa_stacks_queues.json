@@ -1,0 +1,159 @@
+{
+ "id": "dsa_stacks_queues",
+ "title": "Stacks and queues",
+ "lecture": "DS-5",
+ "summary": "LIFO vs FIFO, deque, circular queue, priority queue, where each is used",
+ "key_points": [
+  "Stack: last in, first out (push/pop at the top, O(1)). Used for undo, function calls, expression parsing, DFS.",
+  "Queue: first in, first out (enqueue at the back, dequeue at the front, O(1)). Used for BFS, task scheduling, buffering.",
+  "Deque: insert/remove at both ends; powers sliding window maximum.",
+  "Circular queue (ring buffer): fixed-size array that wraps around; used in streaming and OS buffers.",
+  "Priority queue: removes by priority, not order (heap). Monotonic stack/queue are pattern variants."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is the difference between a stack and a queue?",
+   "covers": [
+    "stack: LIFO, last in first out",
+    "queue: FIFO, first in first out",
+    "both O(1) for add/remove",
+    "different access order for different problems"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give daily-life examples of a stack and a queue.",
+   "covers": [
+    "stack: a pile of plates, you take the top one",
+    "queue: a line at a ticket counter",
+    "undo in a text editor is a stack",
+    "print jobs waiting are a queue"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "How does the call stack work when functions call each other?",
+   "covers": [
+    "each call pushes a frame (arguments, local variables, return address)",
+    "returning pops the frame",
+    "recursion pushes many frames",
+    "too deep recursion causes stack overflow"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "How does a stack check if parentheses are balanced?",
+   "covers": [
+    "push opening brackets",
+    "on a closing bracket, pop and check it matches",
+    "mismatch or empty stack means invalid",
+    "stack must be empty at the end; O(n)"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a deque, and where is it useful?",
+   "covers": [
+    "double-ended queue",
+    "add/remove at both ends in O(1)",
+    "sliding window maximum (monotonic deque)",
+    "can act as both stack and queue"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a circular queue (ring buffer), and why use it?",
+   "covers": [
+    "fixed array where the end wraps to the start",
+    "no shifting elements",
+    "constant memory",
+    "used in audio/network buffers, logging, producer-consumer"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How can you implement a queue using two stacks? What is the cost?",
+   "covers": [
+    "push onto an input stack",
+    "for dequeue, if output stack is empty, move everything from input",
+    "pop from output",
+    "O(1) amortised per operation"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Which structure would you use for BFS and which for DFS, and why?",
+   "covers": [
+    "BFS uses a queue: explores level by level",
+    "DFS uses a stack (or recursion): goes deep first",
+    "BFS finds shortest paths in unweighted graphs",
+    "DFS uses less memory on wide graphs"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "In a printer or a web server's task system, why is a queue the natural choice?",
+   "covers": [
+    "fairness: first come, first served",
+    "decouples producers from consumers",
+    "absorbs bursts",
+    "workers pull at their own pace"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "When would you use a priority queue instead of a normal queue?",
+   "covers": [
+    "items have different urgency",
+    "need the min/max next, not the oldest",
+    "e.g. Dijkstra, scheduling, top-k",
+    "implemented with a heap: O(log n) push/pop"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How would you design a stack that returns the minimum element in O(1)?",
+   "covers": [
+    "keep a second stack of current minimums",
+    "push onto min stack when the new value <= current min",
+    "pop from it when popping that value",
+    "all operations O(1)"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How are stacks used in compilers or calculators to evaluate '3 + 4 * 2'?",
+   "covers": [
+    "operator precedence handled with an operator stack (shunting-yard)",
+    "convert to postfix (3 4 2 * +)",
+    "evaluate postfix with a value stack",
+    "O(n)"
+   ]
+  }
+ ]
+}

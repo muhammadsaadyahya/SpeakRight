@@ -1,0 +1,159 @@
+{
+ "id": "ai_observability_eval",
+ "title": "Agent evaluation and observability",
+ "lecture": "W7-1",
+ "summary": "Tracing, logs, cost/latency metrics, offline evals, LLM-as-judge, trajectory evaluation, feedback loops",
+ "key_points": [
+  "Observability: trace every run (prompts, model, tool calls, tokens, latency, cost, errors) so you can see why an answer happened.",
+  "Tools: LangSmith, Langfuse, Phoenix, or OpenTelemetry-based tracing.",
+  "Offline evals: datasets with expected outcomes; evaluate final answers AND trajectories (did the agent pick the right tools in a sensible order?).",
+  "Online: user feedback, A/B tests, sampled human review, alerts on cost/latency/error spikes.",
+  "Turn production failures into new eval cases; run evals before every prompt/model change."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is observability for LLM apps?",
+   "covers": [
+    "seeing inside each request",
+    "prompts, outputs, tool calls, tokens, latency, cost",
+    "needed to debug non-deterministic behaviour",
+    "traces, logs, metrics"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a trace?",
+   "covers": [
+    "the record of one request/run end to end",
+    "each LLM call and tool call is a span",
+    "timing and inputs/outputs per step",
+    "lets you find the failing step"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain tracing with a daily-life example.",
+   "covers": [
+    "a parcel tracking page: picked up, sorted, out for delivery",
+    "you see where it got stuck",
+    "each step has a time",
+    "same for each step of an AI request"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Which metrics would you track for an AI feature in production?",
+   "covers": [
+    "latency (p50/p95), time to first token",
+    "tokens and cost per request/feature",
+    "error and fallback rates",
+    "user feedback and task success"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is trajectory evaluation for agents?",
+   "covers": [
+    "evaluating the path, not just the final answer",
+    "right tools, right order, no wasted steps",
+    "catches lucky right answers",
+    "compare with reference trajectories"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you build an evaluation for an agent?",
+   "covers": [
+    "dataset of tasks with expected results",
+    "run the agent automatically",
+    "score success, steps, cost",
+    "LLM judge + code checks + human spot checks"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Users say the agent 'got dumber' after an update. What do you do?",
+   "covers": [
+    "compare eval scores of the two versions",
+    "inspect traces of bad conversations",
+    "check model/prompt/tool changes",
+    "roll back, add failures to the eval set"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What should you NOT log, and why?",
+   "covers": [
+    "API keys and secrets",
+    "raw personal data unless needed and protected",
+    "full audio/documents without consent",
+    "redact before storing traces"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do online and offline evaluation complement each other?",
+   "covers": [
+    "offline: controlled, before release",
+    "online: real users, real distribution",
+    "offline catches regressions",
+    "online finds new failure types"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you evaluate a component whose output has no single right answer (e.g. interview feedback)?",
+   "covers": [
+    "rubric with clear criteria",
+    "LLM judge calibrated against human scores",
+    "pairwise comparisons between versions",
+    "track agreement and drift"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Your agent's cost per task doubled overnight. How do you investigate with observability?",
+   "covers": [
+    "cost dashboard by step/tool/model",
+    "find traces with many steps or long prompts",
+    "check loops, retries, bigger contexts",
+    "alert thresholds and budgets"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is LLM-as-judge, and what are its weaknesses?",
+   "covers": [
+    "a model grades outputs with a rubric",
+    "scales cheaply",
+    "biases: length, position, self-preference",
+    "needs calibration and spot checks"
+   ]
+  }
+ ]
+}

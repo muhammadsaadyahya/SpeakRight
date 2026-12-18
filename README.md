@@ -25,8 +25,9 @@ A working prototype, tested mostly with one voice on one phone (Samsung Galaxy A
 - On-phone transcription with Whisper tiny.en
 - Free Indian English voice, and the chosen voice in Retry, Learn and Technical prep
 - Hold to think in Retry, Learn and Technical prep
+- The AI Engineer interview role (the 9th role)
 - Retrying an answer with a before/after comparison, and the Gemini voice in the app
-- Technical prep: 7 areas, 77 topics, 923 questions, with a checklist-based check of each spoken answer
+- Technical prep: 10 areas, 167 topics, 2,055 questions, with a checklist-based check of each spoken answer
 
 **Not finished**
 - Scoring weights are starting points, not validated on a large dataset
@@ -85,10 +86,10 @@ This forwards port 8000 from the phone to the laptop, then runs the app.
 ## Tests
 
 ```powershell
-cd backend; pytest      # 199 passed
+cd backend; pytest      # 201 passed
 flutter test            # 84 passed (from the repo root)
 ```
-Results from 7 December 2026. The tests use fake providers, so they need no API keys. One of them checks that keys never reach logs or responses.
+Results from 19 December 2026. The tests use fake providers, so they need no API keys. One of them checks that keys never reach logs or responses.
 
 ## Privacy
 

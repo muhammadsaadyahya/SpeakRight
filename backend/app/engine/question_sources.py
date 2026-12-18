@@ -28,7 +28,7 @@ from app.providers.fallback import FallbackLlm
 
 Mode = Literal["general", "resume", "jd", "mix"]
 TOPICS_DIR = Path(__file__).parent / "topics"
-TECH_ROLES = {"frontend", "backend", "aiml", "system_design", "lld", "analytical"}
+TECH_ROLES = {"frontend", "backend", "aiml", "ai_engineer", "system_design", "lld", "analytical"}
 MAX_EXTRACTED = 8
 EXTRACT_MAX_TOKENS = 900
 # Planned main questions per interview length (used to size the mix stages).

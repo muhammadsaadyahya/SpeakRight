@@ -1,0 +1,159 @@
+{
+ "id": "ai_langgraph",
+ "title": "LangGraph",
+ "lecture": "W6-2",
+ "summary": "Graphs of nodes and edges, shared state, conditional routing, cycles, checkpoints, human-in-the-loop",
+ "key_points": [
+  "LangGraph models an AI workflow/agent as a graph: nodes are steps (LLM calls, tools, functions), edges decide what runs next.",
+  "A shared state object flows through the graph; each node reads and updates it.",
+  "Conditional edges route based on state (e.g. 'needs tool?' -> tool node, else end). Cycles allow agent loops.",
+  "Checkpointers save state after each step: resume after failures, time travel/debugging, and human-in-the-loop pauses (interrupt before an action).",
+  "Gives more control than a free-form agent loop and more flexibility than a fixed chain."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is LangGraph, and what problem does it solve?",
+   "covers": [
+    "framework to build LLM workflows/agents as graphs",
+    "explicit control of steps and routing",
+    "supports loops, state and persistence",
+    "more controllable than a free-form agent"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are nodes, edges and state in LangGraph?",
+   "covers": [
+    "nodes: functions/steps",
+    "edges: which node runs next",
+    "state: shared data passed and updated",
+    "conditional edges choose the path at runtime"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain a LangGraph workflow with a daily-life example.",
+   "covers": [
+    "a restaurant order flow: take order -> check stock -> cook -> serve",
+    "if out of stock, go back to the customer (conditional edge)",
+    "the order slip is the shared state",
+    "the manager can pause and approve special requests"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Chain vs graph: why do you need cycles?",
+   "covers": [
+    "chains run steps once in order",
+    "agents need to loop: call tool, check, call again",
+    "graphs allow cycles with exit conditions",
+    "more realistic workflows"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a conditional edge? Give an example.",
+   "covers": [
+    "a function that looks at the state and returns the next node",
+    "e.g. if the LLM requested a tool -> tools node, else -> end",
+    "routing by classification (support vs sales)",
+    "makes behaviour explicit and testable"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What does a checkpointer do?",
+   "covers": [
+    "saves the state after each step",
+    "resume after crashes",
+    "continue conversations by thread id",
+    "enables human-in-the-loop and debugging"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "How would you add human approval before an agent sends an email?",
+   "covers": [
+    "interrupt before the send node",
+    "save state with a checkpointer",
+    "show the draft to the user",
+    "resume with approval or edits"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Design a LangGraph agent for restaurant reservations (mini project).",
+   "covers": [
+    "nodes: understand request, check availability tool, propose, confirm, book",
+    "state: date, time, people, customer details",
+    "conditional edges for missing info",
+    "approval before booking"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you keep the state from growing too big?",
+   "covers": [
+    "store only what later steps need",
+    "summarise message history",
+    "keep large data (documents) outside and reference by id",
+    "reducers define how fields update"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you test and debug a LangGraph application?",
+   "covers": [
+    "unit test nodes as plain functions",
+    "run the graph with fake LLM responses",
+    "trace runs (LangSmith/Langfuse)",
+    "replay from checkpoints"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the trade-offs of using a framework like LangGraph vs writing the loop yourself?",
+   "covers": [
+    "framework: persistence, streaming, interrupts out of the box",
+    "abstraction and dependency cost",
+    "learning curve and version changes",
+    "simple flows may be clearer as plain code"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you implement a supervisor that routes to specialist sub-agents in LangGraph?",
+   "covers": [
+    "supervisor node classifies the task",
+    "conditional edges to specialist subgraphs",
+    "results return to the supervisor",
+    "limit loops and track which agent did what"
+   ]
+  }
+ ]
+}

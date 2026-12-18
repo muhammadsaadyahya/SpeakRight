@@ -1,0 +1,42 @@
+{
+  "id": "sd_l10_sharding",
+  "title": "Sharding and consistent hashing",
+  "lecture": "L10",
+  "summary": "Vertical vs horizontal partitioning, shard keys, range vs hash, hotspots, celebrity problem, resharding, cross-shard queries, hash ring, virtual nodes",
+  "key_points": [
+    "Partitioning splits data. Vertical = split columns/tables into different databases. Horizontal (sharding) = split rows across machines.",
+    "The shard key decides which shard a row lives on. A good key spreads load evenly and keeps related data together.",
+    "Range sharding (A-M, N-Z or by date) supports range queries but creates hotspots. Hash sharding spreads evenly but loses range queries.",
+    "Hotspots / celebrity problem: one key gets huge traffic; split it further or cache it.",
+    "hash(key) % N breaks when N changes: almost every key moves. Consistent hashing puts servers and keys on a ring, so adding a server moves only about 1/N of keys.",
+    "Virtual nodes: each server gets many points on the ring for even spread and smooth rebalancing. Cross-shard queries and joins become expensive."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "What is sharding, and why do we need it?",
+     "covers": ["splitting rows of a table across several databases", "one machine can't hold all the data or handle all writes", "each shard holds a subset", "scales writes and storage horizontally"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What is the difference between vertical and horizontal partitioning?",
+     "covers": ["vertical: split by tables/columns, e.g. users DB vs orders DB", "horizontal: same table, rows split across machines", "vertical is simpler but limited", "horizontal scales further but is more complex"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Explain sharding with an example from daily life.",
+     "covers": ["exam halls split students by roll number range", "each hall handles part of the load", "you must know the rule to find a student", "if one range is huge, that hall is overcrowded (hotspot)"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What makes a good shard key?",
+     "covers": ["high cardinality, many distinct values", "spreads reads and writes evenly", "most queries include it, so they hit one shard", "keeps data that is used together on the same shard"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Compare range-based and hash-based sharding.",
+     "covers": ["range: easy range queries (by date or name)", "range: hotspots, e.g. all new data goes to the latest shard", "hash: even spread", "hash: range queries must ask every shard"]},
+    {"id": "q6", "depth": "intermediate", "type": "theory", "q": "What is the celebrity (hot key) problem in sharding, and how do you handle it?",
+     "covers": ["one key gets far more traffic than others", "its shard is overloaded while others are idle", "split the hot key further (key + suffix) or give it a dedicated shard", "cache it heavily"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "Why does hash(key) % N break when you add a server?",
+     "covers": ["N changes, so almost every key maps to a different shard", "massive data movement", "caches all miss at once", "consistent hashing fixes this"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "Explain consistent hashing.",
+     "covers": ["servers and keys are hashed onto a ring", "a key belongs to the next server clockwise", "adding/removing a server moves only the keys next to it (~1/N)", "used in Cassandra, DynamoDB, CDNs, caches"]},
+    {"id": "q9", "depth": "intermediate", "type": "scenario", "q": "You shard an e-commerce orders table. Would you shard by order_id or by user_id? Why?",
+     "covers": ["user_id: a user's orders on one shard, so 'my orders' hits one shard", "order_id: even spread but 'my orders' asks every shard", "watch for very large users (hotspots)", "choose by the most common query"]},
+    {"id": "q10", "depth": "advanced", "type": "theory", "q": "What are virtual nodes, and why use them?",
+     "covers": ["each physical server gets many positions on the ring", "spreads keys more evenly", "when a server leaves, its load spreads over many others", "stronger servers can get more virtual nodes"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "What problems come with cross-shard queries and joins, and how do you design around them?",
+     "covers": ["a query may have to ask every shard (scatter-gather), slow", "joins across shards are hard; transactions across shards harder", "choose the shard key so most queries stay on one shard", "denormalize or keep a separate index/search store"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "Your 4 shards are full and you need 8. How do you reshard without downtime?",
+     "covers": ["consistent hashing or many logical shards mapped to few machines limits movement", "copy data to new shards in the background", "double-write or replay changes during migration", "switch routing, then clean up old data"]},
+    {"id": "q13", "depth": "advanced", "type": "scenario", "q": "For a Twitter-like app, how would you shard tweets, and what happens with a celebrity with 100 million followers?",
+     "covers": ["shard tweets by user_id (or tweet_id)", "timeline reads would hit many shards: precompute feeds", "celebrity tweets are read massively: cache them, don't fan out on write", "monitor for hot shards"]}
+  ]
+}

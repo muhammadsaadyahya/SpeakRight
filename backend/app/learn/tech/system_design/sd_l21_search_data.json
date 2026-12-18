@@ -1,0 +1,42 @@
+{
+  "id": "sd_l21_search_data",
+  "title": "Search and data processing",
+  "lecture": "L21",
+  "summary": "Inverted indexes, Elasticsearch basics, batch vs stream processing, MapReduce/Spark/Flink intuition, warehouses vs lakes, ETL",
+  "key_points": [
+    "An inverted index maps each word to the list of documents containing it, so full-text search doesn't scan every document.",
+    "Elasticsearch: a distributed search engine on inverted indexes; shards and replicas, relevance ranking (BM25), fuzzy matching, filters. Usually fed from the main database, not the source of truth.",
+    "Batch processing: process a big bounded dataset periodically (nightly reports). Stream processing: process events continuously as they arrive (fraud alerts, live dashboards).",
+    "MapReduce: map (split work into key-value pairs) -> shuffle -> reduce (combine). Spark does it in memory and faster; Flink is built for streams.",
+    "Data warehouse: cleaned, structured data for analytics (BigQuery, Snowflake, Redshift). Data lake: raw data of any format, cheap (files on S3).",
+    "ETL: Extract, Transform, Load data from production systems into analytics stores (ELT transforms after loading)."
+  ],
+  "questions": [
+    {"id": "q1", "depth": "fundamentals", "type": "theory", "q": "Why is LIKE '%phone%' in SQL a bad way to build product search?",
+     "covers": ["can't use a normal index, scans every row", "slow on large tables", "no relevance ranking", "no typo tolerance, synonyms or stemming"]},
+    {"id": "q2", "depth": "fundamentals", "type": "theory", "q": "What is an inverted index?",
+     "covers": ["maps each word (term) to the documents containing it", "built when documents are indexed", "query looks up the words and combines the lists", "words are normalised (lowercase, stemming)"]},
+    {"id": "q3", "depth": "fundamentals", "type": "daily_life", "q": "Give a daily-life example of an inverted index.",
+     "covers": ["the index at the back of a book: word -> page numbers", "you find all pages mentioning a word instantly", "built once, used for many lookups", "must be updated when pages change"]},
+    {"id": "q4", "depth": "fundamentals", "type": "theory", "q": "What is the difference between batch and stream processing?",
+     "covers": ["batch: process a large stored dataset periodically", "stream: process each event as it arrives", "batch: high throughput, results late (hours)", "stream: results in seconds, more complex"]},
+    {"id": "q5", "depth": "intermediate", "type": "theory", "q": "Why do companies use Elasticsearch alongside their main database rather than instead of it?",
+     "covers": ["Elasticsearch is great at search and ranking", "it is not a strong transactional source of truth", "the database stays the source of truth", "data is synced to Elasticsearch (CDC or queue), slightly delayed"]},
+    {"id": "q6", "depth": "intermediate", "type": "scenario", "q": "Design search for an e-commerce site with typo tolerance and filters by price and brand.",
+     "covers": ["index products in Elasticsearch", "fuzzy matching for typos, relevance ranking", "filters/facets on price and brand", "sync changes from the product database through a queue"]},
+    {"id": "q7", "depth": "intermediate", "type": "theory", "q": "Explain MapReduce with a word-count example.",
+     "covers": ["map: each worker emits (word, 1) for its chunk of text", "shuffle: group by word", "reduce: sum counts per word", "scales across many machines"]},
+    {"id": "q8", "depth": "intermediate", "type": "theory", "q": "What is the difference between a data warehouse and a data lake?",
+     "covers": ["warehouse: structured, cleaned data with schema, fast SQL analytics", "lake: raw data of any format, cheap storage", "lake = schema on read, warehouse = schema on write", "lakehouse combines both"]},
+    {"id": "q9", "depth": "intermediate", "type": "theory", "q": "What is ETL, and why not run analytics queries directly on the production database?",
+     "covers": ["Extract, Transform, Load into an analytics store", "heavy analytics queries would slow down the production database", "data from many sources is combined and cleaned", "analytics stores are optimised (columnar) for big scans"]},
+    {"id": "q10", "depth": "advanced", "type": "scenario", "q": "A bank wants to block fraudulent card payments within 1 second. Batch or stream? Describe the pipeline.",
+     "covers": ["stream processing", "payment events into Kafka", "Flink/stream job computes features (spend in last minute, location jump) and scores", "decision returned in time; batch jobs retrain models offline"]},
+    {"id": "q11", "depth": "advanced", "type": "theory", "q": "Why is Spark faster than classic MapReduce, and when do you need Flink instead?",
+     "covers": ["Spark keeps intermediate data in memory instead of writing to disk between steps", "good for iterative jobs and batch analytics", "Flink is designed for true event-by-event streaming", "with event-time, windows and state handling"]},
+    {"id": "q12", "depth": "advanced", "type": "scenario", "q": "How would you keep the search index in sync with the database when products change?",
+     "covers": ["change data capture (e.g. Debezium) or events on a queue", "indexer updates Elasticsearch", "idempotent updates with versions to handle reordering", "periodic full reindex to fix drift"]},
+    {"id": "q13", "depth": "advanced", "type": "theory", "q": "How does a search engine rank results (relevance)?",
+     "covers": ["term frequency: word appears often in the doc", "inverse document frequency: rare words matter more", "BM25 is the common formula", "plus business signals (popularity, recency, personalisation)"]}
+  ]
+}

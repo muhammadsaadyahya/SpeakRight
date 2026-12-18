@@ -1,0 +1,147 @@
+{
+ "id": "dsa_greedy",
+ "title": "Greedy algorithms",
+ "lecture": "P-15",
+ "summary": "Locally best choice each step: when it is correct, exchange arguments, activity selection, jump game, Huffman, greedy + heap",
+ "key_points": [
+  "A greedy algorithm makes the best-looking choice at each step and never revisits it.",
+  "It is correct only when the problem has the greedy-choice property (a locally best choice is part of some optimal solution) and optimal substructure. Prove with an exchange argument or a counterexample check.",
+  "Classic: activity/meeting selection (earliest end time first), jump game, gas station, fractional knapsack, Huffman coding, minimum platforms.",
+  "Often paired with sorting (O(n log n)) or a heap (task scheduler, IPO, refuelling stops).",
+  "When greedy fails (0/1 knapsack, coin change with odd coins), use DP."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a greedy algorithm?",
+   "covers": [
+    "make the locally best choice at each step",
+    "never undo a choice",
+    "usually simple and fast",
+    "only correct for problems with the greedy-choice property"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Give a daily-life example of greedy choice, and one where greedy goes wrong.",
+   "covers": [
+    "giving change with the largest note first works for Rs 10/20/50/100",
+    "fails for coins like 1, 3, 4 when making 6 (4+1+1 vs 3+3)",
+    "always taking the shortest next road may not give the shortest trip",
+    "greedy works only for some structures"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "pattern",
+   "q": "Activity selection (maximum non-overlapping meetings): which greedy rule and why?",
+   "covers": [
+    "sort by end time",
+    "pick a meeting if it starts after the last picked ends",
+    "ending earliest leaves the most room",
+    "O(n log n)"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "Greedy vs dynamic programming: what's the difference?",
+   "covers": [
+    "greedy commits to one choice per step",
+    "DP explores all choices via subproblems",
+    "greedy is faster but not always correct",
+    "DP is safe when choices interact"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Jump game (can you reach the last index?): explain the greedy.",
+   "covers": [
+    "track the furthest reachable index",
+    "for each index within reach, update furthest = max(furthest, i + nums[i])",
+    "if i > furthest, stuck",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Gas station (circular route): what is the greedy insight?",
+   "covers": [
+    "if total gas < total cost, impossible",
+    "track the running tank",
+    "if it goes negative, start after this station",
+    "O(n)"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How do you check if a greedy approach is correct?",
+   "covers": [
+    "exchange argument: swapping in the greedy choice doesn't make an optimal answer worse",
+    "try small counterexamples",
+    "look for a proof of the greedy-choice property",
+    "if unsure, DP is safer"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "pattern",
+   "q": "Last stone weight / task scheduler: why combine greedy with a heap?",
+   "covers": [
+    "greedy always needs the current largest/most frequent",
+    "a max-heap gives it in O(log n)",
+    "update and push back",
+    "O(n log n)"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "advanced",
+   "type": "pattern",
+   "q": "Minimum number of refuelling stops: how does greedy + heap work?",
+   "covers": [
+    "drive as far as fuel allows, pushing passed stations' fuel into a max-heap",
+    "when stuck, refuel from the biggest station passed",
+    "count stops",
+    "O(n log n)"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What is Huffman coding, and why is it greedy?",
+   "covers": [
+    "variable-length codes, frequent symbols get shorter codes",
+    "repeatedly merge the two least frequent nodes (min-heap)",
+    "produces an optimal prefix code",
+    "used in ZIP/JPEG/MP3 compression"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Where are greedy algorithms used in real systems?",
+   "covers": [
+    "Dijkstra, Prim, Kruskal are greedy",
+    "CPU and job scheduling heuristics",
+    "compression (Huffman)",
+    "making change, caching eviction heuristics"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,183 @@
+{
+ "id": "ai_langchain",
+ "title": "LangChain",
+ "lecture": "W6-1",
+ "summary": "Building blocks: models, prompt templates, output parsers, LCEL chains, retrievers, tools, memory; when to use LangChain and when not",
+ "key_points": [
+  "LangChain is a framework of reusable building blocks for LLM apps: chat models (one interface over OpenAI, Gemini, Groq...), prompt templates, output parsers, document loaders, text splitters, embeddings, vector stores, retrievers and tools.",
+  "LCEL (LangChain Expression Language) composes components into chains with the pipe operator (prompt | model | parser); every component is a Runnable with invoke, batch and stream.",
+  "RAG in LangChain: loader -> splitter -> embeddings -> vector store -> retriever -> chain that stuffs retrieved docs into the prompt.",
+  "Tools + tool calling give agents; for stateful, looping agents LangChain now points to LangGraph. LangSmith adds tracing and evals.",
+  "Trade-off: fast prototyping and many integrations vs extra abstraction, version churn and harder debugging; simple apps can call provider APIs directly."
+ ],
+ "questions": [
+  {
+   "id": "q1",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is LangChain, and what problem does it solve?",
+   "covers": [
+    "framework of building blocks for LLM applications",
+    "common interfaces for models, prompts, retrievers, tools",
+    "many ready integrations (providers, vector stores, loaders)",
+    "faster to prototype chains, RAG and agents"
+   ]
+  },
+  {
+   "id": "q2",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What are the main components of LangChain?",
+   "covers": [
+    "chat models / LLMs",
+    "prompt templates and output parsers",
+    "document loaders, text splitters, embeddings, vector stores, retrievers",
+    "tools, agents, memory"
+   ]
+  },
+  {
+   "id": "q3",
+   "depth": "fundamentals",
+   "type": "daily_life",
+   "q": "Explain LangChain with a daily-life example.",
+   "covers": [
+    "a LEGO kit for AI apps",
+    "ready-made pieces (prompt, model, retriever) that snap together",
+    "you build faster than carving each piece yourself",
+    "but you're limited to how the pieces fit"
+   ]
+  },
+  {
+   "id": "q4",
+   "depth": "fundamentals",
+   "type": "theory",
+   "q": "What is a prompt template?",
+   "covers": [
+    "a reusable prompt with placeholders",
+    "variables filled at runtime",
+    "system and human message templates",
+    "keeps prompts consistent and versionable"
+   ]
+  },
+  {
+   "id": "q5",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is LCEL, and why is it useful?",
+   "covers": [
+    "LangChain Expression Language: compose with the | operator",
+    "prompt | model | parser forms a chain",
+    "every part is a Runnable: invoke, batch, stream, async",
+    "streaming and parallel steps come for free"
+   ]
+  },
+  {
+   "id": "q6",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What do output parsers do?",
+   "covers": [
+    "turn model text into structured data",
+    "e.g. JSON / Pydantic parser, string parser",
+    "format instructions added to the prompt",
+    "with_structured_output uses the provider's native structured output"
+   ]
+  },
+  {
+   "id": "q7",
+   "depth": "intermediate",
+   "type": "scenario",
+   "q": "Describe how you would build a RAG chatbot over PDFs with LangChain.",
+   "covers": [
+    "PyPDFLoader to load, RecursiveCharacterTextSplitter to chunk",
+    "embeddings + vector store (e.g. Qdrant/Chroma) and as_retriever()",
+    "chain: retriever -> format docs -> prompt -> model -> parser",
+    "return sources for citations"
+   ]
+  },
+  {
+   "id": "q8",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "What is a retriever in LangChain?",
+   "covers": [
+    "interface that returns relevant documents for a query",
+    "usually wraps a vector store (similarity search, MMR)",
+    "can be hybrid, multi-query or contextual compression",
+    "plugs into chains"
+   ]
+  },
+  {
+   "id": "q9",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "LangChain vs LangGraph: how do they relate?",
+   "covers": [
+    "LangChain: components and simple linear chains",
+    "LangGraph: stateful graphs with loops, branching, checkpoints",
+    "LangGraph uses LangChain components inside nodes",
+    "use LangGraph for agents and complex workflows"
+   ]
+  },
+  {
+   "id": "q10",
+   "depth": "intermediate",
+   "type": "theory",
+   "q": "How does memory/conversation history work in LangChain apps?",
+   "covers": [
+    "models are stateless, history is passed in the prompt",
+    "message history stored per session id",
+    "trim or summarise long histories",
+    "LangGraph checkpointers for persistent agent state"
+   ]
+  },
+  {
+   "id": "q11",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "What are the criticisms of LangChain, and when would you avoid it?",
+   "covers": [
+    "heavy abstractions hide what's sent to the model",
+    "frequent API changes between versions",
+    "harder to debug and customise",
+    "for simple apps, direct provider calls (httpx/SDK) are clearer"
+   ]
+  },
+  {
+   "id": "q12",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "How would you debug a LangChain chain that gives wrong answers?",
+   "covers": [
+    "trace runs with LangSmith (or verbose/debug logging)",
+    "inspect the exact prompt and retrieved documents",
+    "test each Runnable separately",
+    "add the case to an evaluation set"
+   ]
+  },
+  {
+   "id": "q13",
+   "depth": "advanced",
+   "type": "theory",
+   "q": "How do you add tools and tool calling with LangChain?",
+   "covers": [
+    "define tools with @tool or Pydantic schemas",
+    "bind_tools on the chat model",
+    "model returns tool calls, your code executes them and returns results",
+    "loop or move to a LangGraph agent for multi-step use"
+   ]
+  },
+  {
+   "id": "q14",
+   "depth": "advanced",
+   "type": "scenario",
+   "q": "Would you use LangChain in production for a high-traffic app? Explain your reasoning.",
+   "covers": [
+    "fine if you pin versions and understand the components used",
+    "use LCEL/runnables, async and streaming",
+    "monitor with tracing; write tests",
+    "some teams keep LangChain for prototyping and hand-write critical paths"
+   ]
+  }
+ ]
+}
