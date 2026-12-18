@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import time
 
 import httpx
@@ -72,6 +73,12 @@ def _timing_header(parts: dict[str, float]) -> str:
     return ", ".join(f"{k};dur={v:.0f}" for k, v in parts.items())
 
 
+def _spoken(text: str) -> str:
+    """The text as the voice should read it. "RAG" in capitals was spelled out (R-A-G),
+    but people say it as a word. Only the voice gets this; the screen still shows "RAG"."""
+    return re.sub(r"\bRAG\b", "rag", text)
+
+
 def _respond(body: dict, timings: dict[str, float], tts_creds: Creds | None, voice: str,
              client: httpx.AsyncClient, settings: Settings, fallback: str = ""):
     """Plain JSON, or, when a server voice was asked for, NDJSON with the voice streamed
@@ -97,7 +104,7 @@ def _respond(body: dict, timings: dict[str, float], tts_creds: Creds | None, voi
     else:
         return JSONResponse(body, headers=headers)  # Gemini voice but no key: phone voice
     backup = IndicTts(settings) if is_indic(fallback) and not is_indic(voice) else None
-    text = body["message"]
+    text = _spoken(body["message"])
 
     def pcm(chunk: bytes) -> str:
         return json.dumps({"pcm": base64.b64encode(chunk).decode()}) + "\n"

@@ -6,28 +6,36 @@ Flutter app + FastAPI backend. You bring your own Groq and Gemini API keys.
 
 **How it was built:** with Claude Code, which wrote most of the code. I made the product and design decisions and did the hands-on testing on my own phone.
 
-<!-- SCREENSHOT 1: home screen -> docs/screenshots/home.png -->
-<!-- SCREENSHOT 2: live interview, listening -> docs/screenshots/interview.png -->
-<!-- SCREENSHOT 3: report, score and "Fix this first" -> docs/screenshots/report.png -->
-<!-- SCREENSHOT 4: Technical prep areas -> docs/screenshots/technical-prep.png -->
+## 🎥 Project Demo
+
+https://github.com/user-attachments/assets/edc2eb4e-331d-40a6-9347-6ae94ded724f
+
+Recorded on my phone with real AI replies. Answers are shortened, and the first question was chosen in advance from one the app had asked earlier.
+
+| New interview | Live interview | Report | Technical prep |
+|---|---|---|---|
+| ![New interview screen](docs/screenshots/new-interview.png) | ![Interviewer listening to an answer](docs/screenshots/interview.png) | ![Feedback report with scores](docs/screenshots/report.png) | ![Technical prep areas](docs/screenshots/technical-prep.png) |
 
 ## Status
 
 A working prototype, tested mostly with one voice on one phone (Samsung Galaxy A15). It is not on the Play Store and has no hosted backend.
 
-**Used on the phone, before the latest Flutter upgrade**
-- Live spoken interviews with follow-ups: 8 roles, 4 levels, 5/15/30 minutes
-- Feedback report, interview history and Learn speaking exercises
+**Used on the phone with the current build** (Flutter 3.50.1)
+- Short AI Engineer interviews with follow-ups, in the Gemini voice
+- Feedback report and interview history
+- Technical prep: one question, from the spoken answer to the checklist result
+
+**Used on the phone before the Flutter upgrade**
+- The other 8 interview roles, 4 levels, 5/15/30 minutes
+- Learn speaking exercises
 - Hold to think during an interview
 
 **Built, but not yet tested on a device** (automated tests only)
-- The current build, after the upgrade to Flutter 3.50.1
 - On-phone transcription with Whisper tiny.en
-- Free Indian English voice, and the chosen voice in Retry, Learn and Technical prep
+- Free Indian English voice, and the chosen voice in Retry and Learn
 - Hold to think in Retry, Learn and Technical prep
-- The AI Engineer interview role (the 9th role)
-- Retrying an answer with a before/after comparison, and the Gemini voice in the app
-- Technical prep: 10 areas, 167 topics, 2,055 questions, with a checklist-based check of each spoken answer
+- Retrying an answer with a before/after comparison
+- Most of Technical prep: it has 10 areas, 167 topics and 2,055 questions
 
 **Not finished**
 - Scoring weights are starting points, not validated on a large dataset
@@ -41,7 +49,8 @@ A working prototype, tested mostly with one voice on one phone (Samsung Galaxy A
 Phone: mic (16 kHz) -> Silero VAD finds the end of your answer -> WAV
 Backend: Whisper (words + timestamps) -> interviewer LLM (next question, strict JSON)
 Phone: the question is spoken -> the mic listens again
-After the interview: pitch and timing analysis + report LLM -> scores computed in Python
+After the interview: Gemini rates the content, Python measures pace, fillers, pauses and pitch
+                     -> a fixed formula in Python combines both into the scores
 ```
 
 | Step | Default | Alternative |
@@ -86,7 +95,7 @@ This forwards port 8000 from the phone to the laptop, then runs the app.
 ## Tests
 
 ```powershell
-cd backend; pytest      # 201 passed
+cd backend; pytest      # 202 passed
 flutter test            # 84 passed (from the repo root)
 ```
 Results from 19 December 2026. The tests use fake providers, so they need no API keys. One of them checks that keys never reach logs or responses.

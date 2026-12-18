@@ -51,6 +51,13 @@ def test_indian_voice_needs_no_key_and_streams_per_sentence(make_client, fake_mo
     assert not seen  # no provider call at all
 
 
+def test_rag_is_read_as_a_word_but_shown_in_capitals(make_client, fake_model):
+    client, _ = make_client(tts_handler())
+    r = client.post("/v1/interview/say", json={"voice": "indic-male", "text": "What is RAG? Use storage."})
+    assert _lines(r)[0]["message"] == "What is RAG? Use storage."
+    assert [c[0] for c in fake_model.calls] == ["What is rag?", "Use storage."]
+
+
 def test_gemini_voice_still_needs_the_key(make_client, fake_model):
     client, _ = make_client(tts_handler())
     r = client.post("/v1/interview/say", json={"voice": "en-in-advisor-6", "text": "Hi"})
